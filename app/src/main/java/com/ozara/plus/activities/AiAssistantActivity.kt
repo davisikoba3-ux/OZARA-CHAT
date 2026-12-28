@@ -377,13 +377,25 @@ class AiAssistantActivity : AppCompatActivity() {
         }
 
         btnNgrokStatus.text = when (val ns = state.ngrokState) {
-            is NgrokConnectionState.NotConfigured -> "ngrok: Off"
             is NgrokConnectionState.Checking -> "ngrok: ..."
             is NgrokConnectionState.Connected -> {
                 val active = state.backendMode == AiBackendMode.NGROK_TUNNEL
-                if (active) "ngrok: ON (${ns.endpoints.size})" else "ngrok (${ns.endpoints.size})"
+                if (active) "ngrok: ON (${ns.endpoints.size.coerceAtLeast(1)})" else "ngrok (${ns.endpoints.size})"
             }
-            is NgrokConnectionState.Error -> "ngrok: Err"
+            is NgrokConnectionState.Error -> {
+                if (state.backendMode == AiBackendMode.NGROK_TUNNEL && state.selectedNgrokEndpoint != null) {
+                    "ngrok: ON"
+                } else {
+                    "ngrok: Setup"
+                }
+            }
+            is NgrokConnectionState.NotConfigured -> {
+                if (state.backendMode == AiBackendMode.NGROK_TUNNEL && state.selectedNgrokEndpoint != null) {
+                    "ngrok: ON"
+                } else {
+                    "ngrok: Setup"
+                }
+            }
         }
 
         renderMessages(state.messages)
@@ -578,107 +590,172 @@ class AiAssistantActivity : AppCompatActivity() {
     }
 
     private fun showNgrokBottomSheet() {
-        val state = viewModel.uiState.value
         val dp = resources.displayMetrics.density
         val sheet = BottomSheetDialog(this, R.style.OzaraBottomSheetDialogTheme)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((20 * dp).toInt(), (18 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
         }
-        root.addView(TextView(this).apply {
-            text = "Oza AI Routing & ngrok API"
-            textSize = 18f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-        })
-        root.addView(TextView(this).apply {
-            text = "Choose Firebase AI Logic (Gemini) or route text chat through an active ngrok tunnel configured via NGROK_API_KEY in AI Studio Secrets."
-            textSize = 12f
-            setTextColor(Color.parseColor("#94A3B8"))
-            setPadding(0, (6 * dp).toInt(), 0, (14 * dp).toInt())
-        })
+        val dynamicContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
 
-        root.addView(TextView(this).apply {
-            val selected = state.backendMode == AiBackendMode.FIREBASE_AI
-            text = if (selected) "✓ Oza AI (Firebase AI Logic • Default)" else "Use Oza AI (Firebase AI Logic)"
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            minHeight = (48 * dp).toInt()
-            gravity = Gravity.CENTER_VERTICAL
+        val etTunnelUrl = EditText(this).apply {
+            hint = "https://your-tunnel.ngrok-free.app"
+            setHintTextColor(Color.parseColor("#64748B"))
             setTextColor(Color.WHITE)
-            setBackgroundResource(if (selected) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_12)
-            setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+            textSize = 13f
+            setSingleLine(true)
+            setBackgroundResource(R.drawable.bg_dark_card_12)
+            setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
+            minHeight = (48 * dp).toInt()
+            setText(viewModel.uiState.value.savedTunnelUrl)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = (10 * dp).toInt() }
-            setOnClickListener {
-                viewModel.setBackendMode(AiBackendMode.FIREBASE_AI)
-                sheet.dismiss()
-            }
-        })
+            ).apply { bottomMargin = (8 * dp).toInt() }
+        }
 
-        when (val ns = state.ngrokState) {
-            is NgrokConnectionState.NotConfigured -> {
-                root.addView(TextView(this).apply {
-                    text = "NGROK_API_KEY is not set yet. Add your token to the Secrets panel in AI Studio to discover live ngrok tunnels."
-                    textSize = 12f
-                    setTextColor(Color.parseColor("#FBBF24"))
-                    setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt())
-                })
-            }
-            is NgrokConnectionState.Checking -> {
-                root.addView(TextView(this).apply {
-                    text = "Checking https://api.ngrok.com/endpoints..."
-                    textSize = 13f
-                    setTextColor(Color.parseColor("#93C5FD"))
-                    setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt())
-                })
-            }
-            is NgrokConnectionState.Error -> {
-                root.addView(TextView(this).apply {
-                    text = "ngrok API Error: ${ns.message}"
-                    textSize = 12f
-                    setTextColor(ContextCompat.getColor(context, R.color.ozara_error_red))
-                    setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt())
-                })
-            }
-            is NgrokConnectionState.Connected -> {
-                if (ns.endpoints.isEmpty()) {
-                    root.addView(TextView(this).apply {
-                        text = "ngrok API connected, no active endpoints running right now."
+        val tvUrlError = TextView(this).apply {
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(context, R.color.ozara_error_red))
+            visibility = View.GONE
+            setPadding(0, 0, 0, (8 * dp).toInt())
+        }
+
+        fun rebuildBody(state: AiAssistantUiState) {
+            dynamicContainer.removeAllViews()
+
+            dynamicContainer.addView(TextView(this).apply {
+                val selected = state.backendMode == AiBackendMode.FIREBASE_AI
+                text = if (selected) "✓ Oza AI (Firebase AI Logic • Default)" else "Use Oza AI (Firebase AI Logic)"
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+                minHeight = (48 * dp).toInt()
+                gravity = Gravity.CENTER_VERTICAL
+                setTextColor(Color.WHITE)
+                setBackgroundResource(if (selected) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_12)
+                setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (10 * dp).toInt() }
+                setOnClickListener {
+                    viewModel.setBackendMode(AiBackendMode.FIREBASE_AI)
+                    sheet.dismiss()
+                }
+            })
+
+            when (val ns = state.ngrokState) {
+                is NgrokConnectionState.NotConfigured -> {
+                    dynamicContainer.addView(TextView(this).apply {
+                        text = "NGROK_API_KEY is not set in AI Studio Secrets (or rebuild needed after adding it). You can also connect a live ngrok tunnel URL directly below."
                         textSize = 12f
-                        setTextColor(Color.parseColor("#CBD5E1"))
-                        setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt())
+                        setTextColor(Color.parseColor("#FBBF24"))
+                        setPadding(0, (4 * dp).toInt(), 0, (10 * dp).toInt())
                     })
-                } else {
-                    ns.endpoints.forEach { ep ->
-                        val isSel = state.backendMode == AiBackendMode.NGROK_TUNNEL &&
-                            state.selectedNgrokEndpoint?.id == ep.id
-                        root.addView(TextView(this).apply {
-                            text = (if (isSel) "✓ " else "") + "${ep.publicUrl} (${ep.proto})"
-                            textSize = 13f
-                            minHeight = (48 * dp).toInt()
-                            gravity = Gravity.CENTER_VERTICAL
-                            setTextColor(Color.WHITE)
-                            setBackgroundResource(if (isSel) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_12)
-                            setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
-                            layoutParams = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.MATCH_PARENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT
-                            ).apply { bottomMargin = (8 * dp).toInt() }
-                            setOnClickListener {
-                                viewModel.setBackendMode(AiBackendMode.NGROK_TUNNEL, ep)
-                                sheet.dismiss()
-                            }
+                }
+                is NgrokConnectionState.Checking -> {
+                    dynamicContainer.addView(TextView(this).apply {
+                        text = "Checking ngrok active endpoints & tunnels..."
+                        textSize = 13f
+                        setTextColor(Color.parseColor("#93C5FD"))
+                        setPadding(0, (4 * dp).toInt(), 0, (10 * dp).toInt())
+                    })
+                }
+                is NgrokConnectionState.Error -> {
+                    dynamicContainer.addView(TextView(this).apply {
+                        text = ns.message
+                        textSize = 12f
+                        setTextColor(ContextCompat.getColor(context, R.color.ozara_error_red))
+                        setPadding(0, (4 * dp).toInt(), 0, (10 * dp).toInt())
+                    })
+                }
+                is NgrokConnectionState.Connected -> {
+                    if (ns.endpoints.isEmpty()) {
+                        dynamicContainer.addView(TextView(this).apply {
+                            text = "ngrok API connected, no active tunnels running right now. Start your ngrok agent or paste a tunnel URL below."
+                            textSize = 12f
+                            setTextColor(Color.parseColor("#CBD5E1"))
+                            setPadding(0, (4 * dp).toInt(), 0, (10 * dp).toInt())
                         })
+                    } else {
+                        ns.endpoints.forEach { ep ->
+                            val isSel = state.backendMode == AiBackendMode.NGROK_TUNNEL &&
+                                state.selectedNgrokEndpoint?.id == ep.id
+                            dynamicContainer.addView(TextView(this).apply {
+                                text = (if (isSel) "✓ " else "") + "${ep.publicUrl} (${ep.proto})"
+                                textSize = 13f
+                                minHeight = (48 * dp).toInt()
+                                gravity = Gravity.CENTER_VERTICAL
+                                setTextColor(Color.WHITE)
+                                setBackgroundResource(if (isSel) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_12)
+                                setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+                                layoutParams = LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.MATCH_PARENT,
+                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                ).apply { bottomMargin = (8 * dp).toInt() }
+                                setOnClickListener {
+                                    viewModel.setBackendMode(AiBackendMode.NGROK_TUNNEL, ep)
+                                    sheet.dismiss()
+                                }
+                            })
+                        }
                     }
                 }
             }
         }
 
         root.addView(TextView(this).apply {
-            text = "Refresh ngrok Tunnels"
+            text = "Oza AI Routing & ngrok Tunnel"
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        })
+        root.addView(TextView(this).apply {
+            text = "Use Oza AI (Gemini + Imagine) or route text chat through an active ngrok tunnel (/v1/chat/completions or /api/chat)."
+            textSize = 12f
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding(0, (6 * dp).toInt(), 0, (12 * dp).toInt())
+        })
+        root.addView(dynamicContainer)
+
+        root.addView(TextView(this).apply {
+            text = "Direct Tunnel URL"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#93C5FD"))
+            setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
+        })
+        root.addView(etTunnelUrl)
+        root.addView(tvUrlError)
+
+        root.addView(TextView(this).apply {
+            text = "Connect Tunnel URL"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minHeight = (48 * dp).toInt()
+            setTextColor(Color.WHITE)
+            setBackgroundResource(R.drawable.bg_blue_button_20)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * dp).toInt() }
+            setOnClickListener {
+                val ok = viewModel.connectCustomTunnelUrl(etTunnelUrl.text?.toString().orEmpty())
+                if (ok) {
+                    tvUrlError.visibility = View.GONE
+                    sheet.dismiss()
+                } else {
+                    tvUrlError.text = "Enter a full https:// or http:// ngrok tunnel URL."
+                    tvUrlError.visibility = View.VISIBLE
+                }
+            }
+        })
+
+        root.addView(TextView(this).apply {
+            text = "Refresh ngrok API Tunnels"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
@@ -687,9 +764,17 @@ class AiAssistantActivity : AppCompatActivity() {
             setBackgroundResource(R.drawable.bg_ripple_blue)
             setOnClickListener {
                 viewModel.refreshNgrokStatus()
-                sheet.dismiss()
             }
         })
+
+        val observerJob = lifecycleScope.launch {
+            viewModel.uiState.collect { st ->
+                rebuildBody(st)
+            }
+        }
+        sheet.setOnDismissListener {
+            observerJob.cancel()
+        }
 
         sheet.setContentView(root)
         sheet.show()

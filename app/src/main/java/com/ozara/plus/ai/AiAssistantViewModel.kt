@@ -57,6 +57,7 @@ data class AiAssistantUiState(
     val backendMode: AiBackendMode = AiBackendMode.FIREBASE_AI,
     val ngrokState: NgrokConnectionState = NgrokConnectionState.NotConfigured,
     val selectedNgrokEndpoint: NgrokEndpoint? = null,
+    val savedTunnelUrl: String = "",
     val forceImagineMode: Boolean = false,
     val attachedBitmap: Bitmap? = null,
     val attachedPreviewUri: String = ""
@@ -80,7 +81,13 @@ class AiAssistantViewModel(application: Application) : AndroidViewModel(applicat
     private val geminiHistory = mutableListOf<Content>()
     private val ngrokHistory = mutableListOf<Pair<String, String>>()
 
+    private val prefs = application.getSharedPreferences("ozara_ai_prefs", android.content.Context.MODE_PRIVATE)
+
     init {
+        val savedUrl = prefs.getString("custom_ngrok_url", "").orEmpty().trim()
+        if (savedUrl.isNotBlank()) {
+            _uiState.update { it.copy(savedTunnelUrl = savedUrl) }
+        }
         refreshNgrokStatus()
     }
 
@@ -95,6 +102,29 @@ class AiAssistantViewModel(application: Application) : AndroidViewModel(applicat
                 selectedNgrokEndpoint = endpoint ?: cur.selectedNgrokEndpoint
             )
         }
+    }
+
+    fun connectCustomTunnelUrl(rawUrl: String): Boolean {
+        val clean = rawUrl.trim().trimEnd('/')
+        if (!clean.startsWith("https://") && !clean.startsWith("http://")) {
+            return false
+        }
+        prefs.edit().putString("custom_ngrok_url", clean).apply()
+        val manualEp = NgrokEndpoint(
+            id = "manual_${clean.hashCode()}",
+            publicUrl = clean,
+            proto = if (clean.startsWith("https://")) "https" else "http",
+            type = "manual",
+            hostport = clean.removePrefix("https://").removePrefix("http://")
+        )
+        _uiState.update { cur ->
+            cur.copy(
+                savedTunnelUrl = clean,
+                backendMode = AiBackendMode.NGROK_TUNNEL,
+                selectedNgrokEndpoint = manualEp
+            )
+        }
+        return true
     }
 
     fun attachPhotoFromUri(uri: Uri) {

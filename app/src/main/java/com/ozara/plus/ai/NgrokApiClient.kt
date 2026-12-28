@@ -43,49 +43,85 @@ object NgrokApiClient {
             )
         }
         try {
-            val request = Request.Builder()
-                .url("https://api.ngrok.com/endpoints")
-                .addHeader("Authorization", "Bearer $apiKey")
-                .addHeader("Ngrok-Version", "2")
-                .addHeader("Accept", "application/json")
-                .get()
-                .build()
-
-            client.newCall(request).execute().use { response ->
-                val raw = response.body?.string().orEmpty()
-                if (!response.isSuccessful) {
-                    val errMsg = runCatching {
-                        JSONObject(raw).optString("msg").ifBlank { response.message }
-                    }.getOrDefault(response.message)
-                    return@withContext Result.failure(
-                        IllegalStateException("ngrok API HTTP ${response.code}: $errMsg")
-                    )
-                }
-                val root = JSONObject(raw)
-                val arr = root.optJSONArray("endpoints") ?: JSONArray()
-                val endpoints = buildList {
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.optJSONObject(i) ?: continue
-                        val url = obj.optString("public_url")
-                        if (url.isNotBlank()) {
-                            add(
-                                NgrokEndpoint(
-                                    id = obj.optString("id"),
-                                    publicUrl = url,
-                                    proto = obj.optString("proto"),
-                                    type = obj.optString("type"),
-                                    hostport = obj.optString("hostport")
-                                )
-                            )
-                        }
+            val endpointsRes = queryNgrokList(
+                url = "https://api.ngrok.com/endpoints",
+                arrayKey = "endpoints",
+                apiKey = apiKey
+            )
+            endpointsRes.onFailure { err ->
+                return@withContext Result.failure(err)
+            }
+            val combined = endpointsRes.getOrDefault(emptyList()).toMutableList()
+            if (combined.isEmpty()) {
+                val tunnelsRes = queryNgrokList(
+                    url = "https://api.ngrok.com/tunnels",
+                    arrayKey = "tunnels",
+                    apiKey = apiKey
+                )
+                tunnelsRes.getOrNull()?.forEach { t ->
+                    if (combined.none { it.publicUrl == t.publicUrl }) {
+                        combined.add(t)
                     }
                 }
-                Result.success(endpoints)
             }
+            Result.success(combined)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private fun queryNgrokList(
+        url: String,
+        arrayKey: String,
+        apiKey: String
+    ): Result<List<NgrokEndpoint>> {
+        val request = Request.Builder()
+            .url(url)
+            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Ngrok-Version", "2")
+            .addHeader("Accept", "application/json")
+            .get()
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val errMsg = runCatching {
+                    JSONObject(raw).optString("msg").ifBlank { response.message }
+                }.getOrDefault(response.message)
+                val hint = if ((response.code == 401 || response.code == 403) &&
+                    apiKey.contains("_") && !apiKey.startsWith("ak_")
+                ) {
+                    " (This looks like an ngrok CLI Authtoken; create a REST API Key in dashboard.ngrok.com/api or paste a live tunnel URL below.)"
+                } else {
+                    ""
+                }
+                return Result.failure(
+                    IllegalStateException("ngrok API HTTP ${response.code}: $errMsg$hint")
+                )
+            }
+            val root = JSONObject(raw)
+            val arr = root.optJSONArray(arrayKey) ?: JSONArray()
+            val items = buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val publicUrl = obj.optString("public_url")
+                    if (publicUrl.isNotBlank()) {
+                        add(
+                            NgrokEndpoint(
+                                id = obj.optString("id").ifBlank { publicUrl },
+                                publicUrl = publicUrl,
+                                proto = obj.optString("proto").ifBlank { "https" },
+                                type = obj.optString("type").ifBlank { arrayKey },
+                                hostport = obj.optString("hostport")
+                            )
+                        )
+                    }
+                }
+            }
+            return Result.success(items)
         }
     }
 
@@ -95,8 +131,10 @@ object NgrokApiClient {
         historyPairs: List<Pair<String, String>>
     ): Result<String> = withContext(Dispatchers.IO) {
         val cleanBase = endpointUrl.trim().trimEnd('/')
-        if (cleanBase.isBlank()) {
-            return@withContext Result.failure(IllegalArgumentException("No active ngrok endpoint selected."))
+        if (cleanBase.isBlank() || (!cleanBase.startsWith("https://") && !cleanBase.startsWith("http://"))) {
+            return@withContext Result.failure(
+                IllegalArgumentException("Enter a valid https:// ngrok tunnel URL.")
+            )
         }
         try {
             val messagesArray = JSONArray().apply {
@@ -111,35 +149,51 @@ object NgrokApiClient {
                 .put("prompt", prompt)
                 .put("stream", false)
 
-            val targetUrl = when {
-                cleanBase.endsWith("/v1/chat/completions") || cleanBase.endsWith("/chat") -> cleanBase
-                else -> "$cleanBase/v1/chat/completions"
+            val candidateUrls = when {
+                cleanBase.endsWith("/v1/chat/completions") ||
+                    cleanBase.endsWith("/api/chat") ||
+                    cleanBase.endsWith("/chat") -> listOf(cleanBase)
+                else -> listOf(
+                    "$cleanBase/v1/chat/completions",
+                    "$cleanBase/api/chat",
+                    "$cleanBase/chat",
+                    cleanBase
+                )
             }
 
-            val reqBuilder = Request.Builder()
-                .url(targetUrl)
-                .addHeader("Content-Type", "application/json")
-                .addHeader("ngrok-skip-browser-warning", "true")
-                .post(bodyJson.toString().toRequestBody("application/json".toMediaType()))
+            var lastCode = 0
+            var lastBody = ""
+            for (targetUrl in candidateUrls) {
+                val request = Request.Builder()
+                    .url(targetUrl)
+                    .addHeader("Content-Type", "application/json")
+                    .addHeader("Accept", "application/json")
+                    .addHeader("ngrok-skip-browser-warning", "true")
+                    .post(bodyJson.toString().toRequestBody("application/json".toMediaType()))
+                    .build()
 
-            val apiKey = BuildConfig.NGROK_API_KEY.trim()
-            if (isConfigured()) {
-                reqBuilder.addHeader("Authorization", "Bearer $apiKey")
+                client.newCall(request).execute().use { response ->
+                    val raw = response.body?.string().orEmpty()
+                    lastCode = response.code
+                    lastBody = raw
+                    if (response.isSuccessful) {
+                        val parsed = parseFlexibleAiReply(raw)
+                        if (parsed.isNotBlank()) {
+                            return@withContext Result.success(parsed)
+                        }
+                    } else if (response.code != 404 && response.code != 405 && candidateUrls.size > 1) {
+                        return@withContext Result.failure(
+                            IllegalStateException("ngrok endpoint returned HTTP ${response.code}: ${raw.take(180)}")
+                        )
+                    }
+                }
             }
-
-            client.newCall(reqBuilder.build()).execute().use { response ->
-                val raw = response.body?.string().orEmpty()
-                if (!response.isSuccessful) {
-                    return@withContext Result.failure(
-                        IllegalStateException("ngrok endpoint returned HTTP ${response.code}: ${raw.take(180)}")
-                    )
-                }
-                val parsed = parseFlexibleAiReply(raw)
-                if (parsed.isBlank()) {
-                    Result.failure(IllegalStateException("ngrok tunnel returned an empty AI response."))
-                } else {
-                    Result.success(parsed)
-                }
+            if (lastCode in 200..299) {
+                Result.failure(IllegalStateException("ngrok tunnel returned an empty AI response."))
+            } else {
+                Result.failure(
+                    IllegalStateException("ngrok endpoint returned HTTP $lastCode: ${lastBody.take(180)}")
+                )
             }
         } catch (e: CancellationException) {
             throw e
@@ -163,6 +217,8 @@ object NgrokApiClient {
             }
             json.optString("reply")
                 .ifBlank { json.optString("response") }
+                .ifBlank { json.optString("output") }
+                .ifBlank { json.optString("answer") }
                 .ifBlank { json.optString("text") }
                 .ifBlank { json.optJSONObject("message")?.optString("content").orEmpty() }
         }.getOrDefault(trimmed)
