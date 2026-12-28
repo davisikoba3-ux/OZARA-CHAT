@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black">
+
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/remoteVideoView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/localVideoView"
+        android:layout_width="112dp"
+        android:layout_height="156dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="@dimen/_24dp"
+        android:layout_marginEnd="@dimen/_16dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/callAvatarContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="@dimen/_24dp"
+        android:paddingBottom="@dimen/_96dp">
+
+        <FrameLayout
+            android:layout_width="@dimen/_120dp"
+            android:layout_height="@dimen/_120dp">
+
+            <TextView
+                android:id="@+id/tvCallScreenInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_circle_blue"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_24sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgCallScreenAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/OzaraCircleImageStyle" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvCallScreenName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_20dp"
+            android:fontFamily="@font/roboto"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCallScreenStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8dp"
+            android:fontFamily="@font/roboto"
+            android:textColor="@color/ozara_blue_light"
+            android:textSize="@dimen/_14sp" />
+    </LinearLayout>
+
+    <!-- Incoming Call Accept / Decline Controls -->
+    <LinearLayout
+        android:id="@+id/incomingControlsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="@dimen/_32dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/btnCallDecline"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:layout_marginEnd="@dimen/_32dp"
+            android:background="@drawable/bg_circle_red"
+            android:contentDescription="Decline call"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnCallAccept"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:background="@drawable/bg_circle_blue"
+            android:contentDescription="Accept call"
+            android:src="@drawable/ic_call_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- Active Call Controls -->
+    <LinearLayout
+        android:id="@+id/activeControlsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="@dimen/_32dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnCallMute"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:layout_marginEnd="@dimen/_12dp"
+            android:background="@drawable/bg_circle_blue_20"
+            android:contentDescription="Mute"
+            android:src="@drawable/ic_mic_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnCallSpeaker"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:layout_marginEnd="@dimen/_12dp"
+            android:background="@drawable/bg_circle_blue_20"
+            android:contentDescription="Speaker"
+            android:src="@drawable/ic_speaker_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnCallVideo"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:layout_marginEnd="@dimen/_12dp"
+            android:background="@drawable/bg_circle_blue_20"
+            android:contentDescription="Video"
+            android:src="@drawable/ic_videocam_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnCallSwitchCam"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:layout_marginEnd="@dimen/_12dp"
+            android:background="@drawable/bg_circle_blue_20"
+            android:contentDescription="Switch camera"
+            android:src="@drawable/ic_camera_24"
+            android:visibility="gone"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnCallEnd"
+            android:layout_width="@dimen/_64dp"
+            android:layout_height="@dimen/_64dp"
+            android:background="@drawable/bg_circle_red"
+            android:contentDescription="End call"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+</RelativeLayout>

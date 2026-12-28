@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:orientation="vertical">
+
+    <!-- Top Chrome-Style Omnibox & Controls 56dp -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_4dp">
+
+        <ImageButton
+            android:id="@+id/btnBrowserBack"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@drawable/ic_back_24"
+            app:tint="@color/ozara_white" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_input_bar_28"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_12dp">
+
+            <EditText
+                android:id="@+id/etBrowserUrl"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="@font/roboto"
+                android:hint="@string/search_browser_hint"
+                android:imeOptions="actionGo"
+                android:inputType="textUri"
+                android:singleLine="true"
+                android:textColor="@color/ozara_white"
+                android:textColorHint="@color/ozara_blue_light"
+                android:textSize="@dimen/_14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnTabsCount"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="1"
+            android:textColor="@color/ozara_blue_primary"
+            android:textSize="@dimen/_14sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnBrowserMore"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Browser options"
+            android:src="@drawable/ic_more_vert_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- Status Strip: Desktop Mode badge + AdBlock counter -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ozara_dark_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_12dp"
+        android:paddingVertical="@dimen/_4dp">
+
+        <TextView
+            android:id="@+id/chipDesktopMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/_12dp"
+            android:fontFamily="@font/roboto"
+            android:text="Mobile Mode"
+            android:textColor="@color/ozara_blue_light"
+            android:textSize="@dimen/_12sp" />
+
+        <TextView
+            android:id="@+id/chipAdBlock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="AdBlock ON • 0 blocked"
+            android:textColor="@color/ozara_blue_primary"
+            android:textSize="@dimen/_12sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/btnStorageAccess"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Storage / Downloads"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/browserProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_3dp"
+        android:max="100"
+        android:progressTint="@color/ozara_blue_primary"
+        android:visibility="gone" />
+
+    <WebView
+        android:id="@+id/browserWebView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

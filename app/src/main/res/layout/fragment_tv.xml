@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:orientation="vertical">
+
+    <!-- Broadcast Top Header 56dp: Back + OZARA+ TV + Recordings + Cast + 40dp Profile Avatar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/_4dp"
+        android:paddingEnd="@dimen/_8dp">
+
+        <ImageButton
+            android:id="@+id/btnTvBack"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@drawable/ic_back_24"
+            app:tint="@color/ozara_white" />
+
+        <TextView
+            android:id="@+id/tvBrandWordmark"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_4dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="1"
+            android:text="OZARA+ TV"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnTvObPayPass"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="OBPay VIP TV Pass"
+            android:src="@drawable/ic_cast_24"
+            app:tint="@color/ozara_blue_primary" />
+
+        <ImageButton
+            android:id="@+id/btnTvRecordingsLibrary"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Saved TV Recordings"
+            android:src="@drawable/ic_folder_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnTvHeaderCast"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Cast to TV"
+            android:src="@drawable/ic_cast_24"
+            app:tint="@color/ozara_white" />
+
+        <FrameLayout
+            android:id="@+id/btnTvProfile"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:clickable="true"
+            android:contentDescription="@string/drawer_profile"
+            android:focusable="true">
+
+            <FrameLayout
+                android:layout_width="@dimen/_40dp"
+                android:layout_height="@dimen/_40dp"
+                android:layout_gravity="center">
+
+                <TextView
+                    android:id="@+id/tvTvProfileInitial"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_circle_blue"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:text="O"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/imgTvProfilePic"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/drawer_profile"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/OzaraCircleImageStyle" />
+            </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Search Pill Row (56dp H, Radius 28dp) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:layout_marginHorizontal="@dimen/_16dp"
+        android:layout_marginBottom="@dimen/_8dp"
+        android:background="@drawable/bg_input_bar_28"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_16dp">
+
+        <ImageView
+            android:layout_width="@dimen/_20dp"
+            android:layout_height="@dimen/_20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_search_24"
+            app:tint="@color/ozara_text_grey" />
+
+        <EditText
+            android:id="@+id/etTvSearch"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_10dp"
+            android:background="@null"
+            android:fontFamily="@font/roboto"
+            android:hint="@string/search_channels_hint"
+            android:singleLine="true"
+            android:textColor="@color/ozara_white"
+            android:textColorHint="@color/ozara_text_grey"
+            android:textSize="@dimen/_13sp" />
+    </LinearLayout>
+
+    <!-- Active Live Recording Status Banner (shown while DVR recording) -->
+    <LinearLayout
+        android:id="@+id/tvActiveRecBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_16dp"
+        android:layout_marginBottom="@dimen/_8dp"
+        android:background="@drawable/bg_dark_card_12"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_12dp"
+        android:paddingVertical="@dimen/_8dp"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="@dimen/_8dp"
+            android:layout_height="@dimen/_8dp"
+            android:background="@drawable/bg_dot_red_8" />
+
+        <TextView
+            android:id="@+id/tvActiveRecText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="1"
+            android:text="REC 00:00"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnStopBannerRec"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_36dp"
+            android:background="@drawable/bg_circle_red"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:text="STOP"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Category Row Horizontal RecyclerView (16dp padding, 12dp gap, NO right clip) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvTvCategories"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_16dp"
+        android:paddingVertical="@dimen/_6dp" />
+
+    <!-- Featured Broadcast Stage Hero Card (#16161E, 20dp radius, real stadium photo) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/heroBroadcastCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_16dp"
+        android:layout_marginTop="@dimen/_8dp"
+        android:layout_marginBottom="@dimen/_12dp"
+        app:cardBackgroundColor="@color/ozara_dark_card"
+        app:cardCornerRadius="@dimen/_20dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/ozara_border"
+        app:strokeWidth="@dimen/_1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_120dp">
+
+                <ImageView
+                    android:id="@+id/imgHeroBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Featured broadcast preview"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_tv_broadcast_thumb" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_hero_scrim" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/_12dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/_20dp"
+                        android:background="@drawable/bg_live_badge_4"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/_8dp">
+
+                        <View
+                            android:layout_width="@dimen/_6dp"
+                            android:layout_height="@dimen/_6dp"
+                            android:background="@drawable/bg_dot_white_8" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_4dp"
+                            android:fontFamily="@font/roboto"
+                            android:text="ON AIR NOW"
+                            android:textColor="@color/ozara_white"
+                            android:textSize="@dimen/_10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvHeroCategory"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_10dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="end"
+                        android:maxLines="1"
+                        android:text="Live Broadcast"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvHeroTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/_16dp"
+                    android:paddingBottom="@dimen/_4dp"
+                    android:text="KBS TV Uganda"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_20sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:paddingTop="@dimen/_4dp"
+                android:paddingBottom="@dimen/_16dp">
+
+                <TextView
+                    android:id="@+id/tvHeroEpg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:text="Now: Live Broadcast"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_13sp" />
+
+                <TextView
+                    android:id="@+id/tvHeroNext"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_2dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:text="Next: Upcoming Program"
+                    android:textColor="@color/ozara_text_grey"
+                    android:textSize="@dimen/_12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnHeroWatch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/_48dp"
+                        android:background="@drawable/bg_blue_button_20"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:paddingHorizontal="@dimen/_20dp"
+                        android:text="▶  Watch Live"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnHeroRecord"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/_48dp"
+                        android:layout_marginStart="@dimen/_8dp"
+                        android:background="@drawable/bg_outline_white_20"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:paddingHorizontal="@dimen/_16dp"
+                        android:text="● Record"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnHeroCast"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/_48dp"
+                        android:layout_marginStart="@dimen/_8dp"
+                        android:background="@drawable/bg_outline_white_20"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:paddingHorizontal="@dimen/_16dp"
+                        android:text="Cast"
+                        android:textColor="@color/ozara_cyan_accent"
+                        android:textSize="@dimen/_13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Broadcast Channel Guide List (Full-Width Clean Rows - NO GRID) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvTvChannels"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/_12dp"
+        android:paddingBottom="@dimen/_16dp" />
+</LinearLayout>

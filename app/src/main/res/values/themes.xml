@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OzaraBlackBlue" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/ozara_black</item>
+        <item name="android:colorBackground">@color/ozara_black</item>
+        <item name="android:statusBarColor">@color/ozara_black</item>
+        <item name="android:navigationBarColor">@color/ozara_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">@font/roboto</item>
+        <item name="colorPrimary">@color/ozara_blue_primary</item>
+        <item name="colorPrimaryVariant">@color/ozara_blue_dark</item>
+        <item name="colorOnPrimary">@color/ozara_white</item>
+        <item name="colorSecondary">@color/ozara_blue_light</item>
+        <item name="colorOnSecondary">@color/ozara_black</item>
+        <item name="colorSurface">@color/ozara_dark_card</item>
+        <item name="colorOnSurface">@color/ozara_white</item>
+        <item name="colorError">@color/ozara_error_red</item>
+        <item name="colorControlHighlight">@color/ozara_blue_20</item>
+        <item name="android:textColorPrimary">@color/ozara_white</item>
+        <item name="android:textColorSecondary">@color/ozara_blue_light</item>
+        <item name="bottomSheetDialogTheme">@style/OzaraBottomSheetDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/OzaraAlertDialogTheme</item>
+    </style>
+
+    <style name="Theme.OzaraSplash" parent="Theme.OzaraBlackBlue">
+        <item name="android:windowBackground">@drawable/bg_splash_window</item>
+        <item name="android:statusBarColor">@color/ozara_black</item>
+        <item name="android:navigationBarColor">@color/ozara_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="OzaraBottomSheetDialogTheme" parent="Theme.Design.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/OzaraBottomSheetStyle</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/ozara_dark_card</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">@font/roboto</item>
+        <item name="colorPrimary">@color/ozara_blue_primary</item>
+        <item name="android:textColorPrimary">@color/ozara_white</item>
+    </style>
+
+    <style name="OzaraBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@drawable/bg_bottom_sheet_black</item>
+    </style>
+
+    <style name="OzaraAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/ozara_dark_card</item>
+        <item name="colorOnSurface">@color/ozara_white</item>
+        <item name="colorPrimary">@color/ozara_blue_primary</item>
+        <item name="android:background">@color/ozara_dark_card</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">@font/roboto</item>
+    </style>
+
+    <style name="OzaraCircleImageStyle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="OzaraRounded12ImageStyle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/_12dp</item>
+    </style>
+
+    <style name="OzaraRounded16ImageStyle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/_16dp</item>
+    </style>
+
+    <style name="OzaraTabTextAppearance" parent="TextAppearance.Design.Tab">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">@font/roboto</item>
+        <item name="android:textSize">@dimen/_14sp</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="OzaraBottomNavTextAppearance" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/_11sp</item>
+    </style>
+</resources>

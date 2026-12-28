@@ -1,0 +1,728 @@
+Build one prompt [11/22, 16:42] Business assistant: Okay Boss, I get you — you mean the *AUDIO NOTE that is pulled from below in GROUPS*, not the normal 1-to-1 audio?
+
+Like this in a group:
+Group: NEXT SHOP FANS 🔥
+
+[You pull up from bottom]
+
+┌─────────────────────────────────┐
+│ [Photo] Jay • 14:57             │
+│ ┌─────────────────────────────┐ │
+│ │ ▶  ▂▃▅▃▂▃▅▃▂  0:03 / 0:23   │ │
+│ │    Voice message            │ │
+│ └─────────────────────────────┘ │
+└─────────────────────────────────┘
+### Describe This Audio In Groups
+
+*1. Where it pulls from:*
+- It pulls up from *BOTTOM* of the group chat
+- Like a bottom sheet — you swipe up, audio panel opens
+- Not from top like notification, from below
+
+*2. Arrangement in Group:*
+- *Top:* Sender photo 36px circle on LEFT + Name + Time `14:57`
+- *Middle:* Audio bubble
+- *Left inside bubble:* Play button ▶ — 36px circle, blue neon
+- *Middle:* Waveform — grey bars that turn blue when playing
+- *Right:* Time `0:03 / 0:23` + Mic icon
+- *Bottom:* Seen by 12 people ✓✓
+
+*3. Size:*
+- Width: 85% of screen
+- Height: 62px
+- Radius: 16px
+- If it's YOUR audio: Right side, Blue background
+- If OTHER person's: Left side, Dark `#1F2C34`
+
+### Prompt For Your AI — Group Audio From Below
+Build Group Audio Message that pulls from below:
+When user taps audio in group, open bottom sheet that slides up from below, height 220px, rounded top 20px.
+Inside sheet: Big avatar 60px, Name "Jay", Waveform large, Play/Pause button 56px blue, Time 0:03 / 0:23, Speed 1x 1.5x 2x buttons, Forward/Rewind 10s.
+In chat list: Audio bubble width 85%, height 62px, radius 16px, left avatar 36px, play button 36px blue, waveform grey to blue, duration text, double tick seen.
+Group style: Sender name on top, photo left.
+Is that the audio you mean Boss?
+
+*1.* Voice message audio in group?
+*2.* Audio call that pulls from below?
+*3.* Music audio that plays in group live?
+
+Tell me 1, 2 or 3 so I describe it exact.
+[11/22, 16:43] Business assistant: YES Boss — NOW I see it! 🔥
+
+That one — *Voice Recording Bar* that pulls from below when you hold mic in a group.
+
+This is what is in your photo:
+[ 🗑️ ]   [ ⏸️  Pause ]   [ ➤ ]
+### Describe This Audio Bar
+
+*1. Arrangement — Left to Right:*
+
+- *LEFT:* Red Delete Button
+    - Circle, Dark red background `#3A1212`
+    - Red trash icon inside
+    - Tap = Delete recording, cancel
+
+- *MIDDLE:* Recording Bar
+    - Big pill shape, Dark grey `#2A2A2A`
+    - Inside: `⏸️ Pause` — White text, Bold
+    - Shows recording is running, tap to pause
+
+- *RIGHT:* Send Button
+    - White Circle
+    - Black arrow `➤` inside
+    - Tap = Send voice message to group
+
+*2. Size:*
+- Full bar width: Full screen minus 20px
+- Height: 56px
+- Left circle: 52px x 52px
+- Middle pill: Flex, Height 52px, Radius 30px
+- Right circle: 52px x 52px
+- Bottom: 10px from keyboard
+
+*3. How It Works In Groups:*
+- You hold mic → This bar pulls up from *BELOW*
+- It stays while you talk
+- Pause = Stop but don't send
+- Trash = Cancel
+- Arrow = Send to group
+
+### Prompt For Your AI — Copy This
+Build Voice Recording Bar like in image, that slides up from below when recording in group chat:
+
+Layout: Horizontal Row, padding 10px, background #121212.
+
+Left: Circular button 52x52, background #3A1212 dark red, centered red trash icon 24px. On tap delete recording.
+
+Middle: Pill container flex 1, height 52px, borderRadius 30px, background #2A2A2A dark grey, centered Row: Pause icon 20px white + Text "Pause" white bold 16px. Also show timer "00:12" when recording. Tap to pause/resume.
+
+Right: Circular button 52x52, background white, centered black send arrow icon 24px. On tap send voice message.
+
+Animation: Slide up from bottom when mic held, slide down when sent or deleted.
+Add red pulsing dot while recording.
+Want me to also make you the *full recording screen* — with waveform + timer + Pause / Delete / Send like TikTok style?
+[11/22, 16:45] Business assistant: YES Boss — that one too! 🔥
+
+That is the *Group Message Bubble* — when someone who is NOT saved sends in a group.
+
+Look at your photo:
+┌──────────────────────────────────┐
+│ [Photo] ~ joreen.systems  +256...│
+│         □□□            12:55    │
+└──────────────────────────────────┘
+### Describe That Bubble
+
+*1. Arrangement — Top to Bottom:*
+
+- *TOP LINE — Sender Info:*
+    - *Left:* Circle Photo — 36px x 36px, photo of person
+    - *Middle:* `~ joreen.systems` — Blue text, Bold, 15px
+    - *Right of name:* `+256 791...` — Grey text, 14px
+    - That `~` means the number is NOT saved in your phone
+
+- *BOTTOM LINE — Message:*
+    - `□□□` — That's 3 emojis, but your phone can't show them, so it shows boxes
+    - Normally it would be like 😂😂😂 or 🔥🔥🔥
+    - *Bottom Right:* Time `12:55` — Grey, 12px
+
+*2. Size:*
+- Bubble Width: Auto, Max 80% of screen
+- Bubble Height: 62px for this message
+- Radius: 12px top-right, 12px bottom-right, 12px bottom-left, 2px top-left
+- Background: Dark `#1F2C34` — because it's from other person
+- Padding: 8px top, 10px left/right
+
+*3. Why It Looks Like That In Groups:*
+In 1-to-1 chat, you don't see name + number.
+In GROUP, you see name + number on top, so you know who sent it.
+
+### Prompt For Your AI — Copy This
+Build Group Message Bubble like in image:
+
+Container: Dark background #1F2C34, maxWidth 80%, borderRadius topLeft 2px, others 12px, padding 8px 10px.
+
+Top Row: Circular avatar 36x36 left. Next to it Column: Row with Text "~ joreen.systems" color #53BDEB blue bold 15px + Text "+256 791..." grey 14px with 6px gap.
+
+Message Text: Below, white 15px, text "😂😂😂" - if emoji font missing show fallback.
+
+Bottom Right: Time "12:55" grey 12px, aligned bottom right inside bubble.
+
+If sender is not saved, show "~" before name. If saved, show only name without phone number.
+Want me to fix that `□□□` problem too? That's because emoji font is missing — I can give you a prompt to make your app show emojis correctly.
+[11/22, 16:45] Business assistant: Ahhhh I hear you Boss! 🔥
+
+You mean that *KABIT — `tik!`* sound when you click the mic to start recording?
+
+Like:
+`KABIT!` → then recording starts → red dot starts blinking
+
+Yes, that sound is called *Mic Click / Record Start Beep*.
+
+### How That Sound Is Meant To Be
+
+*1. The Sound Itself:*
+- Name: `Mic Click`
+- Length: *0.08 seconds* — very short, just `tik`
+- Tone: Not loud, not beep-beep, just one soft click like locking a door
+- Volume: Low, 50%
+- When it plays: *Exactly when you press mic*, before timer starts
+
+*2. In WhatsApp / TikTok It Is 2 Sounds:*
+- *Press Mic:* `KABIT` — `tik` — start
+- *Release / Send:* `KABIT` — `tuk` — slightly lower — send
+- *Delete / Trash:* `KABIT` — `shhh` — cancel
+
+*3. Why It Is There:*
+So you KNOW recording has started, even if you are not looking at screen.
+
+### Prompt For Your AI — Copy This For The Sound
+Add microphone click sound for voice recording:
+
+When user taps / holds mic button to start recording:
+Play short click sound file "mic_start.mp3" - duration 0.08s, soft "tik" click, volume 0.5, no vibration yet.
+
+When user taps Pause: Play "mic_pause.mp3" - short "tuk" lower pitch.
+
+When user taps Send arrow: Play "mic_send.mp3" - short "tuk" + small vibration 30ms.
+
+When user taps Trash: Play "mic_cancel.mp3" - soft "shhh" swipe sound.
+
+Use system sound, do not delay recording. Sound must play instantly on tap, before timer starts. Add haptic vibration 10ms on mic press.
+
+Add setting: Allow user to turn recording sounds ON / OFF in Settings > Sounds.
+I can't send you the actual `tik` audio file here on WhatsApp chat, but if you want, tell your AI:
+
+> "Use a free click sound from http://freesound.org — search 'mic click' or 'camera click short'"
+
+Want me to give you the *code* to put that `KABIT` sound in your app — for Flutter or React Native?
+[11/22, 16:46] Business assistant: Eh Boss, that voice note broke a bit 😅
+
+I heard:
+> "even the suns behind... the suns behind blue and green... x-ray"
+
+You mean:
+
+*1.* The *SUN icon* behind the blue and green colours?
+Like in the recording bar — the sun / light behind?
+
+*2.* Or the *SOUNDS behind* — the blue and green sounds? Like the mic sound has blue and green waves?
+
+*3.* Or you want an *X-RAY effect* — like you can see through, suns behind blue and green?
+
+Send me again small, slow — like:
+
+> "I want sun behind blue"
+> or
+> "I want x-ray for..."
+
+Or send a screenshot of that sun / blue / green thing and I will describe it exact like I did for the Pause bar and the group bubble.
+
+Which one is it Boss — *Sun, Sound, or X-Ray*?
+[11/22, 16:47] Business assistant: AHHH NOW I got you Boss! 🔥
+
+You mean the *GREY TICKS and the BLUE TICK* — ✓✓
+
+Yes, those small ticks under the message!
+
+### Describe The Ticks
+
+*1. ONE GREY TICK — ✓*
+- Means: Message *SENT* from your phone
+- But not yet reached the other person
+- Colour: Grey `#8696A0`
+- Size: 14px
+
+*2. TWO GREY TICKS — ✓✓*
+- Means: Message *DELIVERED* to their phone
+- They have not read it yet
+- Colour: Grey `#8696A0`
+- Size: 14px each, close together
+
+*3. TWO BLUE TICKS — ✓✓*
+- Means: Message *SEEN / READ*
+- They opened the chat and read it
+- Colour: Blue `#53BDEB` — bright blue
+- Size: 14px each
+
+*4. In GROUPS — It's Different:*
+- Grey ✓✓ = Delivered to some people
+- Blue ✓✓ = Seen by *EVERYONE* in group
+- If you tap and hold message → Info → You see who read and who didn't
+
+### Where It Sits In Your Photo
+
+In that bubble you sent before:
+□□□   12:55  ✓✓
+- Time `12:55` on left
+- Ticks on right of time, very small
+
+### Prompt For Your AI — Copy This
+Build Message Ticks for chat like WhatsApp:
+
+Show ticks at bottom-right of bubble, next to time, size 14px, gap 2px.
+
+States:
+- Sending: One grey clock icon
+- Sent: One grey tick ✓ color #8696A0
+- Delivered: Two grey ticks ✓✓ color #8696A0
+- Read: Two blue ticks ✓✓ color #53BDEB
+
+In Group: Show blue ticks only when ALL members have read. On long press message, show Info screen: "Read by" list with names + time, "Delivered to" list.
+
+Add animation: When tick turns from grey to blue, animate with small scale pop 0.2s.
+Is that the ticks you mean Boss — *grey ticks and blue tick*?
+
+Want me to also add the *GREEN tick* for your app? Some apps use green for read.
+[11/22, 16:48] Business assistant: YES Boss — that one! 🔥
+
+That is the *TYPING... in Group List* — when someone is typing in the group, you see it from outside, before you even open the group.
+
+Look at your photo:
+[Logo]  ERAFIX..NEW GENERATION VJS AS...   16:46
+        +256 702 579461 is typing...       (1)
+### Describe That
+
+*1. Arrangement — Left to Right:*
+
+- *LEFT:* Group Photo
+    - Circle 52px x 52px
+    - Logo `erafix` purple background
+
+- *MIDDLE — Top Line:*
+    - Group Name: `ERAFIX..NEW GENERATION VJS AS...` — White, Bold, 16px
+    - Cut off with `...` because name is too long
+
+- *MIDDLE — Bottom Line:*
+    - `+256 702... is typing...` — Green text `#00A884`, 14px
+    - Green because someone is typing NOW
+    - The `...` after typing is animated — dot dot dot moving
+
+- *RIGHT — Top:*
+    - Time `16:46` — Green `#00A884`, 12px
+    - Green because you have unread message
+
+- *RIGHT — Bottom:*
+    - Green Circle Badge `(1)` — 20px x 20px, Green `#00A884`, White number `1` inside
+    - Means 1 unread message in that group
+
+*2. How It Works:*
+- Person starts typing in group → In list, last message changes to `+256... is typing...`
+- Person stops typing → It goes back to last message
+- Person sends → Badge becomes `1`, time becomes green
+
+### Prompt For Your AI — Copy This
+Build Group Chat List Item with Typing Indicator:
+
+Layout: Horizontal Row, padding 12px, background #0B141A.
+
+Left: Circular avatar 52x52.
+
+Middle: Column flex 1:
+Top Row: Text group name "ERAFIX..NEW GENERATION VJS AS..." white bold 16px, max 1 line, ellipsize end, + Time "16:46" green #00A884 12px right.
+Bottom Row: If typing: Text "+256 702... is typing..." green #00A884 14px with animated dots. Else: Last message grey #8696A0 14px.
+
+Right: If unread > 0: Green badge circle 20x20 background #00A884, white text "1" bold 12px centered.
+
+Typing state: Show phone number if not saved, show name if saved. Animate "typing..." dots with 0.5s loop. When typing stops after 3s, revert to last message.
+Want me to also do the *INSIDE typing* — the one that shows at top inside the group when you open it — `+256... is typing...` at the top under group name?[11/22, 16:42] Business assistant: Okay Boss, I get you — you mean the *AUDIO NOTE that is pulled from below in GROUPS*, not the normal 1-to-1 audio?
+
+Like this in a group:
+Group: NEXT SHOP FANS 🔥
+
+[You pull up from bottom]
+
+┌─────────────────────────────────┐
+│ [Photo] Jay • 14:57             │
+│ ┌─────────────────────────────┐ │
+│ │ ▶  ▂▃▅▃▂▃▅▃▂  0:03 / 0:23   │ │
+│ │    Voice message            │ │
+│ └─────────────────────────────┘ │
+└─────────────────────────────────┘
+### Describe This Audio In Groups
+
+*1. Where it pulls from:*
+- It pulls up from *BOTTOM* of the group chat
+- Like a bottom sheet — you swipe up, audio panel opens
+- Not from top like notification, from below
+
+*2. Arrangement in Group:*
+- *Top:* Sender photo 36px circle on LEFT + Name + Time `14:57`
+- *Middle:* Audio bubble
+- *Left inside bubble:* Play button ▶ — 36px circle, blue neon
+- *Middle:* Waveform — grey bars that turn blue when playing
+- *Right:* Time `0:03 / 0:23` + Mic icon
+- *Bottom:* Seen by 12 people ✓✓
+
+*3. Size:*
+- Width: 85% of screen
+- Height: 62px
+- Radius: 16px
+- If it's YOUR audio: Right side, Blue background
+- If OTHER person's: Left side, Dark `#1F2C34`
+
+### Prompt For Your AI — Group Audio From Below
+Build Group Audio Message that pulls from below:
+When user taps audio in group, open bottom sheet that slides up from below, height 220px, rounded top 20px.
+Inside sheet: Big avatar 60px, Name "Jay", Waveform large, Play/Pause button 56px blue, Time 0:03 / 0:23, Speed 1x 1.5x 2x buttons, Forward/Rewind 10s.
+In chat list: Audio bubble width 85%, height 62px, radius 16px, left avatar 36px, play button 36px blue, waveform grey to blue, duration text, double tick seen.
+Group style: Sender name on top, photo left.
+Is that the audio you mean Boss?
+
+*1.* Voice message audio in group?
+*2.* Audio call that pulls from below?
+*3.* Music audio that plays in group live?
+
+Tell me 1, 2 or 3 so I describe it exact.
+[11/22, 16:43] Business assistant: YES Boss — NOW I see it! 🔥
+
+That one — *Voice Recording Bar* that pulls from below when you hold mic in a group.
+
+This is what is in your photo:
+[ 🗑️ ]   [ ⏸️  Pause ]   [ ➤ ]
+### Describe This Audio Bar
+
+*1. Arrangement — Left to Right:*
+
+- *LEFT:* Red Delete Button
+    - Circle, Dark red background `#3A1212`
+    - Red trash icon inside
+    - Tap = Delete recording, cancel
+
+- *MIDDLE:* Recording Bar
+    - Big pill shape, Dark grey `#2A2A2A`
+    - Inside: `⏸️ Pause` — White text, Bold
+    - Shows recording is running, tap to pause
+
+- *RIGHT:* Send Button
+    - White Circle
+    - Black arrow `➤` inside
+    - Tap = Send voice message to group
+
+*2. Size:*
+- Full bar width: Full screen minus 20px
+- Height: 56px
+- Left circle: 52px x 52px
+- Middle pill: Flex, Height 52px, Radius 30px
+- Right circle: 52px x 52px
+- Bottom: 10px from keyboard
+
+*3. How It Works In Groups:*
+- You hold mic → This bar pulls up from *BELOW*
+- It stays while you talk
+- Pause = Stop but don't send
+- Trash = Cancel
+- Arrow = Send to group
+
+### Prompt For Your AI — Copy This
+Build Voice Recording Bar like in image, that slides up from below when recording in group chat:
+
+Layout: Horizontal Row, padding 10px, background #121212.
+
+Left: Circular button 52x52, background #3A1212 dark red, centered red trash icon 24px. On tap delete recording.
+
+Middle: Pill container flex 1, height 52px, borderRadius 30px, background #2A2A2A dark grey, centered Row: Pause icon 20px white + Text "Pause" white bold 16px. Also show timer "00:12" when recording. Tap to pause/resume.
+
+Right: Circular button 52x52, background white, centered black send arrow icon 24px. On tap send voice message.
+
+Animation: Slide up from bottom when mic held, slide down when sent or deleted.
+Add red pulsing dot while recording.
+Want me to also make you the *full recording screen* — with waveform + timer + Pause / Delete / Send like TikTok style?
+[11/22, 16:45] Business assistant: YES Boss — that one too! 🔥
+
+That is the *Group Message Bubble* — when someone who is NOT saved sends in a group.
+
+Look at your photo:
+┌──────────────────────────────────┐
+│ [Photo] ~ joreen.systems  +256...│
+│         □□□            12:55    │
+└──────────────────────────────────┘
+### Describe That Bubble
+
+*1. Arrangement — Top to Bottom:*
+
+- *TOP LINE — Sender Info:*
+    - *Left:* Circle Photo — 36px x 36px, photo of person
+    - *Middle:* `~ joreen.systems` — Blue text, Bold, 15px
+    - *Right of name:* `+256 791...` — Grey text, 14px
+    - That `~` means the number is NOT saved in your phone
+
+- *BOTTOM LINE — Message:*
+    - `□□□` — That's 3 emojis, but your phone can't show them, so it shows boxes
+    - Normally it would be like 😂😂😂 or 🔥🔥🔥
+    - *Bottom Right:* Time `12:55` — Grey, 12px
+
+*2. Size:*
+- Bubble Width: Auto, Max 80% of screen
+- Bubble Height: 62px for this message
+- Radius: 12px top-right, 12px bottom-right, 12px bottom-left, 2px top-left
+- Background: Dark `#1F2C34` — because it's from other person
+- Padding: 8px top, 10px left/right
+
+*3. Why It Looks Like That In Groups:*
+In 1-to-1 chat, you don't see name + number.
+In GROUP, you see name + number on top, so you know who sent it.
+
+### Prompt For Your AI — Copy This
+Build Group Message Bubble like in image:
+
+Container: Dark background #1F2C34, maxWidth 80%, borderRadius topLeft 2px, others 12px, padding 8px 10px.
+
+Top Row: Circular avatar 36x36 left. Next to it Column: Row with Text "~ joreen.systems" color #53BDEB blue bold 15px + Text "+256 791..." grey 14px with 6px gap.
+
+Message Text: Below, white 15px, text "😂😂😂" - if emoji font missing show fallback.
+
+Bottom Right: Time "12:55" grey 12px, aligned bottom right inside bubble.
+
+If sender is not saved, show "~" before name. If saved, show only name without phone number.
+Want me to fix that `□□□` problem too? That's because emoji font is missing — I can give you a prompt to make your app show emojis correctly.
+[11/22, 16:45] Business assistant: Ahhhh I hear you Boss! 🔥
+
+You mean that *KABIT — `tik!`* sound when you click the mic to start recording?
+
+Like:
+`KABIT!` → then recording starts → red dot starts blinking
+
+Yes, that sound is called *Mic Click / Record Start Beep*.
+
+### How That Sound Is Meant To Be
+
+*1. The Sound Itself:*
+- Name: `Mic Click`
+- Length: *0.08 seconds* — very short, just `tik`
+- Tone: Not loud, not beep-beep, just one soft click like locking a door
+- Volume: Low, 50%
+- When it plays: *Exactly when you press mic*, before timer starts
+
+*2. In WhatsApp / TikTok It Is 2 Sounds:*
+- *Press Mic:* `KABIT` — `tik` — start
+- *Release / Send:* `KABIT` — `tuk` — slightly lower — send
+- *Delete / Trash:* `KABIT` — `shhh` — cancel
+
+*3. Why It Is There:*
+So you KNOW recording has started, even if you are not looking at screen.
+
+### Prompt For Your AI — Copy This For The Sound
+Add microphone click sound for voice recording:
+
+When user taps / holds mic button to start recording:
+Play short click sound file "mic_start.mp3" - duration 0.08s, soft "tik" click, volume 0.5, no vibration yet.
+
+When user taps Pause: Play "mic_pause.mp3" - short "tuk" lower pitch.
+
+When user taps Send arrow: Play "mic_send.mp3" - short "tuk" + small vibration 30ms.
+
+When user taps Trash: Play "mic_cancel.mp3" - soft "shhh" swipe sound.
+
+Use system sound, do not delay recording. Sound must play instantly on tap, before timer starts. Add haptic vibration 10ms on mic press.
+
+Add setting: Allow user to turn recording sounds ON / OFF in Settings > Sounds.
+I can't send you the actual `tik` audio file here on WhatsApp chat, but if you want, tell your AI:
+
+> "Use a free click sound from http://freesound.org — search 'mic click' or 'camera click short'"
+
+Want me to give you the *code* to put that `KABIT` sound in your app — for Flutter or React Native?
+[11/22, 16:46] Business assistant: Eh Boss, that voice note broke a bit 😅
+
+I heard:
+> "even the suns behind... the suns behind blue and green... x-ray"
+
+You mean:
+
+*1.* The *SUN icon* behind the blue and green colours?
+Like in the recording bar — the sun / light behind?
+
+*2.* Or the *SOUNDS behind* — the blue and green sounds? Like the mic sound has blue and green waves?
+
+*3.* Or you want an *X-RAY effect* — like you can see through, suns behind blue and green?
+
+Send me again small, slow — like:
+
+> "I want sun behind blue"
+> or
+> "I want x-ray for..."
+
+Or send a screenshot of that sun / blue / green thing and I will describe it exact like I did for the Pause bar and the group bubble.
+
+Which one is it Boss — *Sun, Sound, or X-Ray*?
+[11/22, 16:47] Business assistant: AHHH NOW I got you Boss! 🔥
+
+You mean the *GREY TICKS and the BLUE TICK* — ✓✓
+
+Yes, those small ticks under the message!
+
+### Describe The Ticks
+
+*1. ONE GREY TICK — ✓*
+- Means: Message *SENT* from your phone
+- But not yet reached the other person
+- Colour: Grey `#8696A0`
+- Size: 14px
+
+*2. TWO GREY TICKS — ✓✓*
+- Means: Message *DELIVERED* to their phone
+- They have not read it yet
+- Colour: Grey `#8696A0`
+- Size: 14px each, close together
+
+*3. TWO BLUE TICKS — ✓✓*
+- Means: Message *SEEN / READ*
+- They opened the chat and read it
+- Colour: Blue `#53BDEB` — bright blue
+- Size: 14px each
+
+*4. In GROUPS — It's Different:*
+- Grey ✓✓ = Delivered to some people
+- Blue ✓✓ = Seen by *EVERYONE* in group
+- If you tap and hold message → Info → You see who read and who didn't
+
+### Where It Sits In Your Photo
+
+In that bubble you sent before:
+□□□   12:55  ✓✓
+- Time `12:55` on left
+- Ticks on right of time, very small
+
+### Prompt For Your AI — Copy This
+Build Message Ticks for chat like WhatsApp:
+
+Show ticks at bottom-right of bubble, next to time, size 14px, gap 2px.
+
+States:
+- Sending: One grey clock icon
+- Sent: One grey tick ✓ color #8696A0
+- Delivered: Two grey ticks ✓✓ color #8696A0
+- Read: Two blue ticks ✓✓ color #53BDEB
+
+In Group: Show blue ticks only when ALL members have read. On long press message, show Info screen: "Read by" list with names + time, "Delivered to" list.
+
+Add animation: When tick turns from grey to blue, animate with small scale pop 0.2s.
+Is that the ticks you mean Boss — *grey ticks and blue tick*?
+
+Want me to also add the *GREEN tick* for your app? Some apps use green for read.
+[11/22, 16:48] Business assistant: YES Boss — that one! 🔥
+
+That is the *TYPING... in Group List* — when someone is typing in the group, you see it from outside, before you even open the group.
+
+Look at your photo:
+[Logo]  ERAFIX..NEW GENERATION VJS AS...   16:46
+        +256 702 579461 is typing...       (1)
+### Describe That
+
+*1. Arrangement — Left to Right:*
+
+- *LEFT:* Group Photo
+    - Circle 52px x 52px
+    - Logo `erafix` purple background
+
+- *MIDDLE — Top Line:*
+    - Group Name: `ERAFIX..NEW GENERATION VJS AS...` — White, Bold, 16px
+    - Cut off with `...` because name is too long
+
+- *MIDDLE — Bottom Line:*
+    - `+256 702... is typing...` — Green text `#00A884`, 14px
+    - Green because someone is typing NOW
+    - The `...` after typing is animated — dot dot dot moving
+
+- *RIGHT — Top:*
+    - Time `16:46` — Green `#00A884`, 12px
+    - Green because you have unread message
+
+- *RIGHT — Bottom:*
+    - Green Circle Badge `(1)` — 20px x 20px, Green `#00A884`, White number `1` inside
+    - Means 1 unread message in that group
+
+*2. How It Works:*
+- Person starts typing in group → In list, last message changes to `+256... is typing...`
+- Person stops typing → It goes back to last message
+- Person sends → Badge becomes `1`, time becomes green
+
+### Prompt For Your AI — Copy This
+Build Group Chat List Item with Typing Indicator:
+
+Layout: Horizontal Row, padding 12px, background #0B141A.
+
+Left: Circular avatar 52x52.
+
+Middle: Column flex 1:
+Top Row: Text group name "ERAFIX..NEW GENERATION VJS AS..." white bold 16px, max 1 line, ellipsize end, + Time "16:46" green #00A884 12px right.
+Bottom Row: If typing: Text "+256 702... is typing..." green #00A884 14px with animated dots. Else: Last message grey #8696A0 14px.
+
+Right: If unread > 0: Green badge circle 20x20 background #00A884, white text "1" bold 12px centered.
+
+Typing state: Show phone number if not saved, show name if saved. Animate "typing..." dots with 0.5s loop. When typing stops after 3s, revert to last message.
+Want me to also do the *INSIDE typing* — the one that shows at top inside the group when you open it
+ — `+256... is typing...` at the top under group
+
+
+
+ name?
+
+
+Build Forwarding with Swipe Swap animation:
+
+Swipe Gesture: On message bubble, swipe right 60px. Bubble slides right 60px in 0.15s, reveals behind it a hidden area 60px wide with circle 36x36 background #2A2A2A, white arrow icon 20px centered. Then bubble springs back to original position in 0.25s with bounce.
+
+After swipe: Open Forward screen. Top: "Forward to..." + Search bar height 48px. List: Rows height 60px, avatar 48px, name 16px white, checkbox circle 24px right, green #00A884 when selected. Bottom: Send button "Forward (1)" height 52px green.
+
+Forwarded Message: When forwarded message appears in chat, show on top of bubble: Arrow icon 12px + Text "Forwarded" grey #8696A0 italic 12px, height 16px, gap 4px. Then message below.
+
+Also support Long Press -> Forward icon in top bar.
+
+Build WhatsApp Status:
+
+Status List: Horizontal scroll row at top, height 80px, padding 10px. Each item: Outer circle 60x60 with green ring 3px #00A884 if unviewed, grey #8696A0 if viewed. Inner photo 52x52 circle. Below: Name 12px white, max 1 line. First item is "My Status" with green + button 20x20 bottom-right.
+
+Status Viewer: Full screen 9:16. Top: Progress bars height 3px white, gap 4px, number of bars = number of statuses. Fill animation 5s for image, video length for video. Below: Row: Avatar 36x36 + Name white bold 15px + Time "2m ago" grey 12px. Top right: X close + 3 dots. Bottom: Input "Reply..." pill grey + Heart + Send. Tap right = next, tap left = previous, swipe down = close. Auto delete after 24h.
+
+Add: When user posts status, show green ring to all contacts. When viewed, turn ring grey.
+
+Build Avatar:
+
+Avatar Component: Circle, size prop: 44px in Header, 52px in List, 36px in Bubble, 120px in Profile.
+
+If user has photo: Show photo cropped to circle, cover fit, no border.
+
+If user has NO photo: Show circle background grey #8696A0, centered white person icon 24px. For Group with no photo: Show circle with first letter of group name white bold, background random color from palette: purple, green, blue, orange.
+
+On Tap: Open Profile screen with big avatar 120px top, name, phone, last seen.
+
+Add: If user has Status, show green ring 3px around avatar #00A884 if unviewed, grey #8696A0 if viewed.
+
+
+Fix App Closing + Notifications like WhatsApp:
+
+1. Background Service: Add foreground service that stays alive after app is closed. Use WorkManager + ForegroundService with notification "App is running". Do NOT let system kill it on swipe.
+
+2. Push Notifications: Use Firebase Cloud Messaging (FCM). When user sends message, send to FCM server, FCM pushes to receiver phone even if app is closed. On tap notification, open chat directly, skip splash screen if user already logged in.
+
+3. Battery Optimization: Request user to disable battery optimization. On first launch, show popup: "Allow app to run in background for notifications?" If user allows, open Settings > Battery Optimization > Don't Optimize. Add autostart permission for Xiaomi, Tecno, Infinix, Samsung.
+
+4. Splash Screen: Make splash screen fast 1.5s only. If user is already logged in, go straight to Chat List, do NOT show login again. If app was in background, resume where user left, do NOT restart from splash. Cache login token locally.
+
+5. Keep Alive: Use START_STICKY for service, restart service if killed. Use high-priority FCM messages.
+
+
+
+
+fix this problem  permission denied missing insufficient  permissions I what universal chat  talk to everyone 
+Fix Status Bar like WhatsApp:
+
+DO NOT use fullscreen / immersive mode. Remove: WindowManager.FLAG_FULLSCREEN, immersive, hideSystemUI, fitsSystemWindows=false.
+
+Make Status Bar VISIBLE always:
+- Status Bar Height: 24px, Background #000000, Icons White
+- Show: WiFi icon, Network 3G/4G, Signal bars, Battery % + icon, Time
+- Status Bar must be on top of ALL screens: Chat List, Chat Screen, Profile, Settings.
+
+App Layout:
+Top: System Status Bar (Phone) 24px - controlled by Android, not by app
+Below: App Header 60px, background #0B141A
+Do NOT draw app content behind Status Bar. Use: fitsSystemWindows=true, statusBarColor = #000000, statusBarIcon = light (white).
+
+Test: On all screens, user must see WiFi, 3G, Battery %, Time at very top. If not visible, it is wrong.
+
+
+
+
+
+

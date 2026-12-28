@@ -1,0 +1,230 @@
+Telly AI Studio — Hi, please help me. My OZARA+ app was working before, but Firebase is gone now. Please BRING BACK Firebase and make everything work again. Please do it step by step, very simple. Do NOT rush. Keep OZARA+ design EXACTLY as before: Pure Black #000000, Card #16161E, Gradient Blue #2A68FF → Purple #7B2DFF → Pink #FF3B8A, Fonts SMALL + Friendly: Title 17sp, Name 14sp, Preview 12sp, Time 10sp, Nav 11sp. NO AI chatting. Everything must be REAL and WORKING.
+
+WHAT I WANT: Bring back Firebase + FCM + Groups + Real Calls + Admin + Country Control + APIs + 100 Features + Icons + Translation + Sounds + App Lock + WhatsApp Ticks like iPhone + Icon Animation + Purple Status Circles + OZARA+ Virtual Phone Number.
+
+========== 0. NEW — HOW THE APP WORKS — SIGNUP WITH GOOGLE + CREATE PROFILE + OZARA+ NUMBER ==========
+- This is the CORE of OZARA+. Do this FIRST. Do NOT skip. Do NOT use real SIM number. Do NOT ask for real phone number.
+- SIGNUP FLOW — Step by step, exactly like this:
+  Step 1: Welcome Screen: OZARA+ Logo 18sp Bold + Gradient + "Welcome to OZARA+" 17sp + Sub "Chat, Call, Status — with your OZARA+ Number" 12sp Grey + Button [ Continue with Google ] White on Gradient + Button [ Continue with Email ] Outline + Text "By continuing you agree to Terms" 10sp Grey.
+  Step 2: Sign in with Google (Firebase Auth Google) OR Email + Password. NO phone OTP. NO SIM verification.
+  Step 3: Create Profile: Photo (Take / Choose, Circle 100dp, Tap to change) + Name 14sp (Required, 3-25 chars) + Bio 12sp (Optional, "Hey, I'm on OZARA+") + Country (Auto-detect via SIM / Locale / IP, User can change: Uganda, Kenya, USA, UK, Nigeria, etc.) + Language (English / Luganda / Swahili) + Button [ Get My OZARA+ Number → ] Gradient.
+  Step 4: App Gives You OZARA+ NUMBER Screen: Show big card, confetti animation + Success chime.
+  Step 5: Go to Chats. Done.
+
+- OZARA+ NUMBER — VIRTUAL PHONE NUMBER — HOW IT WORKS:
+  Format: [ Country Code ] + [ 9 Digits ] — EXACTLY like a real phone number.
+  Examples:
+    Uganda: +256 789 123 456
+    Kenya: +254 712 345 678
+    USA: +1 202 555 0148 (10 digits for US, 9 for UG/KE)
+    Nigeria: +234 803 123 4567
+  Rule: First digit of 9-digit part is NEVER 0. Example UG: Starts with 7 or 7/8/9 like 789, 772, 750. Generate: For UG/KE: 7XX XXX XXX. Example: +256 789 123 456, +256 772 456 789.
+  Generation: Cloud Function generates random 9-digit number, checks Firestore users collection for uniqueness via Transaction. If taken → Generate again. MUST be 100% UNIQUE. No two users share same number. Save as: ozaraNumber: "+256789123456" (no spaces, for search) + ozaraNumberFormatted: "+256 789 123 456" (for display) + ozaraCountryCode: "+256" + country: "UG" + countryCode: "UG".
+  User CANNOT choose their own number in V1. App gives random number. In future V2, allow Change Number once per 30 days (Admin only toggle).
+  This number is NOT a real SIM. It does NOT make real phone calls outside OZARA+. It ONLY works INSIDE OZARA+ for chats + calls + adding friends. Show small text under number: "Works inside OZARA+ only" 10sp Grey. Do NOT lie that it is a real SIM.
+
+- WHERE THE NUMBER SHOWS — EVERYWHERE:
+    1. My Profile: Top: Avatar 100dp + Name 17sp Bold + OZARA+ Number 14sp Gradient Blue → Purple, Copy icon + Share icon. Tap number → Copy "Number copied" toast + Haptic. Tap Share → Share sheet: "Chat with me on OZARA+ — My number is +256 789 123 456. Download OZARA+ and add me!"
+    2. Profile QR: QR Code contains ozaraNumber + name. Scan QR → Opens chat with that person.
+    3. Settings → Account → My OZARA+ Number: Shows number + Copy + Share + QR.
+    4. In Chat Header: Tap friend's name → Profile shows their OZARA+ Number.
+    5. In Contacts / Add Friend: Search by OZARA+ Number.
+
+- ADD FRIEND BY OZARA+ NUMBER — LIKE PHONE NUMBER:
+  Chats → FAB → New Chat → Top Search Bar: "Search by Name or OZARA+ Number..." 
+  Type: +256 789 123 456 OR 0789 123 456 OR 789123456 OR Name "Davis" → App searches Firestore users where ozaraNumber == input (normalize: remove spaces, +, 0 prefix) OR name contains input.
+  Result: Row: Avatar 48dp + Name 14sp + Number 12sp Grey "+256 789 123 456" + Button [ Chat ] Gradient + [ Call ] icon.
+  Tap Chat → Opens direct chat (create chats/{chatId} if not exist). Tap Call → Starts WebRTC Voice Call.
+  If number NOT found → Show: "No OZARA+ user found with +256 789 123 456. Check number and try again." + Button [ Invite Friend ] → Share invite link.
+  You can ALSO add by: QR Scan, Invite Link, Username, Contacts (Opt-In only).
+  BLOCK: If user blocked you, searching their number shows "User not found". Do NOT reveal they blocked you.
+
+- PRIVACY FOR NUMBER:
+  Settings → Privacy → Who can find me by number: [ Everyone ] [ My Contacts ] [ Nobody ]. Default: Everyone.
+  If Nobody → Search by number returns "Not found", but existing chats still work.
+  Do NOT show number in Group Member List to strangers? Show only if user allows: Settings → Privacy → Show Number in Groups ON/OFF. Default ON.
+  Do NOT show email in profile. Only Name + Number + Bio + Avatar.
+
+- FIRESTORE CHANGES FOR NUMBER:
+  users/{uid} = { name, email, avatar, phone: null (DO NOT USE real phone), ozaraNumber: "+256789123456", ozaraNumberFormatted: "+256 789 123 456", ozaraCountryCode: "+256", country, countryCode, bio, language, isOnline, lastSeen, isBanned, bannedReason, createdAt, fcmTokens: [], appLock: {...} }
+  Add new collection: ozaraNumbers/{ozaraNumber} = { uid, countryCode, createdAt } — For fast uniqueness check + lookup. Security Rules: Only Cloud Function can write, anyone authenticated can read for search.
+  Index: users collection index on ozaraNumber for search.
+
+- TEST FOR NUMBER:
+  User A signs up with Google in Uganda → Gets +256 789 XXX XXX. User B signs up in Kenya → Gets +254 7XX XXX XXX. User B types User A's number → Finds User A → Chats + Calls work. User A copies number → Shares on WhatsApp → Friend pastes number in OZARA+ → Finds User A. Number is unique, never duplicates.
+
+========== 1. BRING BACK FIREBASE ==========
+- My Firebase was removed. Please bring it back and reconnect it.
+- Project: ozara-plus, Package: com.ozara.plus, google-services.json in app/ folder. If missing, reconnect it and show me it is linked.
+- Bring back: Auth (Email + Google), Firestore, FCM API V1 ONLY, Functions, Storage, Realtime DB for calls presence.
+- build.gradle: google-services 4.4.2, firebase-bom 33.7.0, firebase-auth, firestore, messaging, storage, functions
+- Bring back my collections from Section 0 + below:
+  chats/{chatId} = { type: direct/group, participants: [], lastMessage, lastMessageAt }
+  chats/{chatId}/messages/{msgId} = { senderId, text, type: text/photo/video/voice/sticker/file/location, createdAt, isRead, isDelivered, status: sending/sent/delivered/read, replyTo, reactions: {}, isDeleted, isEdited, translatedText, translatedLang }
+  groups/{groupId} = { name, avatar, description, createdBy, createdAt, members: [], admins: [], inviteLink, isPublic, country, isMuted, lastMessage }
+  groups/{groupId}/messages/{msgId} = same as chats messages + senderName + readBy: [], deliveredTo: []
+  calls/{callId} = { callerId, receiverId/groupId, type: voice/video, status: ringing/ongoing/ended/missed, startedAt, endedAt }
+  reports/{reportId} = { reporterId, targetId, targetType: user/group/message, reason, createdAt, status }
+  status/{statusId} = { userId, userName, avatar, type: text/photo/video, text, mediaUrl, createdAt, expiresAt, viewers: [], isViewed }
+  admin/stats, admin/bannedCountries, admin/apiKeys
+- If any user data was lost, recreate the structure exactly like this. Do NOT delete my old chats.
+
+========== 2. GROUPS + GROUP PAGES — BRING BACK ==========
+- Chats List: Show BOTH Direct + Groups together, sorted by lastMessageAt. NO separate tabs. NO chips All/Personal/Groups.
+- Group Row: Avatar 48dp Ø, Name 14sp Semibold + Group Icon 12dp Grey, Preview 12sp Grey: "Sarah: Hello guys...", Time 10sp, Unread Badge Gradient, Mute Icon if muted.
+- Create Group: FAB → New Group → Select members → Name + Photo + Description → Create. Max 1000 members.
+- GROUP PAGE: Header H 56dp: Back + Avatar 40dp + Name 14sp Semibold + Members 11sp Grey + Video Call White 24dp + Voice Call White 24dp + More ⋮
+  Info Page: Photo 120dp, Name 17sp Bold, Description 13sp, Members List (Admins first), Media/Files/Links, Mute/Block/Report, Leave Red, Invite Link Copy, QR Invite.
+  Roles: Owner (delete group, make admins), Admins (add/remove, delete any msg, pin, mute), Members (send, react, reply).
+  Features: Send text/photo/video/voice/file/location, Reply, Forward, React ❤️😂😮😢😡👍, Pin, Mention @name, Polls, Group Voice/Video Call, Search in Group, Mute, Disappearing 24h/7d/Off, Invite Link Revocable, QR Invite.
+- Group Notifications: Title = "Group Name: Sender Name". If muted → NO popup.
+
+========== 3. FCM — POPUP ONLY OUTSIDE APP — WHATSAPP 100% ==========
+- On Login: Save FCM Token. On Logout: Delete. On Refresh: Update.
+- AppState: isAppForeground, currentChatId / currentGroupId.
+- If inside SAME chat/group: NO popup, NO vibration, NO sound. ONLY insert, mark READ.
+- If app FOREGROUND different chat: NO system popup. ONLY badge + tick.
+- If app BACKGROUND / CLOSED / LOCKED: SHOW WhatsApp heads-up popup.
+- Popup: [ Avatar 48dp ] [ Name 14sp Semibold ] [ Preview 12sp Grey 1 line ] [ Time 10sp ] [ Reply ]
+  Direct: Title = Sender Name. Group: Title = "Group Name • Sender Name"
+  Photo = "📷 Photo", Video = "🎥 Video", Voice = "🎤 Voice 00:07", File = "📄 File", Poll = "📊 Poll", Location = "📍 Location"
+  Sound Ding, Vibration 200ms, LED Blue→Purple, Tap → Open chat/group, Tap Reply → Inline Reply.
+- Use DATA message ONLY. Channel "ozara_chats" HIGH. Max 3 popups, then "3 new messages".
+- Do NOT show for: Own, Muted, Blocked, Banned.
+- Cloud Function onCreate message → If receiver online in same chat → SKIP → Else send DATA → Delete invalid tokens.
+
+========== 4. REAL WEBRTC CALLS — REMOVE FAKE ==========
+- NO fake call screen. MUST be REAL voice + video.
+- WebRTC: Signaling via Firestore / Realtime DB. STUN: stun:stun.l.google.com:19302, TURN: coturn / Twilio / Cloudflare. ICE via Firestore.
+- Features: 1-to-1 Voice, 1-to-1 Video, Group Voice (up to 8), Group Video (up to 8), Mute, Speaker, Camera Switch, Camera On/Off, End, Minimize Floating Bubble, Incoming Full-Screen Popup Accept/Decline + Avatar + Name + "OZARA+ Voice Call", Missed Call Message "Missed Voice Call 17:32", Call History, Duration Timer, Reconnect, Echo Cancellation, Noise Suppression.
+- Call Flow: Caller → Create calls/{callId} → FCM high-priority "Incoming Call" → Receiver rings 30s → Missed if no answer.
+- Permissions: Mic + Camera ONLY when call starts. Do NOT record calls. Do NOT store audio/video on server.
+
+========== 5. ADMIN — FULL POWERS — ONLY davisikoba3@gmail.com ==========
+- Admin by Custom Claim admin == true ONLY. Email ONLY in Cloud Function. Do NOT check email string in app.
+- If admin == FALSE: HIDE Admin COMPLETELY. No row, no space, no word "Admin". Tools goes Settings → Help.
+- If admin == TRUE: SHOW Tools Row 9 Admin — Green #34C759 Shield Check — Tap → ADMIN PANEL:
+  DASHBOARD: Total Users, Total Chats, Total Groups, Messages Today, Calls Today, Active Now, Reports Pending, Banned Users, Storage, Server Health.
+  USER MANAGEMENT: Search by Name/Email/Phone/OZARA+ Number, View Profile, Ban (Reason + Duration), Unban, Delete User + Messages + Release OZARA+ Number (number goes back to pool after 30 days), Force Logout, Make/Unmake Group Admin.
+  GROUP MANAGEMENT: All Groups, Delete Group, Remove Member, Make Private/Public, Pin Group.
+  MODERATION: Reports → View Reported Message → Delete Message, Warn, Ban, Dismiss.
+  BROADCAST: Send to ALL / Country / Group. Title + Body + Image.
+  COUNTRY CONTROL: See Section 6.
+  API KEYS: Create / Revoke, Usage, Rate Limit.
+  NOTIFICATIONS: Send Test Push, Push to User / Group / Country / All.
+  SETTINGS: Maintenance Mode ON/OFF, Force Update Version, Announcements.
+  LOGS: Login, Ban, Broadcast, Call Logs (Metadata only).
+- Admin gets NORMAL chats + calls. No "Logged in as admin" banner. Do NOT show admin email in UI.
+
+========== 6. COUNTRY CUT-OFF ==========
+- On Signup: Detect country via SIM / Locale / IP (Cloud Function). Save country + countryCode (UG, KE, US...). OZARA+ Number country code MUST match this country. Example: If country = UG → Number MUST start +256.
+- Admin → Country Control: List Countries → Toggle Allow / Block / Read-Only.
+  Block = CANNOT login, CANNOT receive pushes, CANNOT send. Show: "OZARA+ is not available in your country."
+  Read-Only = Can read, cannot send.
+  Cut-Off Push: If country Blocked → Cloud Function SKIPS FCM. Do NOT send push.
+  Per-Country Broadcast: Send push ONLY to UG, or ONLY to KE.
+
+========== 7. ICON + TRANSLATION + SOUNDS ==========
+A. ICONS:
+- Every Icon MUST have a Label. NO mystery icons.
+- Bottom Nav: Icon 22dp + Label 11sp: Chats, Calls, Updates, Tools. Active = Gradient + Blue. Inactive = Grey.
+- Tools List: Icon Circle 40dp Colored + Title 14sp + Sub 12sp + Arrow >. Never icon alone.
+- Chat Top: Back + Avatar + Name + Video Call + Voice Call + More. Long-press ANY icon → Tooltip 12sp: what it does. Example: Mic → "Hold to record voice".
+- Icons: Material Symbols, White 24dp on Black, 20dp inside circles. NO bright solid blue #0080FF, NO green icons.
+
+B. TRANSLATION — REAL, 3 LANGUAGES:
+- App Languages: English, Luganda, Swahili. Settings → Language → App restarts in that language INSTANTLY.
+- Translate ALL UI: Chats = Chats / Emboozi / Mazungumzo, Settings = Settings / Entegeka / Mipangilio, Send = Send / Weereza / Tuma.
+- Message Translation: Long-press message → Translate → Bottom Sheet: Original + Translated. Buttons: [ English ] [ Luganda ] [ Swahili ] [ Copy ]. Save translatedText + translatedLang.
+- Engine: Google ML Kit On-Device Translate (FREE, OFFLINE). Download packs once. If not downloaded → "Download Luganda Pack (2MB)".
+- Status / Group Description: Tap "See Translation" below foreign text.
+
+C. SOUNDS — WHATSAPP STYLE:
+- Message Sent: Soft pop 120ms, Message Received (in-app): Soft ding 200ms, Popup (outside): Ding + Vibration 200ms, Outgoing Ring: Ring-ring loop, Incoming: Louder ring + vibrate, Call Ended: Short beep, Record Start: Click, Send Tap: Click, Unlock Success: Success chime, Unlock Fail: Low buzz, Error: Low buzz, Tick to Blue Tick: Tiny tick sound 80ms, New Number Assigned: Success chime + Confetti.
+- Settings → Sounds: Message Sounds ON/OFF, Call Ringtone (OZARA Default / Classic / Silent), Vibration ON/OFF, Notification Preview ON/OFF, In-App Sounds ON/OFF.
+- Per-Chat Sound: Chat → More → Notification Sound → Choose for that chat only.
+- Respect Silent / Do Not Disturb → NO sound, ONLY vibration / silent popup.
+
+========== 8. APP LOCK — PASSWORD / PIN — PROFESSIONAL ==========
+- Users can lock OZARA+ with Password / PIN / Fingerprint. Like WhatsApp + Banking apps.
+- Settings → Privacy → App Lock:
+  Toggle ON/OFF, Lock Type: [ PIN 4-6 ] [ Password 8+ ] [ Fingerprint / Face ], Auto-Lock: [ Immediately ] [ 1 min ] [ 5 min ] [ 30 min ] Default 1 min, Lock Chats: [ All ] [ Selected Only ], Show Content in Notifications ON/OFF — If OFF, popup shows "New message" only.
+- SETUP: Enter New PIN → Confirm PIN → Must match or "PINs do not match" Red → Recovery Email (user's OWN email) → OTP 6 digits → Verify → Enable Fingerprint? [ Yes / Skip ] → "App Lock ON" + Success chime.
+- LOCK SCREEN: Pure Black #000000. Center: OZARA+ Logo 18sp Bold + Lock Icon 48dp Gradient + "OZARA+ is locked" 14sp + "Enter your PIN to unlock" 12sp Grey. PIN Dots 6 x 16dp, Fill Gradient, Shake if wrong. Custom Numeric Keyboard 0-9, Delete, Biometric. NO system keyboard.
+  Buttons: [ Use Fingerprint ] [ Forgot PIN? ] → Recovery Email → OTP → Reset PIN.
+  After 5 wrong → Lock 30s "Too many attempts. Try in 00:30". After 10 wrong → Lock 5 min.
+- CHAT LOCK: Long-press Chat → Lock Chat → Needs PIN/Fingerprint to open, even if App Lock OFF. Locked chats show Lock Icon + "Locked Chat" + No preview.
+- SECURITY: Store PIN as SHA-256 Hash + Salt in EncryptedSharedPreferences / Android Keystore. NEVER in Firestore. NEVER plain. NEVER send PIN to server. PIN is LOCAL ONLY. If uninstall → PIN gone, login again. If forget PIN + no email → Logout + login + verify email to reset. Do NOT bypass.
+- UX: When app goes background + Auto-Lock time passes → Next open shows Lock Screen. Do NOT lock during call. Do NOT lock while typing.
+
+========== 9. WHATSAPP TICKS LIKE iPHONE — 100% COPY ==========
+- Copy WhatsApp on iPhone EXACTLY. Do NOT use Android-style big ticks.
+- TICKS — Position: Bottom-right inside bubble, AFTER time. Layout: [ Time 10sp Grey/White 60% ] + [ Space 2dp ] + [ Ticks 14dp ].
+- In Chats List: Show ticks BEFORE preview for YOUR last message. Example: [ ✓✓ Blue ] [ You: Hello ] — If other person sent last, NO ticks.
+- TICK STATES:
+    1. SENDING: Clock icon 12dp Grey, spinning.
+    2. SENT: Single Tick ✓ 14dp Grey #A0A0A0.
+    3. DELIVERED: Double Tick ✓✓ 14dp Grey #A0A0A0.
+    4. READ: Double Tick ✓✓ 14dp BLUE #53BDEB — iPhone WhatsApp Blue, NOT green, NOT purple.
+    5. FAILED: Red Exclamation ! 14dp Red + "Tap to retry".
+- GROUP TICKS: Single Grey = Sent, Double Grey = Delivered to at least 1, Double Blue = Read by ALL. Long-press → Info → "Read by" + "Delivered to" list with names + times.
+- MESSAGE INFO: Swipe left OR Long-press → Info → Sent time, Delivered time, Read time.
+- TICK ANIMATION: When tick changes: Scale 0.6 → 1.2 → 1.0 spring 200ms + Tiny pop sound 80ms. Grey → Blue: Fade Grey → Blue 250ms + Bounce + Slight glow. Clock → Single: Fade + Scale. Single → Double: Second tick slides in from left 150ms. Do NOT just swap instantly.
+- Ticks for ALL types: Text, Photo, Video, Voice, File, Location, Poll.
+- Voice: If receiver played voice → Ticks turn Blue + Mic icon turns Blue.
+- Privacy: Read Receipts OFF → Sender sees Double Grey max, NEVER Blue. If you turn OFF, you also cannot see others' Blue ticks. In Groups, Blue ticks still show.
+
+========== 10. ICON ANIMATION + TRANSITION ONCE CLICKED — iPHONE SMOOTH ==========
+- EVERY icon / button MUST animate when clicked. NO dead click. NO instant jump.
+- ICON TAP: Scale 1.0 → 0.85 (80ms) → 1.0 (180ms) Spring Bounce + Ripple Circle 40dp Gradient 10% + Haptic Light 10ms + Tiny Click sound.
+- Long-Press: Scale 1.0 → 0.92 + Tooltip 12sp + Haptic Medium.
+- Active State: Icon fills with Gradient + Scale 1.1 → 1.0 + Small bounce.
+- Examples: Bottom Nav tapped → Bounce + Label turns Blue. Send tapped → Send icon flies up 20dp + Bubble pops in. Mic tapped → Mic pulses 1.0 ↔ 1.15 loop while recording + Red dot. Camera tapped → Camera rotates 15° + opens.
+- BUTTON: Scale 0.97 on press, Spring back on release. Primary Gradient Button: Glow + Scale.
+- SCREEN TRANSITION — iPhone Style:
+  Open Chat: Slide Right → Left 300ms Ease-Out, Chats List slides out slightly + Fades 10%.
+  Back: Slide Left → Right 300ms.
+  Open Profile / Tools / Settings: Slide Up 350ms + Fade, rounded top corners 20dp.
+  Open Image: Zoom from thumbnail 250ms Hero — Image grows from bubble to full screen.
+  Open Bottom Sheet: Slide Up 300ms Spring, Drag down to dismiss.
+  Tab Switch: Fade 150ms + Icon bounce + Content slides 10dp.
+  Do NOT use Android default hard cut.
+- MESSAGE ANIMATION: New bubble: Slide Up 12dp + Fade In 200ms. Sent message: Slide from bottom + Pop. Reaction: Heart pops Scale 0.5 → 1.3 → 1.0 + Particles.
+- LIST ANIMATION: Chats List loads: Staggered fade — Each row fades in 50ms after previous. Pull-to-refresh: Bounce.
+- LOADING: No blank screen. Show Shimmer Skeleton Black + Grey shimmer.
+- Use: MotionLayout / Jetpack Compose animate* + Spring, iOS-style easeOut. Keep 60fps.
+
+========== 11. STATUS BALLS — PURPLE CIRCLE + SCROLL / SLIDE ANIMATION ==========
+- Status row at TOP of Chats / Updates. Do NOT remove it. Do NOT make it plain circles. Do NOT make it static.
+- STATUS ROW LAYOUT: Horizontal scroll row, Height 92dp, Padding 12dp, Background Pure Black #000000. Order: [ My Status FIRST ] → [ Friends ] newest first. Each Ball: 68dp wide: Circle 60dp + Name 11sp below.
+- MY STATUS BALL: Avatar 52dp + Small + Button 18dp Gradient Blue → Purple → Pink at bottom-right, White + 2dp, White border 2dp. Label: "My Status" 11sp. Tap → Add Status (Text / Photo / Video). Long-press → View / Delete / Privacy.
+- PURPLE CIRCLE — RING: UNSEEN: Outer Ring = GRADIENT PURPLE CIRCLE — Thickness 3dp, Gradient #2A68FF → #7B2DFF → #FF3B8A, Full circle, NO gaps, NO grey, Glowing. SEEN: Outer Ring = Grey #3A3A3E, 2dp, No gradient. MY OWN: Grey. Inside Ring: White gap 2dp, then Avatar 52dp. Avatar must NOT touch ring. Multiple statuses: Ring shows segments — Each status = 1 segment with 2dp gap, Unseen = Purple Gradient, Seen = Grey. When viewed: Segment animates Purple → Grey 300ms.
+- SCROLL / SLIDE ANIMATION: 1. Horizontal Scroll: Smooth, momentum, snap to ball, iPhone style, 60fps. 2. On Load: Balls slide in Right → Left, staggered +40ms each, Slide 20dp + Fade 250ms + Scale 0.8 → 1.0 spring. 3. On Tap: Scale 1.0 → 0.85 → 1.05 → 1.0 spring 200ms + Ring pulses 1.0 → 1.15 → 1.0 + Haptic + Zoom to viewer. 4. New Status: New ball slides in from RIGHT with bounce + Purple Ring glows / pulses 2x (1.0 ↔ 1.08, 600ms) + Auto-scroll slightly to show it. 5. Viewer: Top Progress Bars: 1 bar per status, White 2dp, fills Left → Right 5s photo / video length. Tap Right = Next (Slide Left), Tap Left = Previous (Slide Right). Swipe Down = Close slide down + shrink to ball. 6. Long-press: Scale 0.92 + Preview popup pop animation. 7. Scroll Chats down: Status Row collapses smoothly 92dp → 0dp + Fade, scroll up → Comes back. Do NOT disappear instantly.
+- STATUS VIEWER: Full screen Black, Top: Avatar 32dp + Name 14sp + Time 11sp Grey + Close X, Bottom: Reply box + Heart ❤️ + Send. Viewers: Swipe up → Who viewed.
+- Do NOT use green ring like WhatsApp. Do NOT use blue only. MUST be PURPLE GRADIENT RING #7B2DFF + Pink #FF3B8A.
+
+========== 12. MORE APIs + 100 FEATURES ==========
+APIs: api.ozara.app/v1 — API Keys in Admin. Endpoints: Send Message, Get User, Get Group, Send Broadcast, Get Stats. Rate Limit 100/min/key. Webhooks: On New Message, New User, Report → POST to admin webhook. TV API, Status API, Sticker API, File API, Translation API (ML Kit only).
+FEATURES — Implement ALL real:
+1 Direct Chats 2 Groups 3 Group Pages 4 Voice Calls 5 Video Calls 6 Group Calls 7 Status Text 8 Status Photo 9 Status Video 10 Status Viewers 11 Status Reply 12 Status Privacy 13 Chats Search 14 Messages Search 15 Starred 16 Pinned Chats (3) 17 Archived 18 Muted 19 Block 20 Report 21 Delete For Me 22 Delete For Everyone 23 Edit 24 Reply 25 Forward 26 Copy 27 Reactions 28 Polls 29 Mentions 30 Hashtags 31 Disappearing 32 View Once 33 Voice Messages 34 Waveform 35 Playback 1x/1.5x/2x 36 Photo Editor 37 Video Trim 38 Video Mute 39 Stickers 40 Sticker Packs 41 GIFs 42 Emojis 43 Avatar 3D 44 Profile Photo 45 Profile Bio 46 Verified Tick 47 Online/Last Seen 48 Typing 49 Read Blue Ticks iPhone 50 Double Tick Delivered 51 Single Tick Sent 52 Clock Sending 53 Message Info (Sent/Delivered/Read Time) 54 Last Seen Privacy 55 Profile Photo Privacy 56 About Privacy 57 Two-Step PIN 58 Fingerprint Lock 59 App Lock Password/PIN 60 Chat Lock 61 Hidden Chats 62 Vault 63 Files 64 Storage 65 Auto-Download 66 Data Saver 67 Dark Only 68 Font Size S/M/L 69 Wallpaper 70 Chat Background 71 Custom Ringtones 72 Notification Sound Per Chat 73 Notification Preview On/Off 74 Broadcast Lists 75 Channels 76 Live TV 77 DVR 78 Browser 79 Tools 80 Settings 81 Help/FAQs 82 Share Contact 83 Location Share 84 Live Location 85 Contact Sync Opt-In 86 QR Invite Group 87 QR Profile 88 Backup Encrypted 89 Restore 90 Export Chat TXT 91 Multi-Device 92 Web QR Login 93 Desktop Sync 94 Language EN/LG/SW 95 Accessibility 96 Low Data 97 Offline Queue 98 Schedule Send 99 Reminders 100 Notes To Self 101 Saved Messages 102 Invite Friends + 103 Admin Panel 104 Country Control 105 API Keys 106 Webhooks 107 Maintenance Mode 108 Icon Labels + Tooltips 109 Message Translation EN/LG/SW 110 UI Translation 111 Sounds Pack 112 Per-Chat Sound 113 App Lock PIN/Password 114 Chat Lock 115 Biometric Unlock 116 Auto-Lock Timer 117 Forgot PIN Recovery 118 iPhone Ticks Animation 119 Icon Tap Animation 120 Screen Transition iPhone Slide 121 Message Bubble Animation 122 Reaction Pop Animation 123 Hero Image Zoom 124 Haptic Feedback 125 Status Purple Gradient Ring 126 Status Balls Horizontal Scroll 127 Status Balls Slide-In Staggered 128 Status Ball Tap Pulse + Zoom 129 Status Viewer Progress Bars + Slide Next/Prev 130 Status Row Collapse on Scroll 131 Status Segmented Ring 132 Signup with Google 133 Create Profile 134 OZARA+ Virtual Number +256 789 XXX XXX 135 Add Friend by OZARA+ Number 136 Search by Number 137 Share OZARA+ Number 138 Copy Number 139 QR with Number 140 Number Privacy (Everyone/Contacts/Nobody).
+
+========== 13. PERMISSIONS + PRIVACY ==========
+- Ask ONLY when needed: Notifications on login, Camera/Mic on call, Photos on send, Biometric on App Lock setup. Do NOT ask for real SIM / real phone number. EVER.
+- Do NOT upload contacts silently. Do NOT track location unless user shares. Do NOT sell data. Do NOT read private chats for ads.
+- Encrypt: TLS in transit, AES at rest, E2EE Direct Chats — Show Lock "Messages are end-to-end encrypted". PIN is LOCAL ONLY, never sent to Firebase.
+
+OUTPUT — Do in order:
+0. NEW: Signup with Google + Create Profile + App gives OZARA+ Number — Show Number Card close-up.
+1. Bring back Firebase + FCM + Popup ONLY outside app.
+2. Groups + Group Pages + Polls + Mentions.
+3. Real WebRTC Calls.
+4. Admin FULL + Country Cut-Off.
+5. Icon Labels + Translation (EN/LG/SW) + Sounds Pack.
+6. App Lock PIN/Password + Fingerprint + Chat Lock — Show Lock Screen close-up.
+7. WhatsApp Ticks like iPhone — Show close-up: Clock → Grey Single → Grey Double → Blue Double with animation.
+8. Icon Animation + Screen Transition — Every icon bounces on tap, screens slide like iPhone.
+9. Status Balls — Purple Gradient Ring + Scroll / Slide Animation — Show close-up.
+10. APIs + 100+ Features — Tick each DONE.
+11. Test: Signup with Google → Create Profile → App gives +256 789 XXX XXX → Copy number → Share → Friend searches number → Finds you → Chat works → Call works. Phone A → Phone B (closed) → Popup. Send message → Clock → Single Grey → Double Grey → Double Blue animated. Tap any icon → Bounce + Ripple + Haptic. Open chat → Slides like iPhone. Scroll Status Row → Balls slide smoothly. Tap Status Ball → Pulses + Zooms. Group → Popup "Group • Name". Call → Real voice. Login as davisikoba3@gmail.com → Admin appears. Other login → Admin GONE. Lock app → Wrong PIN → Shake + Buzz. Correct PIN → Success chime + Open. Translate EN → Luganda offline.
+Do NOT rebuild all at once. One by one. Show close-up each.
+Rebuild, don't redesign. Use ATTACHED IMAGES.

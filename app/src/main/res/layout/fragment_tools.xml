@@ -1,0 +1,906 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:orientation="vertical">
+
+    <!-- Top Header 56dp Black: Back + Tools (17sp Bold) + Search + More -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_4dp">
+
+        <ImageButton
+            android:id="@+id/btnToolsBack"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@drawable/ic_back_24"
+            app:tint="@color/ozara_white" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_4dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/roboto"
+            android:text="Tools"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_17sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnToolsSearch"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Search tools"
+            android:src="@drawable/ic_search_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnToolsMore"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="More options"
+            android:src="@drawable/ic_more_vert_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- Collapsible Inline Search Bar -->
+    <LinearLayout
+        android:id="@+id/toolsSearchBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_48dp"
+        android:layout_marginHorizontal="@dimen/_16dp"
+        android:layout_marginBottom="@dimen/_8dp"
+        android:background="@drawable/bg_input_bar_28"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_16dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="@dimen/_20dp"
+            android:layout_height="@dimen/_20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_search_24"
+            app:tint="@color/ozara_text_grey" />
+
+        <EditText
+            android:id="@+id/etToolsSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_10dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:fontFamily="@font/roboto"
+            android:hint="Search tools..."
+            android:singleLine="true"
+            android:textColor="@color/ozara_white"
+            android:textColorHint="@color/ozara_text_grey"
+            android:textSize="@dimen/_13sp" />
+
+        <ImageButton
+            android:id="@+id/btnToolsSearchClear"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Clear search"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_text_grey" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1dp"
+        android:background="@color/ozara_divider" />
+
+    <!-- True WhatsApp-Style Settings List (10 plain 64dp rows, NO 3x3 grid, NO cards) -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/toolsListContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/_16dp">
+
+            <!-- 1. Stickers (#FF7A18) -->
+            <LinearLayout
+                android:id="@+id/rowToolStickers"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_fire_orange" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_sticker_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Stickers"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Express yourself with fun packs"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolStickers"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- Oza AI Assistant -->
+            <LinearLayout
+                android:id="@+id/rowToolAiAssistant"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_blue_primary" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_search_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Oza AI (Meta Style)"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Chat with AI &amp; create images"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolAiAssistant"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 2. Avatar (#7B2DFF) -->
+            <LinearLayout
+                android:id="@+id/rowToolAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_purple_accent" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_person_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Avatar"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Create your personal 3D avatar"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 3. Live TV (#FF3B4E) -->
+            <LinearLayout
+                android:id="@+id/rowToolLiveTv"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_error_red" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_tv_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Live TV"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Watch channels live in HD"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolLiveTv"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 4. Browser (#2A68FF) -->
+            <LinearLayout
+                android:id="@+id/rowToolBrowser"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_blue_primary" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_browser_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Browser"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Fast and private web browsing"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolBrowser"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 5. DVR (#FF3B4E) -->
+            <LinearLayout
+                android:id="@+id/rowToolDvr"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_error_red" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_record_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="DVR"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Record and replay your shows"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolDvr"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 6. Vault (#FFC107) -->
+            <LinearLayout
+                android:id="@+id/rowToolVault"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_status_yellow" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_backup_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Vault"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Keep files safe and hidden"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolVault"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 7. Files (#8A8A93) -->
+            <LinearLayout
+                android:id="@+id/rowToolFiles"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_text_grey" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_folder_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Files"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Manage your shared documents"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolFiles"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 8. Settings (#8A8A93) -->
+            <LinearLayout
+                android:id="@+id/rowToolSettings"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_text_grey" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_settings_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Settings"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="App preferences and more"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolSettings"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 9. Admin (#34C759) -->
+            <LinearLayout
+                android:id="@+id/rowToolAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_call_green" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_shield_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Admin"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="Manage groups and controls"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divToolAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1dp"
+                android:background="@color/ozara_divider" />
+
+            <!-- 10. Help (#2A68FF) -->
+            <LinearLayout
+                android:id="@+id/rowToolHelp"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_64dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:src="@drawable/bg_send_white_56"
+                        app:tint="@color/ozara_blue_primary" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_help_24"
+                        app:tint="@color/ozara_white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Help"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="FAQs and support center"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

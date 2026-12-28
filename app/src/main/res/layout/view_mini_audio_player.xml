@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/miniAudioRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#FF000000"
+    android:clickable="true"
+    android:elevation="8dp"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <!-- Left: White Pause/Play button (48dp touch target) -->
+        <ImageButton
+            android:id="@+id/btnMiniAudioPlayPause"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Play or Pause audio"
+            android:padding="12dp"
+            android:src="@drawable/ic_pause_24"
+            app:tint="#FFFFFFFF" />
+
+        <!-- 40dp circular thumbnail + overlapping bottom white mic/music badge -->
+        <FrameLayout
+            android:id="@+id/miniAudioArtContainer"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="10dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivMiniAudioCover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#FF1C1C24"
+                android:contentDescription="Audio cover"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/OzaraCircleImageStyle" />
+
+            <ImageView
+                android:id="@+id/ivMiniAudioBadge"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_avatar_dark_circle"
+                android:contentDescription="@null"
+                android:padding="2dp"
+                android:src="@drawable/ic_mic_24"
+                app:tint="#FFFFFFFF" />
+        </FrameLayout>
+
+        <!-- Center: Single-line white text 16sp "Artist Name • Song Title" -->
+        <TextView
+            android:id="@+id/tvMiniAudioTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="OZARA+ • Audio"
+            android:textColor="#FFFFFFFF"
+            android:textSize="16sp" />
+
+        <!-- Right: White X close button (48dp touch target) -->
+        <ImageButton
+            android:id="@+id/btnMiniAudioClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Close audio player"
+            android:padding="12dp"
+            android:src="@drawable/ic_close_24"
+            app:tint="#FFFFFFFF" />
+    </LinearLayout>
+
+    <!-- Bottom 3dp interactive SeekBar (#3A3A3C track, #FFFFFF progress) -->
+    <SeekBar
+        android:id="@+id/seekMiniAudio"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="#FF3A3A3C"
+        android:max="1000"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:progressBackgroundTint="#FF3A3A3C"
+        android:progressTint="#FFFFFFFF"
+        android:splitTrack="false"
+        android:thumb="@null" />
+</LinearLayout>

@@ -1,0 +1,865 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:fitsSystemWindows="true">
+
+    <!-- Step 1: Welcome Screen -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/welcomeStepContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ozara_black"
+        android:padding="@dimen/_24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toTopOf="@id/btnWelcomeGoogle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.44">
+
+            <FrameLayout
+                android:layout_width="@dimen/_120dp"
+                android:layout_height="@dimen/_120dp">
+
+                <View
+                    android:layout_width="@dimen/_120dp"
+                    android:layout_height="@dimen/_120dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_splash_glow" />
+
+                <ImageView
+                    android:id="@+id/imgWelcomeHeroLogo"
+                    android:layout_width="@dimen/_100dp"
+                    android:layout_height="@dimen/_100dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_ozara_o_plus_logo" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvWelcomeBrand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10dp"
+                android:fontFamily="@font/roboto"
+                android:letterSpacing="0.12"
+                android:text="OZARA+"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvWelcomeTagline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10dp"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:text="@string/welcome_to_ozara"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6dp"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:text="@string/welcome_subtitle"
+                android:textColor="@color/ozara_text_grey"
+                android:textSize="@dimen/_12sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/btnWelcomeGoogle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48dp"
+            android:layout_marginBottom="@dimen/_12dp"
+            android:background="@drawable/bg_blue_button_28"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="@drawable/bg_ripple_blue"
+            app:layout_constraintBottom_toTopOf="@id/btnWelcomeEmail"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <LinearLayout
+                android:id="@+id/welcomeGoogleLabelRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:layout_marginEnd="@dimen/_10dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_google_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/continue_with_google"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/progressWelcomeGoogle"
+                android:layout_width="@dimen/_22dp"
+                android:layout_height="@dimen/_22dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/ozara_white"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/btnWelcomeEmail"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48dp"
+            android:layout_marginBottom="@dimen/_8dp"
+            android:background="@drawable/bg_outline_white_20"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="@drawable/bg_ripple_blue"
+            app:layout_constraintBottom_toTopOf="@id/tvWelcomeTerms"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:fontFamily="@font/roboto"
+                android:text="@string/continue_with_email"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_14sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvWelcomeTerms"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_48dp"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:text="@string/by_continuing_terms"
+            android:textColor="@color/ozara_text_grey"
+            android:textSize="@dimen/_10sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Step 2: Email Auth / Sign In (No SIM / No Phone OTP) -->
+    <ScrollView
+        android:id="@+id/emailAuthContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ozara_black"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/_20dp">
+
+            <ImageButton
+                android:id="@+id/btnEmailBack"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:padding="@dimen/_12dp"
+                android:src="@drawable/ic_back_24"
+                app:tint="@color/ozara_white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_16dp"
+                android:fontFamily="@font/roboto"
+                android:text="Sign Up or Sign In"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6dp"
+                android:fontFamily="@font/roboto"
+                android:text="Anyone can create an account with email and password — no phone OTP needed."
+                android:textColor="@color/ozara_text_grey"
+                android:textSize="@dimen/_12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginTop="@dimen/_16dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipAuthSignUp"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="@dimen/_8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_blue_button_20"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:text="Create Account"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/chipAuthSignIn"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_dark_card_16"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:text="Sign In"
+                    android:textColor="@color/ozara_text_grey"
+                    android:textSize="@dimen/_13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:layout_marginTop="@dimen/_16dp"
+                android:background="@drawable/bg_dark_card_16"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_person_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <EditText
+                    android:id="@+id/etEmailInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_12dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/roboto"
+                    android:hint="you@example.com"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true"
+                    android:textColor="@color/ozara_white"
+                    android:textColorHint="@color/ozara_text_grey"
+                    android:textSize="@dimen/_14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:layout_marginTop="@dimen/_12dp"
+                android:background="@drawable/bg_dark_card_16"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shield_24"
+                    app:tint="@color/ozara_purple_accent" />
+
+                <EditText
+                    android:id="@+id/etPasswordInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_12dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/roboto"
+                    android:hint="Password (min 6 characters)"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:textColor="@color/ozara_white"
+                    android:textColorHint="@color/ozara_text_grey"
+                    android:textSize="@dimen/_14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvForgotPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_48dp"
+                android:layout_gravity="end"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_8dp"
+                android:text="Forgot password?"
+                android:textColor="@color/ozara_cyan_accent"
+                android:textSize="@dimen/_12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvEmailError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8dp"
+                android:fontFamily="@font/roboto"
+                android:textColor="@color/ozara_error_red"
+                android:textSize="@dimen/_12sp"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:id="@+id/btnEmailContinue"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginTop="@dimen/_20dp"
+                android:background="@drawable/bg_blue_button_28"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_ripple_blue">
+
+                <TextView
+                    android:id="@+id/tvEmailContinueLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/roboto"
+                    android:text="Continue"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+
+                <ProgressBar
+                    android:id="@+id/progressEmailContinue"
+                    android:layout_width="@dimen/_22dp"
+                    android:layout_height="@dimen/_22dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/ozara_white"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btnEmailStepGoogle"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginTop="@dimen/_12dp"
+                android:background="@drawable/bg_outline_white_20"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_ripple_blue">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/continue_with_google"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Step 3: Create Profile (100dp Avatar, Name, Bio, Country, Language) -->
+    <ScrollView
+        android:id="@+id/createProfileContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ozara_black"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/_20dp"
+            android:paddingTop="@dimen/_12dp"
+            android:paddingBottom="@dimen/_28dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnProfileStepBack"
+                    android:layout_width="@dimen/_48dp"
+                    android:layout_height="@dimen/_48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Back"
+                    android:src="@drawable/ic_back_24"
+                    app:tint="@color/ozara_white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:paddingEnd="@dimen/_48dp"
+                    android:text="@string/create_profile_title"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 100dp Circle Avatar + Gradient Ring -->
+            <FrameLayout
+                android:id="@+id/signupAvatarPicker"
+                android:layout_width="@dimen/_100dp"
+                android:layout_height="@dimen/_100dp"
+                android:layout_marginTop="@dimen/_16dp"
+                android:background="@drawable/bg_profile_pic_border"
+                android:clickable="true"
+                android:contentDescription="@string/tap_to_change_photo"
+                android:focusable="true"
+                android:padding="@dimen/_3dp">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/imgLogo"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_ozara_o_plus_logo"
+                    app:shapeAppearanceOverlay="@style/OzaraCircleImageStyle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_28dp"
+                    android:layout_height="@dimen/_28dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/bg_circle_blue"
+                    android:contentDescription="@null"
+                    android:padding="@dimen/_6dp"
+                    android:src="@drawable/ic_camera_24"
+                    app:tint="@color/ozara_white" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvTapToChangePhoto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6dp"
+                android:fontFamily="@font/roboto"
+                android:text="@string/tap_to_change_photo"
+                android:textColor="@color/ozara_text_grey"
+                android:textSize="@dimen/_12sp" />
+
+            <!-- Name (Required 3-25 chars) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:layout_marginTop="@dimen/_16dp"
+                android:background="@drawable/bg_dark_card_16"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_person_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <EditText
+                    android:id="@+id/etProfileName"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_12dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/roboto"
+                    android:hint="@string/profile_name_hint"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="25"
+                    android:singleLine="true"
+                    android:textColor="@color/ozara_white"
+                    android:textColorHint="@color/ozara_text_grey"
+                    android:textSize="@dimen/_14sp" />
+            </LinearLayout>
+
+            <!-- Bio (Optional, Hey I'm on OZARA+) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:layout_marginTop="@dimen/_12dp"
+                android:background="@drawable/bg_dark_card_16"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_edit_24"
+                    app:tint="@color/ozara_purple_accent" />
+
+                <EditText
+                    android:id="@+id/etProfileBio"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_12dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/roboto"
+                    android:hint="@string/profile_bio_default"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapSentences"
+                    android:maxLength="120"
+                    android:singleLine="true"
+                    android:text="@string/profile_bio_default"
+                    android:textColor="@color/ozara_white"
+                    android:textColorHint="@color/ozara_text_grey"
+                    android:textSize="@dimen/_12sp" />
+            </LinearLayout>
+
+            <!-- Country Picker Row (Auto-detected via Locale) -->
+            <LinearLayout
+                android:id="@+id/rowCountryPicker"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:layout_marginTop="@dimen/_12dp"
+                android:background="@drawable/bg_dark_card_16"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_ripple_blue"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <TextView
+                    android:id="@+id/tvCountryFlag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🇺🇬"
+                    android:textSize="@dimen/_18sp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvCountryName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Uganda (+256)"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Your OZARA+ virtual code matches country"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_10sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_text_grey" />
+            </LinearLayout>
+
+            <!-- Language Selector Pills -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_8dp"
+                    android:fontFamily="@font/roboto"
+                    android:text="Language"
+                    android:textColor="@color/ozara_text_grey"
+                    android:textSize="@dimen/_12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_48dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipLangEn"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="@dimen/_8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_blue_button_20"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:text="English"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipLangLg"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="@dimen/_8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_dark_card_16"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:text="Luganda"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+
+                    <TextView
+                        android:id="@+id/chipLangSw"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_dark_card_16"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:text="Swahili"
+                        android:textColor="@color/ozara_text_grey"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvProfileFormError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10dp"
+                android:fontFamily="@font/roboto"
+                android:textColor="@color/ozara_error_red"
+                android:textSize="@dimen/_12sp"
+                android:visibility="gone" />
+
+            <!-- Get My OZARA+ Number CTA -->
+            <FrameLayout
+                android:id="@+id/btnGetOzaraNumber"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginTop="@dimen/_20dp"
+                android:background="@drawable/bg_blue_button_28"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_ripple_blue">
+
+                <TextView
+                    android:id="@+id/tvGetNumberLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/get_ozara_number_cta"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+
+                <ProgressBar
+                    android:id="@+id/progressGetNumber"
+                    android:layout_width="@dimen/_22dp"
+                    android:layout_height="@dimen/_22dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/ozara_white"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Step 4: OZARA+ Virtual Phone Number Reveal Card + Confetti -->
+    <FrameLayout
+        android:id="@+id/numberRevealContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ozara_black"
+        android:visibility="gone">
+
+        <com.ozara.plus.utils.OzaraConfettiView
+            android:id="@+id/confettiView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/_24dp">
+
+            <LinearLayout
+                android:id="@+id/numberRevealCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_dark_card_20"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/_24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/roboto"
+                    android:letterSpacing="0.12"
+                    android:text="@string/your_ozara_number_label"
+                    android:textColor="@color/ozara_text_grey"
+                    android:textSize="@dimen/_11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvRevealedNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_14dp"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:text="+256 789 123 456"
+                    android:textColor="@color/ozara_cyan_accent"
+                    android:textSize="@dimen/_24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6dp"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/works_inside_ozara_only"
+                    android:textColor="@color/ozara_text_grey"
+                    android:textSize="@dimen/_10sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_48dp"
+                    android:layout_marginTop="@dimen/_20dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btnRevealCopy"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="@dimen/_8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_outline_white_20"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_16dp"
+                            android:layout_height="@dimen/_16dp"
+                            android:layout_marginEnd="@dimen/_6dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_copy_24"
+                            app:tint="@color/ozara_white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/roboto"
+                            android:text="@string/copy_number"
+                            android:textColor="@color/ozara_white"
+                            android:textSize="@dimen/_12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnRevealShare"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_outline_white_20"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_16dp"
+                            android:layout_height="@dimen/_16dp"
+                            android:layout_marginEnd="@dimen/_6dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_share_24"
+                            app:tint="@color/ozara_white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/roboto"
+                            android:text="@string/share_number"
+                            android:textColor="@color/ozara_white"
+                            android:textSize="@dimen/_12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/btnGoToChats"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginTop="@dimen/_20dp"
+                android:background="@drawable/bg_blue_button_28"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_ripple_blue">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/go_to_chats"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

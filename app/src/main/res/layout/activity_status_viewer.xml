@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/viewerCanvas"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black">
+
+    <!-- 9:16 Media Canvas -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/statusVideoPlayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:use_controller="false" />
+
+    <ImageView
+        android:id="@+id/statusImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvTextStatusCenter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_marginHorizontal="@dimen/_24dp"
+        android:fontFamily="@font/roboto"
+        android:gravity="center"
+        android:textColor="@color/ozara_white"
+        android:textSize="@dimen/_22sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvOverlayRender"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:fontFamily="@font/roboto"
+        android:textColor="@color/ozara_white"
+        android:textSize="@dimen/_20sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- Top Progress Bars 2dp White -->
+    <LinearLayout
+        android:id="@+id/progressSegmentsRow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_2dp"
+        android:layout_alignParentTop="true"
+        android:layout_marginHorizontal="@dimen/_8dp"
+        android:layout_marginTop="@dimen/_10dp"
+        android:orientation="horizontal" />
+
+    <!-- Top Header: 40dp Pic + 14sp Name + BlueTick + 12sp Time + Mute + Overflow + Close X -->
+    <LinearLayout
+        android:id="@+id/viewerTopHeader"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:layout_below="@id/progressSegmentsRow"
+        android:layout_marginTop="@dimen/_6dp"
+        android:background="#44000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_8dp">
+
+        <FrameLayout
+            android:layout_width="@dimen/_40dp"
+            android:layout_height="@dimen/_40dp"
+            android:layout_marginStart="@dimen/_4dp">
+
+            <TextView
+                android:id="@+id/tvViewerInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_circle_blue"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_16sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgViewerAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/OzaraCircleImageStyle" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvViewerName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/ivViewerVerified"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="5dp"
+                    android:contentDescription="Verified user"
+                    android:src="@drawable/ic_bluetick_verified_16"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvViewerTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto"
+                android:textColor="@color/ozara_blue_light"
+                android:textSize="@dimen/_12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnViewerMute"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Mute video status"
+            android:src="@drawable/ic_volume_24"
+            android:visibility="gone"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnViewerMore"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Status options"
+            android:src="@drawable/ic_more_vert_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnCloseViewer"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Close"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- Status Music Pill Badge -->
+    <LinearLayout
+        android:id="@+id/badgeStatusMusic"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/viewerTopHeader"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_glass_pill_20"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="7dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_music_24"
+            app:tint="#FF25D366" />
+
+        <TextView
+            android:id="@+id/tvStatusMusicLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:ellipsize="end"
+            android:maxWidth="240dp"
+            android:maxLines="1"
+            android:text="Artist • Song"
+            android:textColor="#FFFFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Bottom Caption + Viewers Count + Quick React Chips + Reply 48dp + Heart + Send 48dp Blue -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="#E6000000"
+        android:orientation="vertical"
+        android:padding="@dimen/_12dp">
+
+        <TextView
+            android:id="@+id/tvViewerCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:paddingBottom="@dimen/_4dp"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvViewerTranslate"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_48dp"
+            android:layout_gravity="center_horizontal"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:text="@string/see_translation"
+            android:textColor="@color/ozara_cyan_accent"
+            android:textSize="@dimen/_12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/btnViewersSheet"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_48dp"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_16dp">
+
+            <ImageView
+                android:layout_width="@dimen/_16dp"
+                android:layout_height="@dimen/_16dp"
+                android:contentDescription="Viewers"
+                android:src="@drawable/ic_eye_16"
+                app:tint="@color/ozara_blue_primary" />
+
+            <TextView
+                android:id="@+id/tvViewersCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6dp"
+                android:fontFamily="@font/roboto"
+                android:text="1 view"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_12sp" />
+        </LinearLayout>
+
+        <!-- Quick Reaction Row -->
+        <LinearLayout
+            android:id="@+id/quickReactRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_8dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/reactHeart"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center"
+                android:text="❤️"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/reactFire"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center"
+                android:text="🔥"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/reactClap"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center"
+                android:text="👏"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/reactLaugh"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center"
+                android:text="😂"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etStatusReply"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_bar_28"
+                android:fontFamily="@font/roboto"
+                android:hint="@string/reply_status_hint"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:singleLine="true"
+                android:textColor="@color/ozara_white"
+                android:textColorHint="@color/ozara_blue_light"
+                android:textSize="@dimen/_14sp" />
+
+            <ImageButton
+                android:id="@+id/btnHeartStatus"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginStart="@dimen/_4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Like status"
+                android:src="@drawable/ic_heart_24"
+                app:tint="@color/ozara_white" />
+
+            <ImageButton
+                android:id="@+id/btnSendStatusReply"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="@drawable/bg_circle_blue"
+                android:contentDescription="Send reply"
+                android:src="@drawable/ic_send_24"
+                app:tint="@color/ozara_white" />
+        </LinearLayout>
+    </LinearLayout>
+</RelativeLayout>

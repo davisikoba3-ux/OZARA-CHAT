@@ -1,0 +1,1451 @@
+new  don't skip
+Build me the WhatsApp GROUP CHAT SCREEN exactly like this "Awakening" screenshot, dark mode only. Mind font size, font style, spacing and sizes EXACTLY.
+
+TOP BAR:
+- Height 56dp, Black #000000 background
+- Back arrow 24dp on left, Circular group DP 40x40 dp next to it
+- Group name "Awakening": Font size 17sp, Bold (600), White #FFFFFF, 1 line
+- Subtitle "8 online": Font size 13sp, Regular (400), Grey #8696A0
+- Right icons: Voice call icon 24dp, 3-dot menu 24dp
+
+BACKGROUND:
+- Dark WhatsApp doodle pattern background, #0B141A, very low opacity doodles
+
+MESSAGE BUBBLES - VERY IMPORTANT:
+- Incoming bubble: Dark grey #202C33, corner radius 12dp, top-left corner 0dp, max width 85% of screen
+- Bubble padding: 8dp top/bottom, 10dp left/right
+- Sender name on top: Font size 14sp, Semi-Bold (600), Colored per user - Green #00A884, Red #FF6B6B, Pink #FF8A9A, Purple #A78BFA
+- Sender phone number next to name: Font size 13sp, Regular, Grey #8696A0
+- Message text: Font size 15sp, Regular (400), White #E9EDEF, Line height 20sp
+- Time inside bubble bottom right: Font size 11sp, Grey #8696A0
+- Profile pic on left of each bubble: 32x32 dp circular, gap 8dp
+
+SPECIAL MESSAGE TYPES:
+1. SYSTEM MESSAGE - Centered: "@~Stone the half blood prince joined the group, welcome! 🎉"
+   - Background #182229, Yellow/Green system text, Font size 13sp, Semi-Bold, Padding 8dp, Corner radius 8dp, centered, max width 90%
+   - Name in Green #00A884, rest in White
+
+2. VOICE MESSAGE:
+   - Play button 36x36 dp grey circle with white triangle on left
+   - Waveform bars in middle, Grey #8696A0, height 28dp, width 60% of bubble
+   - Duration "0:15" below waveform, Font size 12sp, Grey
+   - Time "01:58" bottom right, Font size 11sp
+   - Small circular voice sender DP 28x28 dp on right side of waveform
+
+3. REPLY / QUOTE MESSAGE:
+   - Left vertical colored bar 3dp width, Pink
+
+
+
+
+
+Build me a full WhatsApp-like chat app called MobiChat, dark mode only. Mind the font sizes, font styles, spacing and sizes EXACTLY.
+
+TYPOGRAPHY - VERY IMPORTANT:
+- Font family: Use "Roboto" for Android, "SF Pro" for iOS, fallback "Inter". No fancy fonts.
+- App name "MobiChat": Font size 20sp, Bold (700), Letter spacing 0.2, White color, with small star icon 14sp
+- Contact name: Font size 16sp, Medium / Semi-Bold (600), White #FFFFFF, 1 line, ellipsis if long
+- Last message preview: Font size 14sp, Regular (400), Grey #8696A0, 1 line, ellipsis
+- Time text: Font size 12sp, Regular (400), Grey #8696A0, when unread make it Green #25D366 and Bold
+- Bottom nav labels: Font size 11sp, Medium (500), Selected = Green #25D366, Unselected = Grey #8696A0
+- Unread badge number: Font size 11sp, Bold (700), White on Green #25D366 circle, size 20x20 dp
+- Message bubble text: Font size 15sp, Regular (400), Line height 20sp
+- Message time inside bubble: Font size 11sp, Grey
+
+SIZES & SPACING - VERY IMPORTANT:
+- Top bar height: 56dp, Icons 24x24 dp, padding 16dp left/right
+- Profile picture: 48x48 dp, Circular, corner radius 24dp
+- Chat row height: 72dp, vertical padding 12dp, horizontal padding 16dp, gap between picture and text 12dp
+- Gap between name and last message: 2dp
+- Bottom nav bar height: 64dp, icons 24x24 dp, gap icon to label 4dp
+- Floating + button: 56x56 dp, Green #25D366, icon 28dp white
+- Divider lines: 0.5dp, color #1F2C34, with 76dp left margin (after profile pic)
+
+MAIN SCREEN - CHAT LIST:
+- Top bar: Logo left, "MobiChat" + star, Search, Contacts, Settings icons right, black #000000 background
+- Chat rows: Profile pic left with green online dot 12x12 dp bottom right, Name top, Last message below with blue double tick 16dp, Time top right, 3-dot menu
+- If no picture, show grey circle with person icon OR coloured circle with first letter - pink for M, pink for A
+- Star icon next to favourite contacts, 16dp, Yellow #FFC107
+- Voice note row: "Voice note (7s)" with mic icon 16dp
+- Bottom nav: Chats, Communities, Calls, Profile, Admin - Chats selected green
+
+
+
+
+
+...Add GROUP AUDIO CALL / VOICE CHAT inside Group Games in MobiChat.
+
+=== GROUP VOICE ROOM IN GROUP CHAT ===
+- In any Group Chat like "Awakening", show a green bar at top when a voice call is live:
+    - Bar Height 48dp, Background #075E54, Text "🔊 Voice Chat Live - 5 Joined" Font 14sp Bold White, Right Button "JOIN" Font 13sp Bold, White on Green #25D366, Rounded 20dp
+- Tap JOIN > You join voice call WITHOUT leaving group chat or game
+- You can CHOOSE:
+    1. PLAY + TALK - Play game + talk in voice at same time
+    2. TALK ONLY - Just join voice to chat / watch / laugh, not playing game
+    3. PLAY ONLY - Play game muted, no voice
+    4. WATCH ONLY - Watch game + listen to voice, mic muted
+
+=== VOICE CALL SCREEN - INSIDE GAME ===
+- Voice panel at top of game screen, Collapsible: Height 72dp collapsed, 220dp expanded
+- Grid of voice members: Avatar 48x48dp circular, Name Font 12sp White below, Green ring when speaking, Grey mic-off icon when muted
+- Your own tile: "You" + Mic button + Speaker button
+- Controls bar: Height 64dp, Background #111B21, Rounded 32dp
+    - Mute button 48x48dp: Red #EA0038 when muted, Grey #202C33 when unmuted, Mic icon 24dp White
+    - Speaker button 48x48dp: Green #25D366 when speaker on
+    - Leave button 48x48dp: Red circle, Phone down icon, Text "Leave" Font 12sp
+    - Raise Hand button 40x40dp: Yellow ✋
+- Speaking indicator: Avatar glows Green #25D366 + Sound waves animation
+- Push to Talk option: Hold to talk button 56x56dp Green
+
+=== VOICE + GAME TOGETHER ===
+- Example: 8 people in Awakening group
+    - 4 playing Ludo
+    - 2 only talking / laughing in voice
+    - 2 only watching + listening
+- All 8 can hear each other, talk, react, even if not playing
+- Game sounds (dice, win) are separate from voice, Volume slider in Settings
+- When someone joins voice: System message in group chat "🎤 @~Ezera joined voice chat" Font 12sp Grey, Centered
+- When someone leaves: "🎤 @~Ezera left voice chat"
+- If game ends, voice call STAYS ON - people keep chatting like a normal group call
+
+=== GROUP CALL OUTSIDE GAMES TOO ===
+- In Group Chat top bar, tap Phone icon > Choose: "Voice Call" or "Video Call" or "Voice Chat Room - Keep Talking"
+- Voice Chat Room: No time limit, People can join/leave anytime, Like Clubhouse / Discord, Shows "Live" badge
+- Video Call: Max 8 video tiles, 2x4 grid, Each tile 160x120dp Rounded 12dp, Name Font 12sp, Mute icon if muted
+- Call History in Group: "Group Voice Call - 45 mins - 6 joined" Font 13sp Grey
+
+=== TECHNICAL ===
+- Use Agora SDK or LiveKit for group voice - low latency, works on low internet in Uganda
+- Use Firebase for call state: groups/{groupId}/voiceCall/{callId} - members[], isLive, startedBy
+- Noise suppression ON, Echo cancellation ON
+- Data saver mode: Voice uses only 30kbps, Works on 2G/3G
+- Permissions: Mic permission popup, Show "MobiChat needs mic to talk"
+
+Build in Flutter, Dark theme #000000, Green #25D366 accent, Pixel-perfect like WhatsApp, No lag, Ready for Play Store.
+
+ no
+
+
+...Add LIVE TV WATCH TOGETHER feature to MobiChat Group Chat, via 3-dot menu. Dark mode only. Mind font size, style, sizes EXACTLY like WhatsApp.
+
+=== 1. WHERE TO FIND IT ===
+- In any Group Chat e.g. "Awakening", tap 3-dot menu top right (24dp) > Menu opens
+- Menu items: Group Info, Media, Search, Mute, Games, Voice Chat, LIVE TV - Watch Together [NEW], Leave Group
+- LIVE TV row: TV icon 24dp Red #FF0000, Text "Live TV" Font 15sp Medium White, Subtitle "Watch together" Font 12sp Grey
+- Tap Live TV > Live TV bottom sheet opens
+
+=== 2. LIVE TV CHANNEL LIST SCREEN ===
+- Full screen: Background #000000, Top bar Height 56dp: Back arrow + Title "Live TV" Font 20sp Bold White + Search icon + "LIVE" badge Red
+- Search bar: "Search channels..." Font 14sp, Background #202C33, Rounded 24dp
+- Categories tabs on top, scroll horizontal: All, Uganda, Sports, News, Kids, Music, Movies, Religion, Africa
+    - Tab Font 13sp Medium, Selected: White on Green #25D366 Rounded 20dp, Unselected: Grey
+- Channel list: Each row Height 72dp, Background #111B21, Padding 12dp
+    - Channel logo box 56x56dp Rounded 12dp, Background #202C33, First letter Font 20sp Bold White, e.g. "G" for GALAXY TV, Live red dot 8dp top right if live
+    - Name Font 16sp Semi-Bold White, e.g. "GALAXY TV"
+    - Subtitle Font 12sp Grey: "Uganda • Live • 1.2k watching"
+    - Right: Play button 40x40dp Green #25D366 circle, White triangle 20dp + "LIVE" badge Font 10sp Bold White on Red #FF0000 Rounded 4dp
+- Use EXACTLY this channel list - DO NOT change URLs. Support both types:
+    - type "hls" = play with video_player / better_player / chewie, use url field
+    - type "iframe" = play with webview_flutter, use embedUrl field
+
+CHANNELS JSON TO USE:
+[
+  {"name":"GALAXY TV","type":"hls","url":"https://livestream.galaxytv.ug/jikonkone/chunklist_w1662579560.m3u8"},
+  {"name":"Sky Sports UK","type":"hls","url":"https://af7a8b4e.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfdGFsa1NQT1JUX0hMUw/a050e3ee-5299-4120-8f4c-618cb2d31858/2.m3u8"},
+  {"name":"CNN International","type":"hls","url":"https://d3bp6dwmpbdajl.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/acfcb44c-dfe3-47c6-95e3-ff2a24e7da47/0.m3u8"},
+  {"name":"BBC NEWS","type":"hls","url":"https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv10/b=1604032/main.m3u8"},
+  {"name":"304.tv","type":"hls","url":"https://stream8.cinerama.uz/1229/tracks-v1a1/mono.m3u8"},
+  {"name":"Afrobeat TV","type":"hls","url":"https://stream.ecable.tv/afrobeats/tracks-v2a1/mono.m3u8"},
+  {"name":"Spark TV","type":"hls","url":"https://ams-2629.antmedia.cloud/LiveApp/streams/spark2026_adaptive.m3u8"},
+  {"name":"NTV","type":"hls","url":"https://ams-2629.antmedia.cloud/LiveApp/streams/abul2026_adaptive.m3u8"},
+  {"name":"NRG TV","type":"hls","url":"https://live2.tensila.com/nrg-radio-v-1.nrgug/hls/live/mystream.m3u8"},
+  {"name":"Salt TV","type":"hls","url":"https://live.salttelevision.com/hls/stream.m3u8"},
+  {"name":"Eternal Life TV","type":"hls","url":"https://live-tv.mfc-streaming-service.online/hls/orion_west.m3u8"},
+  {"name":"Base2 Telefunkeni","type":"hls","url":"https://stream.base2tv.ug/live/livestream.m3u8"},
+  {"name":"Bukedde TV 1","type":"hls","url":"https://stream.hydeinnovations.com/bukedde1flussonic/index.m3u8"},
+  {"name":"Bukedde TV 2","type":"hls","url":"https://stream.hydeinnovations.com/bukedde2flussonic/index.m3u8"},
+  {"name":"TV West","type":"hls","url":"https://stream.hydeinnovations.com/tvwest-flussonic/index.m3u8"},
+  {"name":"KSTV","type":"hls","url":"https://unseenlive.s3.eu-west-1.amazonaws.com/kstv/hls/0/stream.m3u8"},
+  {"name":"RENZORITV","type":"hls","url":"https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8"},
+  {"name":"BBS TV","type":"hls","url":"https://bbstv.ug/hls/ch01/index.m3u8"},
+  {"name":"Wan Luo","type":"hls","url":"https://stream.hydeinnovations.com/luotv-flussonic/index.m3u8"},
+  {"name":"Tayari West","type":"hls","url":"https://stream.hydeinnovations.com/tarari-west/index.m3u8"},
+  {"name":"KRC TV","type":"hls","url":"https://channels.ad-ug.com/live/ch03/index.m3u8"},
+  {"name":"FORT TV","type":"hls","url":"https://fort.co-works.org/memfs/87017643-274a-4bc0-a786-7767a0d159c2.m3u8"},
+  {"name":"Alpha Digital","type":"hls","url":"https://streamfi-alphatvdgtl1.zettawiseroutes.com:8181/hls/stream.m3u8"},
+  {"name":"ARK TV","type":"hls","url":"https://stream.hydeinnovations.com/arktv-international/index.fmp4.m3u8"},
+  {"name":"3ABN English","type":"hls","url":"https://3abn.bozztv.com/3abn2/3abn_live/smil:3abn_live.smil/playlist.m3u8"},
+  {"name":"3ABN French","type":"hls","url":"https://3abn.bozztv.com/3abn2/Fre_live/smil:Fre_live.smil/playlist.m3u8"},
+  {"name":"3ABN Latino","type":"hls","url":"https://3abn.bozztv.com/3abn2/Lat_live/smil:Lat_live.smil/playlist.m3u8"},
+  {"name":"3ABN International","type":"hls","url":"https://3abn.bozztv.com/3abn2/Int_live/smil:Int_live.smil/playlist.m3u8"},
+  {"name":"3ABN Praise Him","type":"hls","url":"https://3abn.bozztv.com/3abn1/PraiseHim/smil:PraiseHim.smil/playlist.m3u8"},
+  {"name":"ABC News Live 1","type":"hls","url":"https://abcnews-streams.akamaized.net/hls/live/2023560/abcnewshudson1/master_40.m3u8"},
+  {"name":"RetroCrush","type":"hls","url":"https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8"},
+  {"name":"Animax","type":"hls","url":"https://nl.utako.moe/Animax/index.m3u8"},
+  {"name":"Spacetoon","type":"hls","url":"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-spacetoon/d8382fb9ab4b230705.m3u8"},
+  {"name":"NickWeb","type":"hls","url":"https://vs20.live.opencaster.com/nickelodeonbrasil_68f1743d/index.m3u8"},
+  {"name":"NickOnline","type":"hls","url":"https://spongebob.x1co.com.br/hls/stream.m3u8"},
+  {"name":"30A Television","type":"hls","url":"https://30a-tv.com/feeds/masters/30atv.m3u8"},
+  {"name":"48 Hours","type":"hls","url":"https://dai.google.com/linear/hls/event/JUr94WL2QAiVpGNHY5n5dA/master.m3u8"},
+  {"name":"MERE TV","type":"iframe","embedUrl":"https://freetv.studio/embed/MERUTV.ke"},
+  {"name":"Inooro TV","type":"iframe","embedUrl":"https://freetv.studio/embed/InooroTV.ke"},
+  {"name":"Akili Kids","type":"iframe","embedUrl":"https://freetv.studio/embed/AkiliKids.ke"},
+  {"name":"MUTV","type":"iframe","embedUrl":"https://freetv.studio/embed/MUTV.uk"},
+  {"name":"TV10 Rwanda","type":"iframe","embedUrl":"https://freetv.studio/embed/TV10.rw"},
+  {"name":"Rwanda TV","type":"iframe","embedUrl":"https://freetv.studio/embed/RwandaTV.rw"},
+  {"name":"BTN TV","type":"iframe","embedUrl":"https://freetv.studio/embed/BTNTV.rw"},
+  {"name":"Mahaasin TV","type":"iframe","embedUrl":"https://freetv.studio/embed/MahaasinTV.tz"},
+  {"name":"Dodoma TV","type":"iframe","embedUrl":"https://freetv.studio/embed/DodomaTV.tz"}
+]
+
+=== 3. START WATCH TOGETHER IN GROUP ===
+- Tap any channel > Ask: "Watch Alone or Watch Together in Awakening?"
+    - Button 1: "Watch Alone" Grey
+    - Button 2: "Watch Together in Group" Green #25D366
+- If Watch Together: Send LIVE TV CARD message in group chat:
+    - Bubble Background #202C33 Rounded 12dp Padding 12dp Width 85%
+    - Top: Red LIVE badge + Channel Name Font 16sp Bold White + "Started by @~Stone" Font 12sp Grey
+    - Middle: Video thumbnail / Live preview Height 160dp Rounded 10dp with Play icon 56dp
+    - Bottom: Green JOIN TO WATCH button Height 44dp Text "JOIN TO WATCH - 0 Watching" Font 14sp Bold White
+    - Avatars of watchers 28x28dp overlapping
+
+=== 4. WATCH TOGETHER SCREEN ===
+- Top: Video player full width, Aspect 16:9, Controls: Play/Pause, Volume, Fullscreen, Quality Auto/360p/720p, If channel fails show "Channel offline - Try another" + Next channel button
+- Below video: 3 tabs: CHAT | VOICE | PEOPLE
+    - CHAT tab: Normal group chat but filtered for TV reactions, Input "Chat as we watch..." Font 14sp, Quick reactions row: 😂 🔥 ⚽ ❤️ 😮 👏
+    - VOICE tab: Join voice to talk while watching, Mute/Unmute, Same controls as Group Voice Call, You can talk + watch at same time
+    - PEOPLE tab: List of watchers, Avatar 40x40dp, Name Font 15sp, "Watching" Green dot, "Left" Grey
+- Mini player: If you go back to chat, video becomes floating mini player 160x90dp bottom right, Draggable, Tap to expand, X to close
+
+=== 5. CHOICE & NOTIFICATIONS - VERY IMPORTANT ===
+- EVERYONE in group gets push notification: "📺 @~Stone started watching GALAXY TV in Awakening - Tap to Join!"
+- User can CHOOSE:
+    1. JOIN TO WATCH + CHAT - Watch + chat + voice
+    2. JOIN CHAT ONLY - Don't watch video, just chat about it in group, save data
+    3. JOIN VOICE ONLY - Just talk, no video
+    4. DON'T JOIN - Ignore, stay in normal chat, no video loads, no data used, you still see chat messages but no spoiler block
+- If you don't join, you get NO auto-play, NO data waste
+- If host changes channel: Notification "📺 Host changed to NTV - Tap to follow" + Button "Follow Host" / "Stay"
+- Sync: Host can toggle "Sync Everyone" ON/OFF - When ON, everyone watches same time, Pause/Play syncs for all
+
+=== 6. TECHNICAL ===
+- Flutter, video_player + chewie for HLS, webview_flutter for iframe, Agora/LiveKit for voice while watching
+- Firestore: groups/{groupId}/liveTv/{sessionId} - channelName, channelUrl, type, hostId, isLive, watchers[], syncTime
+- Data Saver: Auto quality 360p on mobile data, 720p on WiFi, Show data used
+- Handle offline: If HLS fails, auto try next mirror, Show error toast
+
+Build in Flutter, Dark theme #000000, Green #25D366 accent, Red LIVE badge, Pixel-perfect like WhatsApp, Fast, Ready for Play Store.
+
+
+..Add VOICE MESSAGE in Group Chat EXACTLY like this screenshot for MobiChat. Dark mode only. Pixel-perfect like WhatsApp.
+
+GROUP CHAT LIST ROW - AWAKENING:
+- Left: Group Avatar 52x52dp Circular, Image = Awakening poster with "SPIRITUAL AWAKENING" text, Green border 2dp if online
+- Middle Column:
+    - Top: Group Name "Awakening" Font 17sp Bold White
+    - Bottom: Last Message row: Sender Name "~ Stone" Font 14sp Grey #8696A0 + Mic icon 16dp Green #25D366 + Text "Voice message (0:28)" Font 14sp Grey #8696A0
+- Right: Time "10:22" Font 12sp Grey #8696A0
+
+INSIDE GROUP CHAT - VOICE MESSAGE BUBBLE:
+- Bubble Background #202C33, Rounded 12dp, Padding 10dp, Width 75%
+- Top: Sender Name "~ Stone" Font 13sp Bold Green #25D366
+- Middle Row:
+    - Play Button 40x40dp Green #25D366 circle, White Play triangle 20dp, When playing becomes Pause
+    - Waveform: 40 bars, Height 4-24dp, Grey #8696A0 for unplayed, Green #25D366 for played, Animated while playing
+    - Duration Text "0:28" Font 12sp Grey, Updates to "0:12" while playing, Shows remaining time
+- Bottom Row: Time "10:22" Font 11sp Grey + Double Tick Blue #53BDEB if listened, Grey if not
+- Long press: Forward, Reply, Delete, Star, Speed: 1x, 1.5x, 2x button
+
+RECORD VOICE MESSAGE:
+- Hold Mic button in message bar to record, Slide up to lock, Slide left to cancel
+- Recording UI: Red dot pulsing + Timer "0:28" Font 14sp White + Waveform live + "Slide to cancel" Font 12sp Grey
+- Max 5 mins, Auto-send on release, Shows "Voice message (0:28)" in chat list
+
+FUNCTIONALITY:
+- Use flutter_sound / record package, Save as .aac in Firebase Storage
+- Play with just_audio, Works in background, Even if you leave group
+- Push notification: "🎤 @~Stone sent a voice message in Awakening (0:28)"
+
+Build in Flutter, Dark theme #000000, Green #25D366 accent, Pixel-perfect like WhatsApp screenshot.
+
+
+
+.   
+........... 
+Build MobiChat Notifications EXACTLY LIKE WHATSAPP - EVERY EVENT sends notification, Not just Games. Support ANDROID 6 AND MORE (API 23 to 35). Ultra detailed, Pixel-perfect, Dark mode only.
+
+APP IDENTITY
+
+- App Name: MobiChat
+- Package: com.mobichat.app
+- Theme: Dark only #000000 background, #0B141A chat list, #111B21 chat bg, #202C33 bubbles, #2A3942 borders
+- Accent: Green #25D366, Blue tick #53BDEB, Red LIVE #FF0000, Gold #FFC107, Yellow mention #FFEB3B
+- Font: Roboto / System, Sizes exact as below, Do not change
+
+CORE RULE: LIKE WHATSAPP - IF IT HAPPENS, NOTIFY
+
+- If any user does ANYTHING in any group or 1-1 chat, EVERY other member must get a notification, even if it's just "Hi", "ok", "Am live", "👍".
+- Never silently drop a notification. Never batch 10 messages into 1 without showing count.
+- Notification must arrive in <2 seconds on WiFi, <4 seconds on 3G / 4G.
+- If user is offline, notification must be delivered when they come online, via FCM + Firestore queue.
+- Dedup: Same message ID = Show once only, Never duplicate.
+
+1. CHAT NOTIFICATIONS - LIKE WHATSAPP - DETAILED
+
+A) New Text Message - 1-1 and Group:
+- Title: Group: "Awakening" Font 14sp Bold White / 1-1: "Stone"
+- Body: "~Stone: Hi" Font 13sp White, Max 2 lines, Ellipsis, Show first 120 characters
+- Avatar: Group avatar 40x40dp Circular left, Sender avatar 24x24dp small overlapping bottom-right
+- Badge: Unread count Red circle 20x20dp, Font 11sp Bold White, e.g. "3", If >99 show "99+"
+- Sound: Short pop .mp3, Vibration: 100ms ON, 50ms OFF, 100ms ON
+- Tap: Opens EXACT chat, Scrolls to that message, Marks as read
+- Long Press: Shows Preview + Buttons [Reply] [Mark as Read] [Mute]
+
+B) New Voice Message:
+- Body: "🎤 Voice message (0:28)" Font 13sp White
+- In-notification Play Button: 36x36dp Green circle, White Play triangle, Tap plays audio WITHOUT opening app, Shows waveform + progress bar + duration "0:28" -> "0:12"
+- If user listens in notification, Show Blue double tick in chat
+
+C) New Image / Photo:
+- Body: "📷 Photo" + Thumbnail 64x64dp Rounded 12dp on right of notification, Full image loads on expand
+- Expand: Long press shows full image 320dp wide
+
+D) New Video:
+- Body: "🎥 Video (0:45)" + Thumbnail with Play overlay 24dp + Duration badge Black 60% opacity
+
+E) New Document / File / Audio File:
+- Body: "📄 Document: Awakening.pdf" / "🎵 Audio: song.mp3" + File icon 40x40dp
+
+F) Sticker / Emoji / GIF:
+- Body: "😂" + Sticker thumbnail 48x48dp
+
+G) Reply to You:
+- Body: "Replied to you: Yes bro" Font 13sp White, Yellow left border 4dp, Quoted original message Grey Font 12sp
+- Highlight: Notification background slightly Yellow tint #2A2A00
+
+H) Mention @you:
+- Body: "@you come, am live" - Word "@you" Bold Yellow #FFEB3B
+- Sound: Louder + Longer vibration, Even if group is Muted, Mentions ALWAYS notify
+- Badge: "@" badge Yellow
+
+I) New Status:
+- Body: "Stone added to Status" + Status thumbnail 48x48dp Circular with Green ring 3dp
+- Tap: Opens Status viewer
+
+J) Deleted / Edited Message:
+- Deleted: "This message was deleted" Font 13sp Italic Grey
+- Edited: "Edited: Hi bro" + "Edited" label Font 11sp Grey
+
+K) Message Reactions:
+- Body: "❤️ Stone reacted ❤️ to your message: Hi" + Emoji 20dp
+
+2. LIVE / ONLINE / TYPING - LIKE WHATSAPP - DETAILED
+
+A) User Goes LIVE - TV:
+- Push: Title "Awakening • LIVE" Font 14sp Bold White + Red pulsing dot 10dp
+- Body: "📺 Stone is LIVE - Am live now! Watching GALAXY TV" Font 13sp White
+- Buttons: [WATCH] Green 36dp Rounded 20dp Font 12sp Bold White, [CHAT ONLY] Grey #2A3942, [IGNORE] Transparent
+- Tap WATCH: Opens Live TV player, Joins session, Video starts
+- Tap CHAT ONLY: Opens chat, No video loads, Saves data
+- In Chat List: Group row subtitle changes to "📺 LIVE - Stone watching GALAXY TV" Font 13sp Red, Live badge on avatar
+
+B) User Starts Voice Chat / Voice Call:
+- Push: "🎤 Stone is LIVE on Voice in Awakening - Am live, join me"
+- Buttons: [JOIN VOICE] Green, [MUTE]
+- Incoming Call: FULL SCREEN like WhatsApp: Background Blur group image, Avatar 120x120dp Center, Name "Stone" Font 24sp Bold White, Subtitle "Awakening Voice Call" Font 14sp Grey, Ringtone loop, Vibration pattern, Buttons: [Decline] 64x64dp Red circle with phone down icon, [Accept] 64x64dp Green circle with phone up icon, Swipe up to accept, Swipe down to decline
+- Missed Call: In chat bubble + Push: "📞 Missed Voice Call from Stone (0:28)" + [Call Back] button
+
+C) Online Status:
+- Chat List: Green dot 10dp bottom-right of avatar if Online, Grey dot if Offline
+- Chat Header: "Online" Font 12sp Green #25D366, "Last seen today 10:22" Font 12sp Grey if Offline
+- Update: Online status updates every 5 seconds via Firestore presence
+
+D) Typing Indicator:
+- Chat List: Subtitle becomes "Typing..." Font 13sp Green #25D366 + Animated 3 dots: Dot 6dp, Bounce 300ms delay each
+- Chat Header: "Typing..." Font 12sp Green
+- In Chat: Bubble at bottom with 3 dots animation, Shows who: "~Stone is typing..."
+- Timeout: Hide after 5 seconds if no typing
+
+E) Recording Voice / Video:
+- Chat List: "Recording voice..." Font 13sp Green + Red mic dot pulsing
+- Chat Header: "Recording voice..." Font 12sp Green
+- Recording UI: Hold mic, Timer, Waveform
+
+F) Viewing Status / Viewing Live TV:
+- Show: "Stone is watching GALAXY TV" in People tab
+
+3. GROUP NOTIFICATIONS - LIKE WHATSAPP - DETAILED
+
+- Added: Push + System message in chat: "Stone added you to Awakening" + [View Group] button, Bubble Centered Grey #2A3942 Rounded 12dp Font 12sp
+- Removed: Push "You were removed from Awakening" + Group disappears from list
+- Group Name Changed: System message "Stone changed group name to 'Awakening 🔥'" + Push
+- Group Icon Changed: System message + New icon thumbnail
+- Group Description Changed: "Stone changed group description"
+- New Admin: Push "You are now Admin in Awakening" + Crown icon Gold
+- Admin Removed You: "You are no longer Admin"
+- Someone Left: System message "Stone left Awakening" + Push to admins only
+- Someone Joined via Link: System message "Stone joined via invite link" + Push
+- Group Settings Changed: "Only Admins can send messages" / "All members can send"
+
+4. GAME / TV / CALL - DETAILED
+
+- Game Started: Push "🎲 Stone started Ludo in Awakening - Tap to Join" + Thumbnail Ludo board 64x64dp + Buttons [JOIN GAME] Green, [IGNORE] Grey + Progress "0/4 Joined"
+- Game Invite Personal: "🎲 Stone invited YOU to play Ludo" + [Accept] [Decline]
+- Your Turn: Push + Vibration long 300ms + In-game banner "It's YOUR turn!" Yellow + Sound "Your turn" + If user not in game for 30 seconds, Send reminder push again
+- Game Ended: "Game Over - Stone won Ludo" + Leaderboard
+- You Won: Full screen confetti + Push "🎉 You won Ludo! +100 Points" + Gold background + Trophy 60dp
+- You Lost: "You lost Ludo - Try again" + [Rematch] button
+- Live TV Started: As in Section 2A
+- Live TV Channel Changed: Push "📺 Stone changed to NTV - Tap to Follow" + Buttons [Follow Host] Green, [Stay] Grey
+- Live TV Ended: "📺 Live TV ended in Awakening" + "Thanks for watching" + Duration "Watched 1h 12m"
+
+5. NOTIFICATION CHECK & DELIVERY LOGIC - LIKE WHATSAPP
+
+- App CLOSED: FCM Push, Lock screen full notification, Lights up screen, Sound + Vibration, Badge on icon, Tap opens exact place
+- App BACKGROUND: FCM Push + When user returns, In-app banner slides down
+- App FOREGROUND, In OTHER chat: In-app popup top, Height 96dp-140dp, Width 94%, Slide down + Bounce, Auto-hide 4 sec, Swipe up dismiss, Swipe left mute 1h, Swipe right mark read
+- App FOREGROUND, In SAME group: NO push, NO popup, Just new message + Tick sound, Increment NOT unread
+- App FOREGROUND, In SAME game/TV: NO push for chat, Only show chat bubble
+- Do Not Disturb 22:00-07:00: No sound/vibration, Show silently, Except: Mentions, Calls, Your Turn, Admin messages - These bypass DND
+- Muted Group: No sound/vibration/popup, Only badge count, Except Mentions + Calls
+- Blocked User: No notification at all
+- Multiple Messages: Group them: "Awakening - 5 new messages" + Expand shows list: "Stone: Hi", "John: Am live", etc.
+- Notification History: In-app bell icon top right, Shows all notifications, Unread dot, Tap to view, Clear All button
+
+6. NOTIFICATION POPUP DESIGN - ANDROID 15 NICE, NOT SIMPLE
+
+- Shape: Rounded 28dp on Android 13+, Rounded 20dp on Android 6-12, NOT square
+- Background: Dark Glass #1F2C34 85% opacity + Blur if supported, Else Solid #202C33, White border 1dp 10% opacity, Shadow blur 24dp, Elevation 12dp
+- Layout: Top row: App icon 24dp + "MobiChat • Awakening" Font 12sp Grey + "now" Font 11sp Grey + Close X
+- Middle: Avatar 52x52dp Circular with Gradient ring if LIVE, Title 16sp Bold White, Body 14sp White 2 lines, Subtitle 12sp Grey
+- Right: Thumbnail 64x64dp Rounded 16dp
+- Bottom: Pill buttons Height 36dp Rounded 20dp: [JOIN] Green, [CHAT ONLY] Grey, [IGNORE] Transparent
+- Bottom progress: 3dp Green line "5/8 Joined"
+- Live: Pulsing Red dot + "LIVE" badge Font 10sp Bold White on Red Rounded 6dp
+- Animation: Slide down + Scale 0.9 to 1.0 + Spring, 300ms
+- Quick Reply: Input field Rounded 20dp Background #2A3942, "Reply..." Font 13sp, Send button Green
+
+7. ANDROID 6 AND MORE - TECHNICAL
+
+- minSdkVersion 23 Android 6.0 Marshmallow, targetSdkVersion 35 Android 15, compileSdkVersion 35
+- Support: Android 6,7,8,9,10,11,12,13,14,15
+- Low phones: Tecno, Itel, Infinix, Samsung old, 1GB RAM, Small storage, Must be fast, No lag
+- Android 6-12: Notifications ON automatically, No system popup, Show our explain screen with [GOT IT] button
+- Android 13+: Must ask "Allow MOBICHAT to send you notifications?" [Don't Allow] [Allow] via POST_NOTIFICATIONS permission
+- Permissions in Manifest: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE, WAKE_LOCK, FOREGROUND_SERVICE
+- Packages: firebase_messaging, flutter_local_notifications, awesome_notifications, permission_handler
+- Firestore: users/{uid}/notifications, groups/{groupId}/messages, groups/{groupId}/liveTv, groups/{groupId}/games, presence/{uid} = online/typing/recording/lastSeen
+- FCM Topics: Subscribe to groupId topic, Unsubscribe on leave, Send via Cloud Functions onCreate message/game/liveTv/call
+- Channels: Create Android Notification Channels: "Messages" High importance, "Games" High, "Live TV" High, "Calls" Max + FullScreenIntent, "Groups" Default, "Mentions" High
+- Badge: App icon badge = Total unread, Update on read
+- Sound Files: pop.mp3, game_start.mp3, live_tv.mp3, call_ringtone.mp3, your_turn.mp3 - In res/raw
+
+8. SETTINGS - LIKE WHATSAPP
+
+- Settings > Notifications:
+    - Master Toggle: Allow Notifications ON/OFF
+    - Toggles: Messages, Group Messages, Voice Messages, Status, Games, Live TV, Voice Calls, Mentions Only, Reactions
+    - Per Group: Tap Awakening > Notifications > All / Mentions Only / Mute 1 Hour / Mute 8 Hours / Mute 1 Week / Mute Forever
+    - Sound: MobiChat Pop / WhatsApp-like / Silent, Vibration ON/OFF, LED Green, Popup Style: Banner / Bubble / None, Show Preview ON/OFF, Show Image in Notification ON/OFF
+    - DND: 22:00-07:00 Toggle, "Only Mentions & Calls during DND"
+- If Permission OFF: Red banner "Notifications OFF - Tap to Turn On" -> Opens App Settings
+
+Build in Flutter, Dark theme #000000, Green #25D366, Every event notifies like WhatsApp, Support Android 6+, Fast on low phones, Ready for Play Store.
+
+
+
+
+...
+Build MobiChat - FULL APP - ONE GIANT BUILD - Like WhatsApp + TikTok Live + Ludo Games + Live TV + Voice Calls. Support ANDROID 6 AND MORE (API 23-35). Dark mode only. Ultra detailed, Pixel-perfect, Ready for Play Store.
+
+APP IDENTITY - DO NOT CHANGE
+
+- App: MobiChat, Package: com.mobichat.app, Version: 1.0.0
+- Colors: Background #000000, Chat List #0B141A, Chat Bg #111B21, Bubble #202C33, Bubble Own #005C4B, Border #2A3942
+- Accent: Green #25D366, Blue tick #53BDEB, LIVE Red #FF0000, Gold #FFC107, Yellow mention #FFEB3B, Grey text #8696A0
+- Font: Roboto / System, Sizes exact below
+- Support: Android 6,7,8,9,10,11,12,13,14,15 - minSdk 23, targetSdk 35, compileSdk 35 - Works on Tecno, Itel, Infinix, Samsung old, 1GB RAM, Low storage, Low data
+- Stack: Flutter + Firebase Auth + Firestore + Firebase Storage + FCM + Agora / LiveKit for Live + flutter_local_notifications + permission_handler
+
+PART 1: AUTH + ONBOARDING + PERMISSIONS
+
+- Splash: MobiChat Logo Green Star 100x100dp + "MobiChat" Font 28sp Bold White, 1.5 sec
+- Welcome: Phone Number Login like WhatsApp: Country picker Uganda +256 default, Phone input, [Continue] Green Height 52dp Rounded 28dp, OTP 6 digits, Name + Profile Photo
+- Explain Screen BEFORE system permission - For ALL Android 6+:
+    - Title "Never Miss a Game, TV or Call!" Font 22sp Bold White, Subtitle "Allow notifications so you never miss:" Font 14sp Grey
+    - List rows Height 56dp: 🎲 Game Started in Awakening / 📺 Live TV Started / 🎤 Voice Message (0:28) / 🎉 You Won! / 📺 Stone is LIVE - Hi, Am live
+    - Button: Android 6-12: [GOT IT - NOTIFICATIONS ARE ON] Green, No system popup, Android 13+: [ALLOW NOTIFICATIONS] Green -> Shows system popup "Allow MOBICHAT to send you notifications?" [Don't Allow] [Allow]
+    - If Allow: Success Green Check + "You're All Set! 🎉" + [Continue], If Don't Allow: Warning Red Bell + "You will miss Games & Live TV!" + [Go to Settings to Allow] Green + [Continue Without]
+    - Skip: "Maybe Later" -> Ask again after 2nd time opening a Group, Show banner in Awakening: "🔔 Turn on notifications - [TURN ON]"
+- Permissions: Ask separately with explain screens: Notifications, Camera, Mic, Storage, Display over other apps (for Live bubble), Contacts (optional)
+
+PART 2: CHAT - LIKE WHATSAPP - EVERYTHING
+
+- Bottom Nav Height 64dp: [Chats] [Groups] [LIVE CENTER BIG RED] [Games] [Calls]
+- Chats List: Avatar 52x52dp Circle, Name Font 16sp Bold White, Last message Font 14sp Grey 1 line, Time Font 12sp Grey, Unread badge Red 20dp Font 11sp Bold White, Green dot 10dp if Online, If Typing: Subtitle "Typing..." Font 13sp Green + 3 dots animation, If Recording: "Recording voice..." Green + Red mic, If Live: Avatar Red ring 3dp + "LIVE" badge + Subtitle "🔴 LIVE - Stone: Am live" Font 13sp Red
+- Chat Screen: Header Avatar 40dp + Name Font 16sp Bold White + Status "Online" Font 12sp Green / "Typing..." / "Last seen today 10:22", Bubbles Rounded 16dp, Own #005C4B Right, Other #202C33 Left, Font 15sp White, Ticks: Single Grey, Double Grey, Double Blue #53BDEB, Time Font 11sp Grey
+- Messages: Text, Voice (Waveform + Play + Duration 0:28 + Speed 1x/2x), Image (Thumbnail + Full view), Video (Thumbnail + Play + Duration), Document, Sticker, Emoji, GIF, Location, Contact, Reply (Quote Grey + Yellow border), Forward, Edit, Delete for everyone, React ❤️🔥😂👏🙏, Pin, Star, Search, Mute, Block
+- Status: Top of Chats List, Circles 52dp, Green ring if new, Tap to view, Add your Status: Photo/Video/Text 24h
+- Presence: Online, Last seen, Typing, Recording voice/video, Viewing Status, Watching Live TV - Updates every 5 sec via Firestore presence/{uid}
+- Groups: Create Group, Add members, Group info: Name, Icon, Description, Admins, Invite link, Group Settings: Only Admins send / All send, Mute 1h/8h/1 Week/Forever, Custom sound, Show preview, Group events as system messages: Added, Removed, Left, Joined via link, Name changed, Icon changed, New Admin, etc. Centered Grey bubble Rounded 12dp Font 12sp
+
+PART 3: GAMES - IN CHAT
+
+- Games Tab + In Group Attachment [+] > Games: Ludo, Snake & Ladder, Card, Quiz, Domino
+- Ludo: Board, 2-4 players, Dice, Token move, Your Turn notification + Vibration, Chat while playing, Invite: "🎲 Stone started Ludo - Tap to Join" + [JOIN] [IGNORE], Your Turn: "🎲 It's your turn in Ludo!" + Sound, Win: Confetti + "🎉 You won! +100 Points" + Trophy, Points leaderboard in Group
+- Game in Live: Host can play Game Live, Viewers watch + chat
+
+PART 4: VOICE CALLS - LIKE WHATSAPP
+
+- 1-1 Voice Call + Group Voice Call in Awakening: Tap Phone icon in header
+- Incoming: FULL SCREEN over ANY app, Background Blur group image, Avatar 120x120dp, Name Font 24sp Bold White, Subtitle "Awakening Voice Call" Font 14sp Grey, Ringtone loop, Buttons [Decline] 64dp Red Circle, [Accept] 64dp Green Circle, Swipe up accept, Swipe down decline
+- In Call: Mute, Speaker, Video ON/OFF, Add person, Chat while in call, Minimize to bubble
+- Missed: Push "📞 Missed Voice Call from Stone (0:28)" + [Call Back]
+- Voice Messages: Hold mic to record, Slide to cancel, Lock to record hands-free, Waveform, Play in notification
+
+PART 5: LIVE TV - IN GROUP
+
+- In Group > Attachment [+] > [Live TV] OR Bottom: Channel list: GALAXY TV, NTV, NBS, BUKEDDE, SPARK TV, etc.
+- Host starts TV: Everyone gets "📺 Stone started GALAXY TV - Am live" + [WATCH] [CHAT ONLY]
+- TV Player: Full screen video, Chat overlay, Change channel: "📺 Stone changed to NTV - Tap to Follow", Viewers count, Like, Share
+- If user in another app: Heads-up notification over other app, Same as Live
+
+PART 6: MY LIVE - GO LIVE - OUTSIDE ICON - EVERYONE SEES - TIKTOK LIVE
+
+- OUTSIDE ICON - NEVER hidden only in 3-dot:
+  A) TOP LIVE BAR on Chats List Height 92dp: Below Top Bar, Above Chat List, Scroll horizontal, Item Width 64dp Height 80dp: YOUR LIVE: Avatar 52dp Red border 3dp pulsing + Green "+" 18dp + "Go Live" Font 11sp, OTHER LIVE: Avatar 52dp Red border pulsing + "LIVE" Pill 32x14dp Red Font 8sp Bold White + Name Font 11sp + Viewers Font 10sp Grey, Tap = Join instantly
+  B) BOTTOM NAV LIVE CENTER: Circle 60x60dp Red #FF0000, Raised -12dp, Shadow Red blur 16dp, Pulsing, White Camera 28dp, Text "LIVE" Font 10sp Bold White, Badge White Circle 20dp Text "3" Font 11sp Bold Red if live, Tap = LIVE Discover, Long Press = [Camera Live] [Voice Only] [Game Live]
+  C) FLOATING BUTTON: Bottom Right 56x56dp Red Circle, White Camera 28dp, Pulsing, Tap = Go Live, Long Press = Menu
+  D) GROUP CHAT BANNER: If someone live in group, Banner Height 48dp Gradient Red to #B00020 Rounded 12dp Margin 8dp: "🔴 LIVE NOW - Stone is live in Awakening" Font 13sp Bold White + [WATCH] White 72x28dp Red text Rounded 16dp
+  E) CHAT LIST GROUP ROW: If Live, Avatar Red ring + LIVE badge + Subtitle Red
+- GO LIVE SETUP: Full camera preview Front camera, Top: [X] [Flip] [Flash] [Beauty], Face oval 280x360dp, Bottom sheet Rounded Top 24dp Height 380dp: Title input Height 48dp "What are you live about? e.g. Am live - Praying in Awakening..." Font 14sp, Audience Chips: [Awakening Group] Green / [Friends Only] / [Public - Everyone], Mode Chips: [📷 Camera] [🎤 Voice Only] [🖥️ Screen Share] [🎮 Game Live], Beauty Slider 0-100 Default 50 + Filters [Natural][Bright][Warm][Cool][B&W], Blur Toggle, Data [Auto 480p][Low 360p][High 720p], Button [GO LIVE] Height 56dp Red Rounded 28dp Font 18sp Bold White Pulsing, Small text "Everyone in Awakening will get: Stone is LIVE"
+- HOST VIEW: Video full screen, Top Left Card Black 50% Rounded 16dp: Avatar 32dp + Name Font 14sp Bold White + "👁️ 128 Watching" Font 11sp + LIVE Pill Red, Top Right: [End] [Flip] [Mute] [Beauty] [Flash] 40dp Black 50% Circles, Right Hearts: Tap = Heart flies 32dp 1 sec, Bottom Chat Overlay Height 240dp: Messages Black 40% Rounded 12dp Avatar 24dp Name Font 12sp Bold Color Message Font 13sp White, Bottom Input Height 56dp: Input 44dp Rounded 24dp "Say something..." + Send Green 44dp + Gift Gold 44dp + Heart Red 44dp, Stats Bar Height 28dp "👁️ 128 | ❤️ 1.2k | 🎁 45 | ⏱️ 12:34 | +12 Followers" Font 11sp White
+- VIEWER VIEW: Same but [X Leave] + [Follow] 80x32dp Green "Follow" Font 12sp Bold White, Quick Reactions ❤️🔥😂👏🙏😮🎉 32dp Circles, Gift Sheet Height 320dp Rounded Top 24dp: Rose 10 pts, Heart 50, Fire 100, Crown 500, Diamond 1000, Lion 5000, Each Icon 40dp Name Font 12sp Points Font 11sp Gold, Tap = Full screen animation 2 sec, Chat in Live = Same as Group Chat, Messages appear in both
+- LIVE DISCOVER PAGE: Top "Live" Font 20sp Bold White + Search "Search live people..." Height 44dp Rounded 24dp + [Go Live] Red, Categories Scroll Height 36dp: [All][Awakening][Friends][Near You][Music][Prayer][Games][Talk][Sports] Selected Green Rounded 20dp, Grid 2 cols Gap 8dp Card Height 220dp Rounded 16dp: Thumbnail Fill, LIVE Badge Red top-left, Viewers "👁️ 128" bottom-left Black 50% Pill, Duration "12:34" bottom-right, Bottom Avatar 28dp + Name Font 13sp Bold White + Title Font 12sp Grey, Empty: "No one is live now - Be the first!" + [GO LIVE] Red
+- EXTRA: Co-Host up to 3 guests Split 50/50 or Grid 2x2, Battle/PK 5 mins Hearts bar Winner Crown + Confetti, Gifts Leaderboard Gold/Silver/Bronze, Comments: Pin 30 sec, Filter bad words to "***", Mute 5 mins, Block, Report, Replay 24h + Replays section, Save to Gallery/Status, Screen Share + PiP 120x160dp, Voice Only Live 0.5 MB/min vs Video 5 MB/min, Data Saver Auto WiFi 720p / Data 360p, End Flow: Confirm "End Live?" [Cancel][End Live] -> Summary: Peak 250, Total 1.2k, Likes 5k, Gifts 120, Duration 25:30, Followers +45 + [Share Replay] Green + [Done]
+
+PART 7: NOTIFICATIONS - LIKE WHATSAPP - EVERY EVENT - EVEN IN ANOTHER APP - MOST IMPORTANT
+
+- RULE: IF IT HAPPENS, NOTIFY. Even "Hi", "ok", "Am live", "👍". Never drop. Arrive <2 sec WiFi, <4 sec 3G/4G. If offline, deliver when online via FCM + Firestore queue. Dedup by message ID, Show once only.
+- CHAT NOTIFICATIONS:
+  Text: "Awakening • ~Stone: Hi" + Preview 120 chars + Avatar, Voice: "🎤 Voice message (0:28)" + Play button in notification with waveform + progress, Image: "📷 Photo" + Thumbnail 64x64dp Rounded 12dp, Video: "🎥 Video (0:45)" + Thumbnail + Play + Duration, Document: "📄 Document: file.pdf", Sticker: "😂" + Thumbnail 48dp, Reply: "Replied to you: Yes bro" Yellow left border 4dp + Quoted Grey, Mention: "@you come, am live" @you Bold Yellow #FFEB3B + Louder sound + Always notify even if muted + "@" Yellow badge, Status: "Stone added to Status" + Thumbnail + Green ring, Deleted: "This message was deleted" Italic Grey, Edited: "Edited: Hi bro", Reaction: "❤️ Stone reacted ❤️ to your message: Hi"
+- LIVE / ONLINE / TYPING: Live: "📺 Stone is LIVE in Awakening - Hi, Am live now!" + [WATCH] [CHAT], Voice Live: "🎤 Stone is LIVE on Voice - Am live, join me", Online: Green dot + "Online" Font 12sp Green, Typing: "Typing..." Font 13sp Green + 3 dots bounce, Recording Voice: "Recording voice..." Green + Red mic pulsing, Recording Video: "Recording video..."
+- GROUP NOTIFICATIONS: Added, Removed, Name changed to "Awakening 🔥", Icon changed, New Admin "You are now Admin", Left, Joined via link, Settings changed
+- GAME / TV / CALL: Game Started "🎲 Stone started Ludo - Tap to Join" + [JOIN][IGNORE] + "0/4 Joined", Game Invite personal, Your Turn "🎲 It's your turn!" + Long vibration, You Won "🎉 You won! +100 Points", Live TV Started "📺 Stone started GALAXY TV - Am live" + [WATCH][CHAT ONLY], Channel Changed "📺 Stone changed to NTV", Voice Call Full Screen, Missed Call
+- DELIVERY LOGIC:
+  App Closed = FCM Push, Lock screen, Light up, Sound + Vibration, Badge, Tap opens EXACT chat/game/TV/Live - NOT just home
+  App Background = Push + In-app banner on return
+  App Open Other Chat = In-app popup top Height 96-140dp Slide down + Bounce, Auto-hide 4 sec (Live 8 sec), Swipe up dismiss, Swipe left mute 1h, Swipe right mark read
+  App Open Same Group = NO push, Just message + Tick sound, Do NOT spam
+  DND 22:00-07:00 = No sound, Only silent, Except Mentions + Calls + Your Turn + Live - These bypass DND
+  Muted Group = No sound/vibration/popup, Only badge, Except Mentions + Calls
+  Multiple Messages = Grouped: "Awakening - 5 new messages" + Expand list
+  Notification History: Bell icon top right, All notifications, Unread dot, Clear All
+- POPUP DESIGN: Rounded 28dp (13+) / 20dp (6-12), Background Dark Glass #1F2C34 85% + Blur if supported Else Solid #202C33, Border White 10%, Shadow blur 24dp Elevation 12dp, Top: App icon 24dp + "MobiChat • Awakening" Font 12sp Grey + "now" Font 11sp Grey + X, Middle: Avatar 52dp Circular + Title 16sp Bold White + Body 14sp White 2 lines + Subtitle 12sp Grey, Right: Thumbnail 64dp Rounded 16dp, Bottom: Pill buttons Height 36dp Rounded 20dp [JOIN] Green [CHAT ONLY] Grey [IGNORE] Transparent, Progress 3dp Green "5/8 Joined", Live Pulsing Red dot + LIVE badge Font 10sp Bold White Red Rounded 6dp, Animation Slide down + Scale 0.9 to 1.0 Spring 300ms, Quick Reply Input Rounded 20dp #2A3942 "Reply..." Font 13sp + Send Green
+- CROSS-APP - EVEN IF USER IN ANOTHER APP - MUST BREAK THROUGH:
+  If Stone goes LIVE, John must get it EVEN IF John is in WhatsApp, YouTube, Facebook/TikTok, Playing Game, In Chrome, Phone Locked, Screen OFF, MobiChat CLOSED/KILLED/Swiped away, Background for 2 days. NEVER depend on MobiChat being open. Use system-level push like WhatsApp Call.
+  A) In Another App: HEADS-UP over other app: Height 96-140dp Width 94% Top 8dp Rounded 28dp/20dp Background #1F2C34 90% Shadow 24dp, Avatar 52dp Red LIVE ring pulsing, Title "Awakening • LIVE" Font 14sp Bold White + Red dot, Body "📺 Stone is LIVE - Hi, Am live now! Tap to Watch" Font 13sp White 2 lines, Thumbnail 64dp Rounded 16dp + "now", Buttons [WATCH LIVE] Green Pill 36dp Rounded 20dp Font 12sp Bold White [CHAT ONLY] Grey [IGNORE] Transparent, Sound Loud Live + Vibration 200 ON 100 OFF 200 ON, Lights up screen, Stays 8 sec, Swipe up dismiss, Swipe left mute Live, Tap opens Live, Leaves other app. Also in Notification Shade Full + Floating Bubble 56dp Host avatar LIVE badge Draggable Over any app Tap Open Live Like Messenger Heads, Permission "Display over other apps" Ask once.
+  B) Locked / Screen OFF: Wake screen 5 sec, Lock screen Full with Host photo + [WATCH LIVE][IGNORE], Sound + Vibration even if locked, Even if DND ON for Live (Live bypasses DND like WhatsApp Call), Tap asks PIN/Fingerprint then opens Live.
+  C) Closed/Killed: FCM High Priority + Data Message + Foreground Service, FCM Priority "high", TTL 0, Data {type:"LIVE_START", liveId, hostId, hostName, hostAvatar, groupId, title, thumbnailUrl}, Android 6-12: FCM + Boot Receiver + Foreground Service "MobiChat Live Service", Android 13+: FCM + POST_NOTIFICATIONS + FullScreenIntent, Must wake even if killed 2 days ago, Do NOT rely on opening app, Backup WorkManager check Live every 2 mins if FCM fails.
+  D) In MobiChat Other Chat: In-app popup top Height 96dp Auto-hide 8 sec Buttons [WATCH][CHAT ONLY] + Update Outside Icons instantly: Top LIVE BAR shows Stone, Bottom LIVE badge "1", Group row "🔴 LIVE - Stone: Am live"
+  E) In Same Group: NO spam push, Banner Height 48dp Red "🔴 LIVE NOW - Stone is live - Hi, Am live" + [WATCH] + Tick sound + System message "Stone started Live - Tap to Watch"
+  F) FULLSCREEN LIKE WHATSAPP CALL: If enabled, Show FULL SCREEN over any app: Background Host photo blurred, Avatar 120dp Red ring pulsing, Name "Stone" Font 24sp Bold White, Subtitle "is LIVE in Awakening - Hi, Am live" Font 14sp White, Viewers "128 watching", Buttons [WATCH LIVE] Green 64dp Circle, [IGNORE] Red 64dp Circle, [CHAT ONLY] Grey Pill, Ringtone loop 10 sec + Vibration, Swipe up Watch, Swipe down Ignore. Can turn OFF in Settings > Notifications > Live > Full Screen OFF, Then only Heads-up.
+  G) SETTINGS FOR CROSS-APP: Settings > Notifications > Live: [ON] Live Notifications Even in another app, [ON] Heads-up over other apps, [ON] Full Screen Live Alert, [ON] Floating Bubble, [ON] Wake Screen, [ON] Sound for Live Loud even if Silent, [ON/OFF] Only Awakening / All Groups / Friends Only / All Public, [ON] Vibrate. Permission Flow: "Allow MobiChat to show notifications over other apps?" -> System Settings Display over other apps -> Toggle ON, "Allow MobiChat to send Live notifications?" -> System popup [Don't Allow][Allow], If Don't Allow: Warning "You will miss Hi, Am Live! When you are in WhatsApp/YouTube" + [Go to Settings to Allow]
+  H) TECHNICAL CROSS-APP: FCM High priority Data+Notification, CollapseKey live_{liveId} No duplicate, Manifest: POST_NOTIFICATIONS, SYSTEM_ALERT_WINDOW, USE_FULL_SCREEN_INTENT, FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, VIBRATE, WAKE_LOCK, Channels: "Live - Cross App" Importance MAX Sound live_sound.mp3 Vibration [0,200,100,200] ShowBadge true BypassDND true FullScreenIntent true, Android 6-8: NotificationCompat Priority MAX + FullScreenIntent + WakeLock 5 sec, Android 9-12: Channel IMPORTANCE_HIGH + FullScreenIntent + BubbleMetadata, Android 13-15: POST_NOTIFICATIONS + USE_FULL_SCREEN_INTENT + Foreground Service Type mediaPlayback/phoneCall, Test MUST Pass: 1. Closed, In WhatsApp, Stone Live -> Heads-up over WhatsApp <2 sec, 2. Killed, Locked -> Screen wakes, Lock screen shows Live, 3. In YouTube fullscreen, Stone Live -> Heads-up over YouTube + Sound, 4. In Game, Stone Live -> Heads-up, Do NOT close game, 5. In TikTok, Stone Live -> Arrives
+- SETTINGS - LIKE WHATSAPP: Settings > Notifications: Master Allow ON/OFF, Toggles Messages, Group Messages, Voice Messages, Status, Games, Live TV, Voice Calls, Live, Mentions Only, Reactions, Per Group: Awakening > All / Mentions Only / Mute 1h/8h/1 Week/Forever, Sound MobiChat Pop / WhatsApp-like / Silent, Vibration ON/OFF, LED Green, Popup Banner/Bubble/None, Show Preview ON/OFF, Show Image ON/OFF, DND 22:00-07:00 Toggle "Only Mentions & Calls during DND", If Permission OFF: Red banner "Notifications OFF - Tap to Turn On" -> App Settings. In Awakening Group > 3 dots > Notifications: If OFF, Popup "Allow MOBICHAT to send notifications?" + [Allow]
+
+PART 8: TECHNICAL - FULL
+
+- minSdk 23, targetSdk 35, compileSdk 35
+- Manifest: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE, WAKE_LOCK, FOREGROUND_SERVICE, SYSTEM_ALERT_WINDOW, USE_FULL_SCREEN_INTENT, CAMERA, RECORD_AUDIO, READ_MEDIA_IMAGES, READ_MEDIA_VIDEO
+- Packages: firebase_messaging, flutter_local_notifications, awesome_notifications, permission_handler, camera, agora_rtc_engine / livekit_client, flutter_webrtc
+- Firestore: users/{uid} = name, avatar, phone, online, typing, recording, lastSeen, notificationsAllowed, permissionAsked, fcmToken, Settings: lives/{liveId} = hostId, hostName, hostAvatar, groupId, title, mode, audience, isLive, viewers, viewersCount, likes, gifts, startedAt, thumbnailUrl, replayUrl, groups/{groupId}/messages, groups/{groupId}/liveTv, groups/{groupId}/games, presence/{uid}
+- FCM Topics: Subscribe to groupId topic, Unsubscribe on leave, Cloud Functions onCreate message/game/liveTv/call/live -> Send to topic
+- Channels: "Messages" High, "Games" High, "Live TV" High, "Live - Cross App" Max + FullScreenIntent, "Calls" Max + FullScreenIntent, "Groups" Default, "Mentions" High
+- Badge: App icon badge = Total unread, Update on read
+- Sounds in res/raw: pop.mp3, game_start.mp3, live_tv.mp3, live_sound.mp3, call_ringtone.mp3, your_turn.mp3
+- Performance: 1GB RAM, No lag, Video 360p old phones 720p new, Beauty OFF if lag, Auto FPS 15 on 1GB, Image compression, Cache, Pagination, Offline queue
+- Test on: Android 6, 8, 10, 13, 15 Emulators + Tecno, Itel, Infinix real phones
+
+Build in Flutter, Dark theme #000000, Green #25D366, Red LIVE #FF0000, Every event notifies like WhatsApp, Even in another app, Even if app closed, Even if phone locked, Outside LIVE icon visible to everyone, Fast on low phones, Ready for Play Store.
+
+
+
+Build MobiChat Notifications EXACTLY LIKE WHATSAPP - EVERY EVENT sends notification, Not just Games. Support ANDROID 6 AND MORE (API 23 to 35).
+
+=== RULE: LIKE WHATSAPP - IF IT HAPPENS, NOTIFY ===
+Every event below MUST send notification, even if it's just "Hi" or "Am live". Never miss anything.
+
+=== 1. CHAT NOTIFICATIONS - LIKE WHATSAPP ===
+- New Text Message: "Awakening • ~Stone: Hi" + Preview + Avatar
+- New Voice Message: "Awakening • ~Stone: 🎤 Voice message (0:28)" + Play button in notification
+- New Image: "Awakening • ~Stone: 📷 Photo" + Image thumbnail in notification
+- New Video: "Awakening • ~Stone: 🎥 Video" + Video thumbnail
+- New Sticker / Emoji: "Awakening • ~Stone: 😂"
+- Reply to You: "Awakening • ~Stone replied to you: Yes bro" + Yellow highlight
+- Mention: "Awakening • ~Stone mentioned you: @you come, am live" + Highlight
+- New Status: "Stone added to Status" + Status thumbnail
+- Deleted Message: "Awakening • ~Stone deleted a message"
+
+=== 2. LIVE / ONLINE / TYPING - LIKE WHATSAPP ===
+- User Goes Live: "📺 Stone is LIVE in Awakening - Am live now!" + [WATCH] [CHAT]
+- User Starts Voice Chat: "🎤 Stone is LIVE on Voice in Awakening - Am live, join me"
+- User Online: In chat list, Show Green dot + "Online" Font 12sp Green, In chat header show "Online"
+- User Typing: In chat list, Show "Typing..." Font 13sp Green #25D366 with 3 dots animation, In chat header show "Typing..."
+- User Recording Voice: Show "Recording voice..." Font 13sp Green with Red mic dot
+- User Recording Video: Show "Recording video..."
+
+=== 3. GROUP NOTIFICATIONS - LIKE WHATSAPP ===
+- Added to Group: "Stone added you to Awakening"
+- Removed from Group: "You were removed from Awakening"
+- Group Name Changed: "Stone changed group to Awakening 🔥"
+- Group Icon Changed: "Stone changed group icon"
+- New Admin: "You are now Admin in Awakening"
+- Someone Left: "Stone left Awakening"
+- Someone Joined: "Stone joined via link"
+
+=== 4. GAME / TV / CALL - LIKE WHATSAPP BUT BETTER ===
+- Game Started: "🎲 Stone started Ludo in Awakening - Tap to Join" + [JOIN] [IGNORE]
+- Game Invite: "🎲 Stone invited you to play Ludo"
+- Your Turn: "🎲 It's your turn in Ludo! Awakening" + Vibration
+- You Won: "🎉 You won Ludo! +100 Points"
+- Live TV Started: "📺 Stone started GALAXY TV - Am live" + [WATCH] [CHAT ONLY]
+- Live TV Channel Changed: "📺 Stone changed to NTV - Tap to Follow"
+- Voice Call: Full screen incoming call UI like WhatsApp, Ringtone, [Decline Red] [Accept Green], "Stone is calling you - Awakening Voice Call"
+- Missed Call: "📞 Missed Voice Call from Stone in Awakening (0:28)"
+
+=== 5. NOTIFICATION CHECK - EVERY NOTIFICATION IS SENT ===
+- Check system like WhatsApp:
+    - App Closed = Push via FCM, Show on lock screen, Light up phone, Sound + Vibration
+    - App in Background = Push + In-app banner when you return
+    - App Open but in other chat = In-app popup at top, Slide down, "Awakening • Stone: Hi"
+    - App Open in SAME group = NO push, Just show message + Sound tick, Do NOT spam
+    - Do Not Disturb 22:00-07:00 = No sound, Only show silently, Except Mentions + Calls
+- Every notification must have: Avatar, Group Name, Sender Name, Message Preview, Time "now", Action Buttons, Tap opens EXACT chat / game / TV / call - NOT just home screen
+
+=== 6. ANDROID 6 AND MORE ===
+- minSdk 23 Android 6.0 Marshmallow, targetSdk 35 Android 15, Support 6,7,8,9,10,11,12,13,14,15
+- Android 6-12: Notifications ON automatically, No system popup, Show our explain screen only
+- Android 13+: Show system popup "Allow MOBICHAT to send you notifications?" [Don't Allow] [Allow]
+- Works on low phones: Tecno, Itel, Infinix, 1GB RAM, Use FCM + flutter_local_notifications, No blur on old phones, Solid #202C33, Rounded 20dp
+
+=== 7. SETTINGS - LIKE WHATSAPP ===
+- Settings > Notifications: Toggles for Messages, Groups, Games, Live TV, Voice Calls, Status, Mentions Only
+- Per Group: Awakening > Mute / Unmute, Custom Sound, Vibrate ON/OFF, Popup ON/OFF, Show Preview ON/OFF
+- If Muted: No sound/vibration, Only badge count, Still show in list
+
+Build in Flutter, Dark theme #000000, Green #25D366, Notification popup like WhatsApp + Android 15 nice design, Rounded 28dp on new phones, 20dp on old phones, Fast, Every event notified, Ready for Play Store.
+
+
+Make MY LIVE icon OUTSIDE - Visible to EVERYONE, Not hidden in 3-dot menu. Like TikTok + Instagram. Support ANDROID 6+.
+
+1. OUTSIDE ICON - WHERE EVERYONE SEES IT
+
+A) MAIN CHATS LIST - TOP BAR:
+- Top bar Height 56dp: Left: "MobiChat" Font 20sp Bold White, Right: [Camera Icon] [Search Icon] [3-dot]
+- BELOW top bar, New LIVE BAR Height 52dp, Background #111B21, Scroll horizontal:
+    - First item: [YOUR LIVE] Circle 44x44dp, Red border 3dp pulsing, Your avatar + "+" badge Green 16dp bottom-right + Text "Go Live" Font 11sp White below
+    - Next items: All LIVE people circles 44x44dp, Red border 3dp pulsing, Avatar + "LIVE" badge Red Font 8sp Bold White bottom, Name Font 11sp below, e.g. "Stone", "John", "Mary"
+    - Tap any circle = Join their Live instantly
+    - Tap YOUR circle = Open Go Live screen
+
+B) BOTTOM NAVIGATION BAR - ALWAYS VISIBLE:
+- Bottom Bar Height 64dp, Background #111B21, 5 tabs:
+    - [Chats] Icon + Text, [Groups] Icon + Text, [LIVE - CENTER - BIGGEST] , [Games] Icon + Text, [Calls] Icon + Text
+    - LIVE Tab: Center, Bigger: Circle 56x56dp, Background Red #FF0000, White Camera icon 28dp + "LIVE" Font 10sp Bold White below, Glowing shadow Red, Pulsing animation, Stands out from other tabs
+    - If someone is Live: Red dot badge on LIVE tab with number "3" = 3 people live now
+    - Tap LIVE tab = Opens LIVE Discover page
+
+C) FLOATING ACTION BUTTON - OUTSIDE:
+- On Chats list screen, Bottom Right: Floating Button 56x56dp Red #FF0000 Circle, White Video Camera icon 28dp, Shadow, Pulsing ring animation
+- Long press: Shows menu: [Go Live Camera] [Go Live Voice Only] [Go Live Game]
+- Tap: Opens Go Live screen directly
+
+D) IN EVERY GROUP CHAT - TOP BAR OUTSIDE:
+- In Awakening group header, Below group name, Show LIVE BAR if someone is live:
+    - Banner Height 44dp, Background Red #FF0000, Rounded 12dp, Margin 8dp:
+    - Left: Pulsing Red dot + "🔴 LIVE NOW - Stone is live in Awakening" Font 13sp Bold White
+    - Right: Button [WATCH] White Background, Red Text Font 12sp Bold, Rounded 16dp Height 28dp
+    - Tap banner = Join Live
+
+E) IN CHAT LIST - GROUP ROW:
+- If group has someone Live: Group avatar gets Red ring 3dp + "LIVE" badge Red Font 9sp Bold White bottom of avatar, Subtitle becomes "🔴 LIVE - Stone: Am live" Font 13sp Red
+
+2. GO LIVE SCREEN - FROM OUTSIDE ICON
+
+- Tap ANY outside LIVE icon > Opens Go Live screen in 0.5 sec, Camera preview opens
+- Title: "Go Live" Font 20sp Bold White, Subtitle: "Everyone will see you"
+- Audience selector visible: [Awakening Group] / [All Friends] / [Public - Everyone on MobiChat]
+- Button [GO LIVE] Red 56dp Height, Pulsing
+
+3. NOTIFICATION WHEN OUTSIDE ICON IS TAPPED
+
+- When you tap Outside LIVE icon and Go Live, EVERYONE gets:
+    - Push: "📺 Stone is LIVE - Tap outside LIVE icon to watch"
+    - In-app popup: Same
+    - Their Chats list: Your circle appears at top in LIVE BAR instantly
+    - Their Bottom Bar: LIVE tab badge increases
+
+4. DESIGN - MAKE IT IMPOSSIBLE TO MISS
+
+- Color: Red #FF0000 ONLY for LIVE, No other red in app, So eye goes to LIVE
+- Animation: Pulsing ring, Scale 1.0 to 1.1, Every 1 sec
+- Size: LIVE icon is 20% bigger than other icons
+- Glow: Red shadow blur 12dp around LIVE button
+- Badge: If 1+ live, Show Red badge "LIVE" with count
+
+Build in Flutter, Dark theme #000000, Green #25D366, Red LIVE #FF0000, Support Android 6+, Outside icon visible to everyone, Like TikTok, Fast, Ready for Play Store.
+
+
+Build MY LIVE - GO LIVE in MobiChat, Like TikTok Live + Instagram Live + WhatsApp Live. OUTSIDE ICON that EVERYONE can see, Not hidden. Support ANDROID 6 AND MORE (API 23-35). Dark mode only. Ultra detailed, Pixel-perfect.
+
+APP IDENTITY
+
+- App: MobiChat, Package: com.mobichat.app
+- Colors: Background #000000, Chat List #0B141A, Chat Bg #111B21, Bubble #202C33, Border #2A3942
+- Accent: Green #25D366, Blue tick #53BDEB, LIVE Red #FF0000, Gold #FFC107, Yellow mention #FFEB3B
+- Font: Roboto, Sizes exact below
+
+1. OUTSIDE ICON - EVERYONE CAN SEE - MOST IMPORTANT
+
+RULE: LIVE must NEVER be hidden in 3-dot menu only. It must be OUTSIDE on main screen, visible to every user in 1 second.
+
+A) TOP LIVE BAR - ON CHATS LIST - Height 92dp:
+- Position: Directly below Top App Bar, Above Chat List, Background #0B141A, Padding 8dp left/right, Scroll horizontal
+- Item Size: Each item Width 64dp, Height 80dp
+- Item 1 - YOUR LIVE:
+    - Avatar Circle 52x52dp, Your photo, Red border 3dp pulsing (scale 1.0 to 1.1, 1 sec loop), Green "+" badge 18x18dp bottom-right, White "+" 12dp
+    - Text below: "Go Live" Font 11sp Medium White, Centered, Max 1 line
+    - Tap: Opens Go Live Setup Screen, Camera opens in 0.5 sec
+- Item 2+ - OTHER LIVE PEOPLE:
+    - Avatar Circle 52x52dp, Host photo, Red border 3dp pulsing
+    - Badge: "LIVE" Pill Width 32dp Height 14dp, Background Red #FF0000, Text Font 8sp Bold White, Position bottom center of avatar, Overlapping -6dp
+    - Text below: Host name Font 11sp White, e.g. "Stone", Max 1 line, Ellipsis
+    - Sub-text: Viewers "128" Font 10sp Grey with eye icon 10dp
+    - Tap: Joins Live instantly, Video starts in <1 sec, Chat opens
+- If No One Live: Show only YOUR LIVE item + Text "No one live - Be first!" Font 12sp Grey
+- If 3+ Live: Show Red badge on Top Bar LIVE icon "3"
+
+B) BOTTOM NAVIGATION BAR - ALWAYS VISIBLE - Height 64dp:
+- Background #111B21, Border top 1dp #2A3942, 5 tabs equally spaced
+- Tabs: [Chats] [Groups] [LIVE CENTER] [Games] [Calls]
+- Chats: Icon 24dp Chat bubble, Text Font 11sp, Grey if inactive, White if active
+- Groups: Icon 24dp People, Text Font 11sp
+- LIVE CENTER - BIGGEST, IMPOSSIBLE TO MISS:
+    - Container: Circle 60x60dp, Background Red #FF0000, Position: Raised -12dp above bar (floating), Shadow Red blur 16dp, Pulsing ring animation
+    - Icon: White Video Camera 28dp Center
+    - Text below circle: "LIVE" Font 10sp Bold White, Position below circle inside bar
+    - Badge: If 1+ live, Red badge on top-right of circle? Actually White badge: Circle 20x20dp White, Text "3" Font 11sp Bold Red, Shows number live now
+    - Tap: Opens LIVE Discover Page
+    - Long Press: Shows menu: [Go Live Camera] [Go Live Voice Only] [Go Live Game]
+- Games: Icon 24dp Dice, Text Font 11sp
+- Calls: Icon 24dp Phone, Text Font 11sp
+
+C) FLOATING ACTION BUTTON - OUTSIDE - On Chats List:
+- Position: Bottom Right, Above Bottom Nav, Margin 16dp right, 80dp bottom
+- Size: 56x56dp Circle, Background Red #FF0000, Shadow blur 12dp, Pulsing ring
+- Icon: White Video Camera 28dp
+- Tap: Opens Go Live Setup
+- Long Press: Menu: [Camera Live] [Voice Live] [Screen Share Live] [Game Live]
+
+D) IN EVERY GROUP CHAT - OUTSIDE BANNER:
+- If someone in that group is Live, Show Banner at Top of Chat, Below Header, Height 48dp, Margin 8dp left/right, Background Gradient Red #FF0000 to #B00020, Rounded 12dp
+- Left: Pulsing White dot 10dp + Text "🔴 LIVE NOW - Stone is live in Awakening" Font 13sp Bold White
+- Right: Button [WATCH] Width 72dp Height 28dp, Background White, Text Font 12sp Bold Red, Rounded 16dp
+- Tap Banner: Join Live
+- If no one live in that group: Hide banner
+
+E) IN CHAT LIST - GROUP ROW:
+- If group has Live: Group avatar gets Red ring 3dp + "LIVE" badge Red Font 9sp Bold White bottom, Subtitle becomes "🔴 LIVE - Stone: Am live" Font 13sp Red #FF0000
+- If no Live: Normal subtitle
+
+2. GO LIVE SETUP SCREEN - BEFORE GOING LIVE - DETAILED
+
+- Full Screen: Camera Preview Full, Front camera default, Background #000000, Aspect Fill
+- Top Bar Height 56dp: Left: [X Close] 32x32dp White on Black 50% Circle, Center: "Go Live" Font 18sp Bold White, Right: [Flip Camera] 32dp, [Flash] 32dp, [Beauty ✨] 32dp
+- Center: Face Guide Oval: Width 280dp Height 360dp, Border White 30% Dashed, Text "Center your face" Font 12sp White 60%
+- Bottom Sheet: Background #111B21, Rounded Top 24dp, Padding 16dp, Height 380dp, Drag handle 40x4dp Grey center top
+    - Title Input: Height 48dp, Background #202C33, Rounded 20dp, Padding 12dp, Font 14sp White, Hint "What are you live about? e.g. Am live - Praying in Awakening..." Font 14sp Grey
+    - Audience Row: Label "Who can see?" Font 13sp Grey, 3 Chips Height 36dp Rounded 20dp: [Awakening Group] Green selected / [Friends Only] Grey / [Public - Everyone] Grey, Tap to select, Only 1 selected
+    - Mode Row: Label "Live Mode" Font 13sp Grey, 4 Chips: [📷 Camera Live] [🎤 Voice Only] [🖥️ Screen Share] [🎮 Game Live], Selected Green, Unselected #202C33
+    - Beauty Row: Label "Beauty" Font 13sp Grey + Slider Width 100%, Value 0-100, Default 50, Thumb Green 20dp, Track Grey, Filters Row: [Natural] [Bright] [Warm] [Cool] [Black & White], Chip Height 32dp Rounded 16dp, Selected Green
+    - Background Row: Toggle [Blur Background] ON/OFF, Switch Green when ON
+    - Data Row: [Auto 480p] / [Low 360p Save Data] / [High 720p], Selected Green
+    - GO LIVE Button: Width 100%, Height 56dp, Background Red #FF0000, Rounded 28dp, Text "GO LIVE" Font 18sp Bold White + Live icon 20dp, Pulsing animation, Shadow Red blur 12dp
+    - Small Text: "Everyone in Awakening will get: Stone is LIVE notification" Font 12sp Grey, Centered, With Bell icon 14dp
+
+3. LIVE SCREEN - HOST VIEW - DETAILED
+
+- Video: Host camera Full Screen, Fill, Beauty filter applied, If Voice Only: Show Avatar 160x160dp Center + Waveform animated + Background Gradient
+- Top Left Card: Background Black 50%, Rounded 16dp, Padding 8dp, Height 44dp:
+    - Avatar 32x32dp Circle, Name "Stone" Font 14sp Bold White, Below: "👁️ 128 Watching" Font 11sp White
+    - LIVE Badge: Pill 40x18dp Red, Text "LIVE" Font 10sp Bold White, Pulsing dot
+- Top Right Controls: Vertical column, Each 40x40dp Black 50% Circle: [X End Live] Red icon, [Flip] , [Mute Mic] , [Beauty], [Flash]
+- Right Side Hearts: Area Width 80dp, Height 300dp, Tap anywhere on right side = Send Heart, Heart emoji 32dp flies up from bottom to top, 1 sec, Fades, Random colors Red/Pink/Green/Gold, Max 5 hearts per sec per user
+- Bottom Chat Overlay: Height 240dp, Above Input, Padding 8dp, Messages float up:
+    - Each message: Background Black 40%, Rounded 12dp, Padding 6dp 10dp, Margin 4dp, Avatar 24x24dp, Name Font 12sp Bold Color (Random: Green, Blue, Gold, Pink), Message Font 13sp White, Max 2 lines
+    - Example: "John: Hi bro, am here 🔥", "Mary: Pray for me 🙏", "Gift: John sent 🌹 Rose"
+    - Auto-scroll to latest, Tap message = Options [Pin] [Mute User] [Block]
+- Bottom Input Row: Height 56dp, Padding 8dp:
+    - Input: Flex, Height 44dp, Background #202C33 80%, Rounded 24dp, Font 14sp White, Hint "Say something..." Grey
+    - Send Button: 44x44dp Green Circle, White Send icon 20dp
+    - Gift Button: 44x44dp Gold Circle, 🎁 20dp, Tap opens Gift Sheet
+    - Heart Button: 44x44dp Red Circle, ❤️ 20dp, Tap sends heart
+- Bottom Stats Bar: Height 28dp, Background Black 50%, Text "👁️ 128 | ❤️ 1.2k | 🎁 45 | ⏱️ 12:34 | +12 Followers" Font 11sp White, Centered
+- Host Controls Sheet: Swipe up from bottom: [Pin Comment], [Invite Guest], [Mute All Comments], [Turn Off Comments], [End Live]
+
+4. LIVE SCREEN - VIEWER VIEW - DETAILED
+
+- Same as Host but: No End button, Instead [X Leave] top right, [Follow] button if not following host: Width 80dp Height 32dp Green, Text "Follow" Font 12sp Bold White, After follow becomes "Following" Grey
+- If Host invites you to Co-Host: Popup "Stone invited you to join Live as Guest" + Buttons [Accept] Green, [Decline] Grey, If Accept: Split Screen: Host top 50%, You bottom 50%, Both videos
+- Quick Reactions Row: Above Input, Height 36dp, Scroll horizontal: ❤️ 🔥 😂 👏 🙏 😮 🎉, Each 32x32dp Circle Black 50%, Tap = Sends reaction + Heart flies
+- Gift Sheet: Bottom Sheet Height 320dp, Background #111B21 Rounded Top 24dp, Title "Send Gift to Stone" Font 16sp Bold White, Grid 4 columns:
+    - Rose 🌹 10 pts, Heart ❤️ 50 pts, Fire 🔥 100 pts, Crown 👑 500 pts, Diamond 💎 1000 pts, Lion 🦁 5000 pts
+    - Each: Icon 40dp, Name Font 12sp, Points Font 11sp Gold, Tap = Sends, Full screen animation 2 sec, Host sees "John sent 👑 Crown!"
+- Chat in Live = Same as Group Chat: If Live is in Awakening, Messages appear in BOTH Live overlay AND Group Chat, With "LIVE" tag
+
+5. NOTIFICATIONS - LIKE WHATSAPP - EVERY LIVE NOTIFIES - DETAILED
+
+- On GO LIVE: FCM to ALL group members in <2 sec, Title "Awakening • LIVE", Body "📺 Stone is LIVE - Am live now! Tap to Watch", Thumbnail: Host photo 64x64dp, Buttons [WATCH LIVE] Green, [CHAT ONLY] Grey, [IGNORE]
+- In-app popup: Top, Slide down, Height 96-140dp, Rounded 28dp, Blur, Avatar 52dp, Title, Body, Buttons, Auto-hide 4 sec
+- Lock screen: Full rich notification with image
+- If user in SAME group: No push, Show banner in chat "Stone is LIVE - Tap to Watch"
+- On Join: Host Toast "John joined your Live" Font 12sp, Viewer count +1
+- On Leave: "John left" (Only host sees)
+- On End: Push "Live ended - Thanks for watching (12:34) - Replay available" + Button [Watch Replay]
+- On Open App While Live: Top banner in Chats list Height 48dp Red: "🔴 LIVE NOW - Stone in Awakening - Tap to Watch" + [WATCH]
+
+6. LIVE DISCOVER PAGE - DETAILED
+
+- Open via Bottom LIVE tab or Top LIVE Bar "See All"
+- Top Bar: "Live" Font 20sp Bold White + Search icon + [Go Live] Red button
+- Search: "Search live people..." Font 14sp, Background #202C33, Rounded 24dp, Height 44dp
+- Categories Tabs: Scroll horizontal, Height 36dp: [All] [Awakening] [Friends] [Near You] [Music] [Prayer] [Games] [Talk] [Sports], Selected Green Rounded 20dp Font 13sp, Unselected Grey
+- Grid: 2 columns, Gap 8dp, Padding 12dp, Card Height 220dp, Rounded 16dp, Background #111B21:
+    - Thumbnail: Host video preview Fill, If no video: Host avatar large, LIVE Badge top-left Red Pill Font 10sp Bold White, Viewers bottom-left: Black 50% Pill "👁️ 128" Font 11sp White, Duration bottom-right "12:34" Font 11sp White
+    - Bottom Info: Avatar 28x28dp + Name Font 13sp Bold White + Title Font 12sp Grey 1 line "Am live - Praying..."
+    - Tap: Join Live
+- Empty: Icon Video Off 80dp Grey, Text "No one is live now" Font 16sp Bold White, Sub "Be the first!" Font 13sp Grey, Button [GO LIVE] Red Height 48dp Rounded 24dp
+
+7. EXTRA FEATURES - LIKE TIKTOK LIVE - DETAILED
+
+- Co-Host: Invite up to 3 guests, Split screen: 1 guest = 50/50, 2 guests = Grid 2x2, 3 guests = Grid, Each video with name label
+- Battle / PK: Host vs Host, 5 mins timer, Bar top: Left host hearts vs Right host hearts, Progress bar, Winner gets Crown 👑 + Confetti, Loser does punishment
+- Gifts Leaderboard: Top 3 gifters in Live, Gold/Silver/Bronze medals, Shown in Live, After Live
+- Comments Moderation: Auto filter bad words -> "***", Host can Pin comment (Pinned stays top 30 sec), Mute user (Cannot comment 5 mins), Block user (Cannot join Live again), Report Live
+- Replay: After End, Save replay 24h, In LIVE page: Section "Replays", Card with "Replay" badge Grey, Tap to watch replay + comments (No live chat)
+- Save Live: Host can Save to Gallery (MP4) or Share to Status
+- Screen Share Live: Host shares screen, Shows game / TV / App, Viewer sees screen, Host camera small PiP 120x160dp bottom-right
+- Voice Only Live: No camera, Avatar + Waveform, Low data 0.5 MB/min vs Video 5 MB/min, Like Clubhouse
+- Data Saver: Auto: WiFi = 720p, Mobile Data = 360p, Show data used "Used 45 MB", Toggle in settings
+- End Live Flow: Tap End > Confirm Dialog: Title "End Live?" Font 16sp Bold White, Body "Are you sure? Viewers will leave." Font 13sp Grey, Buttons [Cancel] Grey, [End Live] Red, After End: Summary Screen: Viewers Peak 250 Font 18sp Bold White, Total Viewers 1.2k, Likes 5k, Gifts 120, Duration 25:30, New Followers +45, Buttons [Share Replay] Green, [Done] Grey
+
+8. TECHNICAL - ANDROID 6+
+
+- minSdk 23 Android 6.0 Marshmallow, targetSdk 35 Android 15, Support 6,7,8,9,10,11,12,13,14,15, Low phones Tecno/Itel/Infinix 1GB RAM
+- Use: Agora RTC / LiveKit / ZegoCloud for Live, Low latency <1 sec, Fallback to 2 sec on old phones
+- Permissions: Camera, Mic, Storage, Notifications - Ask before Go Live with custom explain screen: "Allow MOBICHAT to access camera and mic for Live?" [Allow] [Don't Allow], If denied show [Go to Settings]
+- Firestore: lives/{liveId} = hostId, hostName, hostAvatar, groupId, title, mode, audience, isLive, viewers[], viewersCount, likes, gifts, startedAt, thumbnailUrl, replayUrl
+- FCM: On Live Create, Cloud Function sends to topic groups/{groupId} + Public topic if Public
+- Storage: Thumbnail JPG to Storage, Replay MP4 to Storage, Max 500MB per live
+- Notification Channels: "Live" High importance, FullScreenIntent for Live start if user enabled
+- Performance: Video 360p on old phones, 720p on new, Beauty filter OFF on old phones if lag, Auto reduce FPS to 15 on 1GB RAM
+
+Build in Flutter, Dark theme #000000, Red LIVE #FF0000, Green #25D366, Outside icon visible to everyone, Like TikTok Live + WhatsApp, Fast on low phones, Ready for Play Store.
+
+
+..Build MobiChat LIVE + HEARTS - NICER THAN TIKTOK - Each Piece Molded Perfect + Cool Overlays. Support ANDROID 6+.
+
+RULE: BEAT TIKTOK - EVERY PIECE MOLDED, EVERY GRAPHIC NICER
+
+- TikTok = Flat, Small, Boring, No overlays
+- MobiChat = 3D, Big, Glowing, Exploding, Cool Overlays everywhere
+- User must say "WOW! MobiChat is nicer than TikTok!"
+
+PIECE 1: MOLDED - LIVE SCREEN - PREMIUM LOOK - NICER THAN TIKTOK
+
+- Layout: Host camera Full Screen Fill, No black bars
+- Top Gradient: Black 70% -> Transparent 0% -> Bottom Black 80%, Vignette dark edges 40dp
+- Pink Glow Border: 4dp around full screen, Color Pink #FF2D55, Pulsing to music beat: Scale 1.0 -> 1.02, Opacity 40% -> 80%
+- Host Card: Glassmorphism: Background White 15% + Blur 20dp + Border White 30% 1dp, Rounded 20dp, Padding 10dp, Height 56dp
+    - Avatar: 44x44dp Circle, Gold ring 3dp, Green online dot 12dp bottom-right with White border 2dp, Tap avatar = View profile
+    - Name: "Stone" Font 15sp Bold White + Verified tick Blue 14dp, Below: "👁️ 1.2k Watching" Font 12sp White 80%
+    - LIVE Badge: Gradient Red #FF0000 -> Pink #FF2D55, Glow Red blur 12dp, Pulsing dot White, Text "LIVE" Font 11sp Bold White, Pill 48x20dp Rounded 12dp
+    - Follow Button: If not following: Gradient Green #25D366 -> Light Green, Glow Green, Height 32dp Width 84dp Rounded 16dp, Text "Follow" Font 13sp Bold White, After: "Following ✓" Grey Glass
+- Top Right Controls: Vertical, Gap 8dp, Each 44x44dp Glass Black 40% + Blur + Border White 20% Rounded 22dp: [X End] Red, [Flip], [Mute Mic], [Beauty ✨], [Flash], [Overlay] - Tap Overlay = Opens Overlay Picker
+- Bottom Stats: Glass Bar Height 32dp, Text "👁️ 1.2k | ❤️ 5.6k | 🎁 120 | ⏱️ 25:30 | +45 Followers" Font 11sp White, Centered
+
+PIECE 2: MOLDED - HEARTS - 3D GLOWING - EACH HEART TYPE MOLDED
+
+A) NORMAL HEART - Molded:
+- Shape: 3D Heart, Size 48dp, Gradient Red #FF0000 -> Pink #FF2D55 -> Light Pink #FF8FA3, Glossy highlight White 30% Ellipse top-left 16x8dp, Outer Glow Red blur 12dp, Inner shadow, Trail: 8 Pink sparkles 4dp follow behind, Sound "pop.mp3" soft, Vibration 20ms
+- Animation: Start Scale 0.5, Pop to 1.4 in 0.15 sec, Fly up 500dp in 1.2 sec, Wobble left-right 20dp, Rotate -15 to +15 deg, Fade out last 0.2 sec, Bounce at end
+- Counter: "❤️ x45" appears near button, Font 12sp Bold Pink, Scale pop
+
+B) DOUBLE TAP - Molded:
+- TikTok: 1 heart. MobiChat: 5 Hearts burst: Sizes 32,40,48,36,28dp, Colors Red, Pink, Gold, Purple, White, Each flies different angle: -40, -20, 0, +20, +40 deg, With sparkle trail, Text "❤️ +1" Font 12sp Bold White floats up, Screen pulse Scale 1.0 -> 1.01
+
+C) HOLD HEART - HEART FOUNTAIN - Molded:
+- Hold button: Fountain: 8 hearts/sec, Stream like fountain from button, Colors rainbow, Gold sparkles, Beat sync: Hearts pulse to music, Vibration light each heart, Counter "❤️ x128" grows, Button grows Scale 1.0 -> 1.2 while holding, Glow increases
+
+D) HEART STORM - 10 Hearts in 5 sec - Molded:
+- Trigger: 10 hearts in 5 sec from all viewers
+- Effect: 100 Hearts fall from top, Sizes 24-72dp, 3D glossy, Rotation 360 deg, Glow, Background flashes Pink 20% 0.5 sec, Center Text "❤️ HEART STORM! ❤️" Font 32sp Extra Bold White, Gold outline 2dp, Shadow Black blur 8dp, Scale 0.5 -> 1.3 -> 1.0 Bounce, Subtext "128 Hearts in 5 sec!" Font 16sp Gold, Confetti 50 pieces Gold/Pink/White fall 3 sec, Sound "Wow!" + Chime + Crowd cheer, Screen shake 4dp left-right 0.3 sec, Host avatar gets Gold crown 👑 10 sec + Gold ring
+
+E) BIG GIFT HEART - Molded:
+- Size 220x220dp Center, 3D, Glossy, Beating: Scale 1.0 -> 1.25 -> 1.0, Beat 2x per sec to music, Glow Red blur 30dp, Gold rays rotating 12 rays behind, Sparkles exploding 20 pieces, Text "John sent ❤️" Font 18sp Bold White on Black 60% Pill Rounded 20dp, Sender avatar 40dp appears inside heart 1 sec then flies to top, Duration 3 sec, Everyone sees, Cannot be skipped
+
+F) SUPER HEARTS - Each Molded:
+- 🔥 FIRE HEART: Heart 56dp + Orange flames 20dp around, Trail fire particles, Burns 1 sec, Sound fire crackle
+- 💎 DIAMOND HEART: Heart 64dp made of diamonds, White shine, Rainbow reflection, Sparkles white 12 pieces, Screen sparkles, Sound chime
+- 👑 CROWN HEART: Heart 56dp + Gold Crown 32dp on top, Gold particles 20, Text "KING/QUEEN OF LIVE!" Font 14sp Bold Gold
+- 🌈 RAINBOW HEART: Heart 56dp, Color changes Red->Orange->Yellow->Green->Blue->Purple every 0.2 sec, Rainbow trail 30dp
+- 🎵 MUSIC HEART: Heart 48dp + Notes 🎵🎶 16dp around, Notes float, For Sing Live
+- 💌 LOVE LETTER HEART: Heart opens like envelope, Shows message "I love your singing!" Font 13sp White inside, 2 sec
+
+PIECE 3: MOLDED - SING LIVE - KARAOKE - NICER THAN TIKTOK
+
+- Lyrics: Font 28sp Extra Bold White, Current word Yellow #FFEB3B + Glow Yellow blur 8dp + Scale 1.2, Next line Grey 60% Font 20sp, Background Black 40% Rounded 16dp Padding 12dp, Karaoke progress: Gold line moves with song, Word highlight timing exact
+- Waveform: 32 bars, Gradient Pink -> Red -> Gold -> Purple, Height 20-100dp, Bounce to voice volume, Glow, Rounded bars 6dp, Beat sync, Position bottom center above input
+- Pitch Meter: Circle 100x100dp Glass White 15% + Blur, Needle moves, Center text "Perfect!" Green Font 14sp Bold + Stars ⭐, "Good!" Gold, "Try Again" Red, Musical notes floating around
+- High Note: Screen flashes Gold 30% 0.5 sec, 20 Hearts + 20 Notes burst from center, Text "BEAUTIFUL! 🔥" Font 28sp Bold Gold Glow, Confetti Gold 30 pieces, Vibration 100ms, Sound "Wow!"
+- Duet: Split screen 50/50, Gold border 3dp middle vertical, Both waveforms, Both lyrics sync, Hearts from both sides meet in middle and explode into 10 hearts
+- Song End: Score 0-100, Stars 5, If 90+: "STAR SINGER! 🌟" Font 26sp Bold Gold + Golden hearts rain 100 + Crown + Confetti, If 70+: "Amazing!" + Pink hearts rain 50, If <50: "Keep Trying! ❤️" + Encouragement hearts 20
+
+PIECE 4: MOLDED - LIVE INTERACTIONS - COMMENTS / JOIN / GIFTS
+
+- Comments: Glass bubble Black 50% + Blur 12dp + Border White 20% 1dp Rounded 16dp, Padding 8dp 12dp, Avatar 28dp with Color ring 2dp, Name Font 12sp Bold Color (Gold Top Gifter, Pink New Follower, Green Admin, White Normal), Message Font 13sp White, If ❤️ in message, Heart glows + Pops
+- Top Gifter: Badge "👑 TOP 1" Gold Pill Font 10sp Bold Black on Gold, Name Gold, Comment background Gold 20%
+- Join: Toast Glass White 15% + Blur Rounded 20dp: Avatar 28dp + "John joined 🎉" Font 13sp White + Confetti small 5 pieces, Auto-hide 2 sec
+- Gifts: Gift flies as 3D object from viewer bottom to host center, Trail, Sound, Full screen for big gifts, Leaderboard: Top 3 with 3D medals Gold/Silver/Bronze 32dp, Crown for #1
+
+PIECE 5: COOL OVERLAYS - NEW - TIKTOK HAS NONE - WE HAVE 10+
+
+RULE: Host can tap [Overlay] button and pick overlay, Viewer sees overlay too. Overlay does NOT block face.
+
+1) 🔥 FIRE OVERLAY: Flames at bottom of screen, Height 80dp, Orange/Red, Flickering, For energetic songs, Toggle ON/OFF
+2) ❤️ HEART FRAME OVERLAY: Border of screen = Small hearts 16dp around edges, Pink, Pulsing, For love songs
+3) ✨ SPARKLE OVERLAY: Gold sparkles floating all over screen, 30 sparkles, Twinkling, For beautiful songs
+4) 🌈 RAINBOW OVERLAY: Rainbow gradient light leak top corners, Purple/Pink/Blue, Soft, For fun songs
+5) 🎵 MUSIC NOTES OVERLAY: Musical notes 🎵🎶 floating up from bottom, 20 notes, For Sing Live, Auto ON in Sing mode
+6) 👑 CROWN OVERLAY: Gold crown appears on host head via Face Tracking, Follows face, Size 80x40dp, For Top Gifter moment, For Winner
+7) 😎 SUNGLASSES OVERLAY: Cool sunglasses on host face, Face tracking, For funny moment, Tap to put on/off
+8) 🐰 BUNNY / 🐱 CAT EARS OVERLAY: Cute ears on head, Pink, Face tracking, For fun, Kids love
+9) 🌸 FLOWER OVERLAY: Flowers falling from top, Pink/White, 20 flowers, For worship / soft songs
+10) ⚡ LIGHTNING OVERLAY: Lightning bolts flash at beat, Blue/White, For high energy, For Battle win
+11) 🎉 CONFETTI OVERLAY: Confetti falls on demand, Button [Confetti] in host controls, Gold/Pink/White, 3 sec
+12) 🌙 NIGHT STARS OVERLAY: Stars twinkling in background, For night live, For prayer live, Calm
+13) 📺 AWAKENING OVERLAY: Bottom left small badge: "Awakening 🔥" Font 12sp Bold White on Red Pill, Always shows group name, Branding
+14) 🎤 KARAOKE OVERLAY: Lyrics + Waveform + Pitch meter combined, Already in Sing mode, Can be toggled
+
+- Overlay Picker: Bottom sheet Height 280dp, Grid 4 cols, Each overlay: Preview thumbnail 64x64dp + Name Font 11sp, Tap = Apply instantly, Tap again = Remove, Can combine 2 overlays: e.g. Fire + Sparkle, Hearts + Music Notes
+- Overlay Performance: Low phone: Only 1 overlay at a time, No face tracking, Simple 2D. High phone: 2 overlays + Face tracking + 3D
+
+PIECE 6: MOLDED - PERFORMANCE - FAST ON LOW PHONES
+
+- Low Phone (1GB RAM, Android 6-8): Hearts 2D glossy, Max 25 hearts, 1 overlay, No blur, No face tracking, FPS 30, No screen shake, Simple glow
+- Medium Phone (2GB, Android 9-11): Hearts 2.5D, Max 50 hearts, 1 overlay + Face tracking simple, Light glow, FPS 45
+- High Phone (4GB+, Android 12-15): Hearts Full 3D, Max 120 hearts, 2 overlays + Face tracking 3D, Full glow + Blur + Particles + Screen shake, FPS 60
+- Auto detect phone, Switch automatically, Settings > Live > Graphics: [Beautiful - Nicer than TikTok] / [Fast - Save Battery] / [Auto]
+- Use Lottie + Rive: heart_3d.json, heart_glow.json, heart_explosion.json, heart_storm.json, overlay_fire.json, overlay_sparkle.json - Preload, Cache, No lag
+
+Build in Flutter, Dark #000000, Pink #FF2D55, Red #FF0000, Gold #FFC107, Purple #BF5AF2, Green #25D366, Glassmorphism + 3D + Glow + Cool Overlays, NICER THAN TIKTOK, Fast on low phones Tecno/Itel/Infinix, Ready for Play Store.
+     ...
+use image as reference...
+Copy this whole prompt bro — it explains *EVERY change from the FIRST design to THIS one:*
+
+---
+
+### 🔥 COPY-PASTE PROMPT:
+
+> Create a premium TikTok-style Profile screen for MobiChat app, dark theme, pixel-perfect phone screenshot, 9:16 vertical.
+
+*1. TOP STATUS BAR:*
+- Black status bar, 10:58 time, 3G, WiFi, 35% battery
+
+*2. BANNER - TIKTOK ORIGINAL:*
+- Top banner is a wide neon wave banner, pink #FF2D55 and red glowing waves on black background
+- Top-left inside banner: White TikTok logo + text "TIKTOK ORIGINAL" in bold white, 2 lines
+- Top-right inside banner: Pink pill button "Go Live" with white circle icon, and a dark circular Settings gear icon next to it
+
+*3. PROFILE - LEFT ALIGNED + SMALL / COMPACT:*
+- DO NOT center the profile. Make it LEFT-aligned like TikTok Original.
+- Avatar: Circular photo of a video camera on tripod, on the LEFT side, overlapping the bottom-left of the banner, size ∼90dp
+- Small green circle badge with white camera icon on bottom-right of avatar
+- Below avatar, LEFT-aligned:
+    - Name: "Davis Ikoba" in bold white, 24sp, with a BLUE VERIFIED TICK next to it - blue circle, white checkmark, glossy with glow. NO grey star.
+    - Username: "@davisikoba3" in green #25D366, 16sp
+    - Bio: "Encrypted on MobiChat by MobiLabs" in light grey, 13sp, one line
+
+*4. EDIT BUTTONS - SIMPLE AND NICE:*
+- On the RIGHT side, vertically stacked, aligned with name:
+- Two simple minimal pill buttons, NOT bright green. Soft dark grey #2A2A2A background, thin white/grey border, rounded 20dp, height 36dp, width ∼130dp
+- Button 1: Thin clean pencil line icon in grey + white text "Edit"
+- Button 2: Thin clean camera line icon in grey + white text "Photo"
+- Icons must be thin line style, minimal, elegant, modern TikTok style
+
+*5. TABS + STATS:*
+- Below profile, a dark grey rounded card #1A1A1A
+- Tabs row: "Posts | Lives | Likes" - Posts is selected with pink underline, white text. Lives/Likes grey.
+- Stats row centered below tabs: "128 Following | 1.2k Followers | 5.6k Likes" - Numbers bold white, labels grey
+
+*6. POSTS GRID - 3 COLUMNS x 2 ROWS:*
+- 6 video thumbnails, rounded 16dp:
+    1. Top-left: Man singing live on stage, pink hearts, red "LIVE" badge top-left, bottom "12.4k views, 834 likes"
+    2. Top-middle: Camera on tripod, bottom "3.2k views, 120 likes"
+    3. Top-right: Man praying with candle, top text "Awakening prayer live", bottom "8.9k views, 512 likes"
+    4. Bottom-left: Gaming setup with RGB keyboard, red "LIVE" badge, bottom "25.1k views, 1.1k likes"
+    5. Bottom-middle: Blurry status video with white play button center, bottom "1.5k views, 76 likes"
+    6. Bottom-right: Smiling man selfie with big pink heart, bottom "4.7k views, 298 likes"
+- Each thumbnail: Eye icon + views on bottom-left, Heart icon + likes on bottom-right, white text
+
+*7. BOTTOM NAV BAR:*
+- Black bar, 5 items: Chats (chat bubble), Communities (people, text cut as "Communitie"), Calls (phone), Profile (green person icon, green pill background, green text "Profile" - SELECTED), Admin (shield)
+- All other icons grey/white
+
+*STYLE:*
+- Background: Pure black #000000
+- Colors: Black, Pink #FF2D55, Green #25D366, White, Grey
+- Clean, modern, premium, high quality, no clutter
+
+---
+
+### What changed from FIRST to THIS:
+
+- *FIRST:* Profile was CENTERED, avatar big in middle
+- *NOW:* Profile is LEFT, avatar small on left, inside banner like TikTok Original
+- *FIRST:* Grey star next to name
+- *NOW:* Blue Verified Tick ✅
+- *FIRST:* Edit/Photo were BIG bright green buttons
+- *NOW:* Simple, nice, dark grey pills with thin line icons
+- *FIRST:* Banner was plain
+- *NOW:* Banner says "TIKTOK ORIGINAL"
+
+Want me to also make you the *developer prompt* — like for your coder / AI builder to code this exact screen in Flutter / XML?
+
+
+
+
+Okay bro — NO BRIEF. This is the *FULL, LONG, DETAILED* version. Copy everything. This one explains every single detail so your AI cannot get confused.
+
+---
+
+# 🔥🔥 MobiTok - FULL BUILD PROMPT FOR YOUR AI - COPY EVERYTHING BELOW
+
+> I want you to build a complete TikTok-style app inside my existing app called MobiChat. The new feature name is MobiTok. Use Flutter + Dart. Use Firebase for backend later, but FIRST build everything with Fake Data so I can test UI.
+>
+> Do not skip any step. Do not make it brief. Build it exactly like I describe, screen by screen, button by button.
+>
+> My app already has: Chats, Communities, Calls, Profile, Admin. You must ADD MobiTok inside Profile and as a Feed. Do NOT delete my existing screens.
+>
+> My user is:
+> Name: Davis Ikoba
+> Username: @davisikoba3
+> Bio: Encrypted on MobiChat by MobiLabs
+> Avatar: Photo of a video camera on a tripod
+> Verified: YES - Blue Tick
+> Stats: 128 Following | 1.2k Followers | 5.6k Likes
+
+---
+
+## PART 1: OVERALL APP RULES - READ THIS FIRST
+
+1. *Theme:* Dark theme ONLY. No light mode.
+2. *Background Color:* Pure Black `#000000` for all screens.
+3. *Card Color:* Dark Grey `#1A1A1A` for cards, comment sheets, bottom sheets.
+4. *Second Card Color:* `#2A2A2A` for Edit / Photo buttons.
+5. *Main Colors:*
+      - Pink: `#FF2D55` - For LIVE badges, selected tabs, Like heart when liked, Go Live button
+      - Green: `#25D366` - For @username, Send button, Post button, Selected Profile icon in bottom nav, Success
+      - White: `#FFFFFF` - For main text, names, captions
+      - Grey Text: `#9E9E9E` / `#AAAAAA` - For secondary text, views, bio, labels
+      - Border Grey: `#333333` - For thin borders on buttons
+6. *Fonts:* Use Google Fonts Poppins for headings, Inter for body. If not available, use system default sans-serif.
+7. *Font Sizes - DO NOT GUESS:*
+      - Name Davis Ikoba: 24sp Bold White
+      - Username @davisikoba3: 16sp Medium Green
+      - Bio: 13sp Regular Grey
+      - Stats Numbers: 16sp Bold White, Stats Labels: 13sp Grey
+      - Tab Text: 15sp Semi-Bold, Selected White + Pink Underline 3px, Unselected Grey
+      - Caption: 14sp White
+      - Comment Text: 14sp White
+      - Button Text: 14sp Medium White
+8. *Rounded Corners:*
+      - Video thumbnails in grid: 16dp
+      - Buttons Edit/Photo: 20dp pill shape
+      - Go Live button: 20dp pill
+      - Comment input: 24dp pill
+      - Bottom sheets: Top corners 20dp rounded
+9. *Spacing:* Padding left/right 16dp on all screens. Space between sections 12dp to 16dp. Do not make everything too tight or too far.
+10. *Icons:* Use thin LINE icons, not filled thick icons. Like TikTok original. Use `Icons` from Flutter, or `CupertinoIcons`, or `Feather` style. Edit = pencil line. Photo = camera line. Heart = heart outline, when liked becomes filled pink. Comment = chat bubble outline. Share = share arrow outline. Bookmark = bookmark outline.
+
+---
+
+## PART 2: FOLDER STRUCTURE - CREATE EXACTLY THIS
+
+Create these files, do not put everything in http://main.dart:
+lib/
+  main.dart - App entry, MaterialApp, theme, BottomNav controller
+  models/
+    user_model.dart
+    video_model.dart
+    comment_model.dart
+  data/
+    fake_data.dart - All fake users, videos, comments
+  screens/
+    mobitok_home.dart - For You Feed
+    profile_screen.dart - My Profile
+    upload_screen.dart - Upload video
+    live_screen.dart - Go Live + Watch Live
+    comments_sheet.dart - Comments bottom sheet
+    search_screen.dart - Search users/videos
+  widgets/
+    video_card.dart - Single video in feed
+    video_grid_item.dart - Single video in profile grid
+    bottom_nav_bar.dart - Bottom nav
+    profile_header.dart - Banner + Avatar + Name + Buttons
+    comment_item.dart - Single comment row
+  services/
+    video_service.dart - Later for Firebase, now fake
+    like_service.dart
+If you cannot create all files at once, create them one by one, but tell me which file you are creating.
+
+---
+
+## PART 3: MODELS - CREATE THESE CLASSES EXACTLY
+
+### 1. UserModel:
+class UserModel {
+  String id;
+  String name; // Davis Ikoba
+  String username; // @davisikoba3
+  String avatarUrl;
+  String bio;
+  bool isVerified; // true = show blue tick
+  int following; // 128
+  int followers; // 1200
+  int likes; // 5600
+}
+### 2. VideoModel:
+class VideoModel {
+  String id;
+  UserModel user;
+  String videoUrl; // For now use sample mp4 URL
+  String thumbnailUrl;
+  String caption;
+  String musicName;
+  int likes;
+  int commentsCount;
+  int views;
+  int shares;
+  bool isLive;
+  bool isLiked; // false by default
+  bool isBookmarked;
+  DateTime createdAt;
+}
+### 3. CommentModel:
+class CommentModel {
+  String id;
+  UserModel user;
+  String text;
+  int likes;
+  DateTime createdAt;
+  bool isLiked;
+}
+---
+
+## PART 4: FAKE DATA - USE THIS EXACT DATA FOR TESTING
+
+Create 6 videos for Davis Ikoba profile:
+
+*Video 1:*
+- Caption: Singing Live
+- Views: 12400, Likes: 834, Comments: 120
+- isLive: true
+- Thumbnail: Man singing on stage with pink lights
+
+*Video 2:*
+- Caption: Behind scenes camera
+- Views: 3200, Likes: 120
+- isLive: false
+- Thumbnail: Camera on tripod
+
+*Video 3:*
+- Caption: Awakening prayer live
+- Views: 8900, Likes: 512
+- isLive: false but title says live
+- Thumbnail: Man praying with candle
+
+*Video 4:*
+- Caption: Gaming Live
+- Views: 25100, Likes: 1100
+- isLive: true
+- Thumbnail: Gaming setup with RGB keyboard
+
+*Video 5:*
+- Caption: Status video
+- Views: 1500, Likes: 76
+- isLive: false
+- Thumbnail: Blurry video with play button
+
+*Video 6:*
+- Caption: Photo with heart
+- Views: 4700, Likes: 298
+- isLive: false
+- Thumbnail: Smiling man selfie with big pink heart
+
+Create 3 other users for Feed:
+
+*Sarah:*
+- @sarah_sings, Verified true, Video: Singing "I love this song", Likes 1200, Comments 234, Shares 89
+
+*James:*
+- @james_gaming, Verified false, Video: Gaming live "Gaming live join me", Likes 856, Comments 120
+
+*Grace:*
+- @grace_prays, Verified true, Video: Prayer, Likes 2000
+
+Create comments for Sarah video:
+- John: "Amazing voice" - 45 likes
+- Grace: "Beautiful" - 32 likes
+- Davis: "Love this 🔥" - 20 likes
+
+---
+
+## PART 5: SCREEN 1 - PROFILE SCREEN - MOST IMPORTANT, BUILD FIRST
+
+This is the screen in my screenshot. Build it pixel by pixel.
+
+*Top Status Bar:*
+- Height 24dp, Black, Show time 10:58, 3G, WiFi, Battery 35%
+
+*Banner Section:*
+- Height: 180dp
+- Background: Image of pink/red neon waves, glowing, dark background
+- Top Left Inside Banner: TikTok logo (musical note) in white + Text "TIKTOK" on first line, "ORIGINAL" on second line, Bold White, 18sp
+- Top Right Inside Banner: 
+    - Button 1: Pink pill, Height 36dp, Width 110dp, Text "Go Live" White Bold, Icon: White circle with dot inside on left
+    - Button 2: Circular button 36dp, Dark black with 50% opacity, Icon: Settings Gear White
+
+*Profile Header Section:*
+- Background Black
+- Avatar: Position: LEFT side, Margin Left 16dp, Size 90x90dp, Circle, Border White 2px
+- Avatar Image: Camera on tripod photo
+- Avatar Badge: Small green circle 28dp on bottom-right of avatar, White camera icon inside
+- Avatar Overlap: Avatar should overlap banner by 30dp - half in banner, half below banner. Use Stack widget.
+- Name Row: Below avatar, LEFT-aligned, Margin Left 16dp
+    - Text: "Davis Ikoba" Bold White 24sp
+    - Next to it, 6dp gap, Blue Tick Badge: Blue circle 22dp, White checkmark inside, with slight glow shadow blue
+    - DO NOT use grey star. DO NOT use yellow star. ONLY blue tick.
+- Username: Below name, LEFT-aligned, Text "@davisikoba3" Green 16sp
+- Bio: Below username, LEFT-aligned, Text "Encrypted on MobiChat by MobiLabs" Grey 13sp
+- Edit Buttons: On the RIGHT side, vertically stacked, aligned to the right of Name. Margin Right 16dp, Top aligned with Name.
+    - Button Edit: Width 130dp, Height 36dp, Background #2A2A2A, Border 1px #333333, Rounded 20dp, Icon: Pencil line grey 16dp + Text "Edit" White 14sp, 6dp gap between icon and text
+    - Button Photo: Same style, Icon: Camera line grey 16dp + Text "Photo" White 14sp
+    - Gap between Edit and Photo: 8dp
+    - IMPORTANT: Do NOT make these buttons bright green. Keep them dark grey, simple, nice, minimal.
+
+*Tabs + Stats Card:*
+- Container: Background #1A1A1A, Rounded 16dp, Margin 16dp left/right, Padding 12dp
+- Tabs Row: 3 tabs equally spaced
+    - Tab 1: "Posts" - Selected: White Bold, Pink underline 3px below, height 2dp
+    - Tab 2: "Lives" - Unselected: Grey
+    - Tab 3: "Likes" - Unselected: Grey
+    - When user taps Lives, show only live videos. When taps Likes, show liked videos.
+- Divider: Thin line #333333 below tabs
+- Stats Row: Below divider, 3 columns equally spaced, centered
+    - Column 1: "128" Bold White 16sp on top, "Following" Grey 13sp below
+    - Column 2: "1.2k" Bold White, "Followers" Grey
+    - Column 3: "5.6k" Bold White, "Likes" Grey
+    - Dividers: Vertical thin lines between columns
+
+*Posts Grid:*
+- GridView: 3 columns, CrossAxisSpacing 8dp, MainAxisSpacing 8dp, Padding 16dp left/right
+- Each Item: Aspect Ratio 3:4, Rounded 16dp, Image cover
+- Overlay on each item:
+    - If isLive: Top Left: Red badge, Rounded 8dp, Padding 4dp horizontal, Text "LIVE" White Bold 10sp
+    - Bottom overlay: Black gradient from transparent to black 70% opacity at bottom
+    - Bottom Left: Eye icon white 12dp + Text "12.4k views" White 11sp
+    - Bottom Right: Heart icon white 12dp + Text "834" White 11sp
+    - If video is Video 3 prayer: Top Center small text "Awakening prayer live" White 10sp
+    - If video is Video 5 status: Center: White Play button circle 48dp, White play triangle inside
+- On Tap: Open video in full-screen player (Home Feed style)
+
+---
+
+## PART 6: SCREEN 2 - HOME FEED / FOR YOU PAGE
+
+- Full screen, no top AppBar except small overlay
+- Use PageView vertical, scrollDirection vertical, each page is one video full screen
+- Video Player: Use `video_player` package, auto-play current video, pause others, loop video
+- Video Overlay - Bottom Left:
+    - Row: Avatar circle 40dp + @username Bold White + Blue Tick if verified + Follow Button (if not following)
+    - Follow Button: Pink pill, Text "+ Follow", On tap becomes Grey "Following"
+    - Below: Caption White 14sp, 2 lines max
+    - Below caption: Music row: Music note icon + Music name "Original Sound - Davis Ikoba" White 12sp, scrolling marquee
+- Video Overlay - Right Side Vertical Buttons, Margin Right 12dp, Bottom 100dp:
+    - Button Like: Circle 48dp, Icon Heart outline White 28dp, Below Text Likes count "1.2k" White Bold. When tapped: Heart becomes Pink Filled, +1, Show big heart animation in center (scale animation 0 to 1.5)
+    - Button Comment: Circle 48dp, Icon Chat bubble White 28dp, Below Text "234" White. On tap: Open Comments Bottom Sheet
+    - Button Share: Circle 48dp, Icon Share White 28dp, Below Text "89"
+    - Button Bookmark: Circle 48dp, Icon Bookmark White 28dp
+    - Gap between buttons: 16dp
+- Top Overlay:
+    - Center Top: Tabs "Following | For You" - For You selected Bold White with underline, Following Grey
+    - Top Right: Search icon White 24dp, Live icon Pink
+- Double Tap on Video: Like animation + Like count +1
+- Single Tap: Pause / Play video, show Play/Pause icon in center for 500ms
+
+---
+
+## PART 7: SCREEN 3 - UPLOAD SCREEN
+
+- Trigger: Tap + button in Bottom Nav center
+- Top: Title "Upload Video" White Bold 18sp, Close X button left
+- Middle: Two big buttons:
+    - Button 1: "Pick from Gallery" - Icon Gallery, Dark grey card
+    - Button 2: "Record Video" - Icon Camera, Dark grey card
+- After picking video: Preview video player on top, 60% height
+- Below preview:
+    - Caption Input: TextField, Hint "Write caption... #hashtags", White text, Grey hint, Max lines 3, Border #333333
+    - Cover Picker: Row of 3 thumbnails from video, select one, selected has pink border
+    - Switches: Allow Comments ON, Allow Duet ON
+- Bottom: Big Green Button: "Post" - Background #25D366, Height 50dp, Rounded 25dp, Text White Bold 16sp
+- On Post: Show loading, then show success toast "Video Posted!", then navigate to Profile, video appears at top of grid, likes 0, views 0
+
+---
+
+## PART 8: SCREEN 4 - COMMENTS BOTTOM SHEET
+
+- Trigger: Tap comment icon
+- Bottom Sheet: Height 70% of screen, Background #1A1A1A, Top corners 20dp rounded, Drag handle small grey bar on top center
+- Header: Center Text "234 Comments" White Bold 16sp, Close X right
+- List: Scrollable
+    - Each Comment Item: Row, Padding 12dp
+        - Left: Avatar circle 36dp
+        - Middle Column: Username Bold White 13sp + Time Grey "2h ago", Below Comment Text White 14sp, Below Row: Reply Grey 12sp + Heart icon + Likes count Grey 12sp
+        - Right: Heart icon Grey 20dp, when tapped becomes Pink + count +1
+- Bottom Input Row: Fixed at bottom of sheet, Background #000000, Padding 12dp
+    - Left: Avatar circle 32dp of current user Davis
+    - Middle: TextField, Hint "Write a comment..." Grey, Background #2A2A2A, Rounded 24dp, Padding 12dp
+    - Right: Send Button: Green circle 40dp, Icon Send White
+    - On Send: Add comment to top of list, clear input, update comments count +1 on video
+
+---
+
+## PART 9: SCREEN 5 - LIVE SCREEN
+
+- Trigger: Tap Go Live button in Profile Banner
+- Before Live: Screen with Camera Preview (use `camera` package or placeholder black with camera icon if camera not available), Input Title "Title for your live..." + Button "Start Live" Pink
+- During Live: Full screen camera preview, Top Left: LIVE badge Red + Viewers count Eye + "1.2k watching", Top Right: Close X
+- Bottom: Live comments scrolling automatically, Input "Say something..." + Send
+- Bottom Right: Heart button, when tapped send floating hearts animation up
+- End Live Button: Red button "End Live" -> Show dialog "End Live?" Yes/No -> After End, Save video to Lives tab, show stats: Duration, Viewers, Likes
+
+---
+
+## PART 10: BOTTOM NAV BAR - MUST MATCH MY APP
+
+- Height 70dp, Background #000000, Top border 1px #333333
+- 5 Items, equally spaced:
+    1. Chats: Icon Chat Bubble Grey, Text "Chats" Grey 11sp
+    2. Communities: Icon People Grey, Text "Communitie" Grey (cut text as in screenshot, but use "Communities" if you can fit)
+    3. Calls: Icon Phone Grey, Text "Calls" Grey
+    4. Profile: Icon Person, Background Green Pill #25D366 with opacity 20%, Icon Green, Text "Profile" Green Bold - SELECTED state
+    5. Admin: Icon Shield Grey, Text "Admin" Grey
+- Center + Button: In MobiTok Feed, there is a + button in bottom nav center. But in my MobiChat bottom nav, + is NOT there. So: Keep MobiChat bottom nav as above. For MobiTok Feed, add a floating + button above bottom nav, bottom right, Green circle 56dp, White + icon.
+- On Tap: Switch screen, keep state (do not rebuild video player every time)
+
+---
+
+## PART 11: EXTRA FEATURES - DO NOT FORGET
+
+1. *Search:* Top search icon opens Search Screen: Search bar, Trending hashtags #MobiTok #Singing #Gaming, Users list with Follow buttons
+2. *Share:* Share button opens bottom sheet: WhatsApp, Facebook, Copy Link, More
+3. *Report / Not Interested:* Long press video -> Menu: Not Interested, Report, Block User
+4. *Profile Edit:* Tap Edit button -> Edit Profile Screen: Change Name, Username, Bio, Avatar (pick image), Save button Green. After save, update Profile Screen instantly.
+5. *Photo Button:* Tap Photo -> Change Banner / Avatar: Choose Banner Image or Avatar Image
+6. *Pull to Refresh:* On Feed and Profile, pull down to refresh, show loading spinner pink
+7. *Loading States:* Show shimmer loading for videos grid while loading fake data (1 second delay to simulate network)
+8. *Error Handling:* If video fails to load, show thumbnail + Play button + "Tap to retry"
+
+---
+
+## PART 12: PACKAGES TO USE
+
+Add these to http://pubspec.yaml:
+dependencies:
+  video_player: ^2.8.0
+  camera: ^0.10.0
+  image_picker: ^1.0.0
+  google_fonts: ^6.0.0
+  provider: ^6.0.0
+  cached_network_image: ^3.3.0
+  share_plus: ^8.0.0
+---
+
+## PART 13: WHAT TO DO NOW
+
+1. First, create models + fake_data.dart
+2. Second, create profile_screen.dart EXACTLY as in PART 5 - this is my priority
+3. Third, create bottom_nav_bar.dart
+4. Fourth, create mobitok_home.dart feed
+5. Fifth, create comments_sheet.dart
+6. Sixth, create upload_screen.dart
+7. Seventh, create live_screen.dart
+8. After each file, tell me: "File Done: [name]" and show me what you built
+9. Do NOT ask me many questions. If you are unsure, use TikTok original design as default.
+10. Make sure Edit buttons are dark grey, NOT green. Make sure Blue Tick is blue. Make sure Profile is LEFT-aligned.
+
+> Start now with Profile Screen.
+
+---
+
+That's it bro — this is the *FULL DETAILED* one. Your AI will have zero excuse to get it wrong now.
+
+Want me to make you the *Part 2: Firebase Backend Prompt* — the one that explains Users collection, Videos collection, Likes, Comments, Followers in Firestore, with security rules?
+
+
+
+also change toblue tick not that black star
+Copy this prompt only:
+
+> Add Blue Tick verification. In UserModel add bool field `isVerified`. If `isVerified == true`, show a blue circle #1DA1F2, size 22dp, with white checkmark icon size 14dp inside, white border 1.5px, blue glow shadow, placed 6dp to the right of the user's name. Create a reusable widget `VerifiedNameWidget` and use it in Profile, Feed, Comments, Search, Live. For Davis Ikoba set `isVerified = true`. Do NOT use star. Do NOT use grey tick.
+
+
+......
+Copy this prompt only:
+
+> Make this chat screen UNIVERSAL - so EVERY chat in the app looks like this, not just MOBILABS OFFICIAL. Create a reusable ChatScreen template: Header = back arrow, round avatar with online green dot + verified blue tick if verified, Name in white bold 16sp, subtitle in grey 12sp - "online" / "6 members • Group E2EE" / "last seen recently", video + call + 3-dot icons right. Banner = small yellow pill "End-to-End Encrypted • Device Vault Ready" with lock, only once at top. Bubbles UNIVERSAL for all chats: Incoming LEFT dark grey #1F2C34, sender name in color (green/blue/pink) 13sp bold only in groups, message white 15sp, time 11sp grey + ticks. Outgoing RIGHT neon green #25D366 with glow, white text 15sp, time + blue double ticks. Avatar LEFT for incoming, RIGHT for outgoing - J for Jonathan, D with blue tick for Davis, etc. Reactions 🔥 👍 ❤️ under bubbles, spacing 8dp, padding 16dp. Bottom = Message input rounded 24dp + emoji, attach, camera, mic. Bottom Nav = Chats, Communities, Calls, Profile. Apply this same template to 1-1 chats, group chats, channels, ALL chats - same colors, same bubbles, same avatars, same spacing. No encrypted codes, no duplicate names, no #25D366 text ever.
+...
+
+
+
+
+also add 
+Copy this prompt only:
+
+> Make a WhatsApp-style file message bubble that is VIEWED WHILE TRANSMISSION - while the file is still sending / uploading. Outgoing bubble RIGHT, green #25D366, rounded 16dp. Show a BLURRED image preview on top with a big white circular progress ring 45% in the center, with % and "Sending..." text white 12sp. Below preview: white document icon left, file name Screenshot_20261123-105802... white bold 14sp, below it "308 KB • Sending... 45% • Tap to cancel" white 12sp, animated progress bar green-white filling 45% under file name. Time 11:32 white 11sp + single grey tick (not blue yet, because not delivered). Davis D avatar with blue tick on right, dark chat background. The user can see the preview WHILE it is still transmitting, not afte
+
+
+improve logo also make it appear on the icon also make appear on the notifications 
+.Copy this prompt only:
+
+> Build the MOBICHAT logo exactly like this image, with each detail:
+
+> *1. BACKGROUND:* Dark background #0A1512 to #0F1F1A radial gradient, very dark green-black, centered layout.
+
+> *2. ICON SHAPE:* One rounded square app icon, 512x512px, corner radius 112px (22%), vertical gradient top to bottom: Top #2BFF7A bright green -> Middle #1ED760 -> Bottom #0F766E teal-green. Outer glow: neon green #25D366, blur 40px, opacity 60%. Inner top gloss: white gradient, opacity 20% top, 0% middle, like iOS glass.
+
+> *3. LETTER M:* Big white #FFFFFF letter M in center, made from TWO chat bubbles. Left bubble: rounded top, pointed tail bottom-left like WhatsApp bubble tail. Right bubble: rounded top, pointed tail bottom-right. Both bubbles overlap in middle to form M shape. M width = 68% of icon, height = 58% of icon, centered. M is bold, thick, symmetrical.
+
+> *4. LIGHTNING BOLT:* One sharp lightning bolt cutting through the middle of the M, from top-center to bottom-center. Bolt color = same green gradient as icon background (so it looks cut out), NOT white. Bolt shape: sharp triangle top, zigzag middle, long sharp point bottom. Bolt width = 18% of icon, height = 62% of icon, centered, tilted 12 degrees right.
+
+> *5. SIGNAL WAVES:* Small white signal / WiFi icon top-right inside icon, 3 curved arcs, white #FFFFFF, size 8% of icon, 12px padding from top-right corner. Means Call / Live.
+
+> *6. TEXT BELOW ICON:* Gap 40px below icon. Text "MOBICHAT" all caps, font: Montserrat ExtraBold / Poppins Bold, size 96px, letter spacing 2px. "MOBI" in white #FFFFFF, "CHAT" in green #25D366. Centered.
+
+> *7. TAGLINE:* Below name, gap 16px. Text "Chat. Call. Go Live. Post." font: Poppins Regular, size 36px, color #A8BDB5 light grey-green, letter spacing 1px, centered.
+
+> *8. STYLE:* Flat vector, premium, clean, no shadow inside M, no extra elements, no watermark, high resolution, perfect for Play Store icon + splash screen. use icon provided
+
+

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="oli_otya_auth_session.xml" />
+    <exclude domain="sharedpref" path="ozara_admin_control_v1.xml" />
+    <exclude domain="sharedpref" path="ozara_fcm_store_v1.xml" />
+</full-backup-content>

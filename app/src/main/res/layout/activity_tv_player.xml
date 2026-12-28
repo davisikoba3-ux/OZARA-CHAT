@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black">
+
+    <!-- Native Media3 + WebView Fallback Player -->
+    <com.example.tv.JavaTvPlayerView
+        android:id="@+id/javaTvPlayerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Radio / Offline Audio Overlay with OZARA+ O+ Brand Mark -->
+    <LinearLayout
+        android:id="@+id/radioAudioOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ozara_black"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="@dimen/_128dp"
+            android:layout_height="@dimen/_128dp"
+            android:background="@drawable/bg_ozara_tv_stage">
+
+            <ImageView
+                android:layout_width="@dimen/_88dp"
+                android:layout_height="@dimen/_88dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_ozara_o_plus_logo" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvRadioTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_16dp"
+            android:fontFamily="@font/roboto"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_20sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/_16dp"
+                android:layout_height="@dimen/_16dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_radio_24"
+                app:tint="@color/ozara_blue_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6dp"
+                android:fontFamily="@font/roboto"
+                android:text="LIVE RADIO AUDIO"
+                android:textColor="@color/ozara_blue_primary"
+                android:textSize="@dimen/_14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/tvLoadingSpinner"
+        android:layout_width="@dimen/_32dp"
+        android:layout_height="@dimen/_32dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="@color/ozara_blue_primary"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvRetryStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/bg_dark_card_12"
+        android:fontFamily="@font/roboto"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/ozara_white"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/offlineRetryOverlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_dark_card_16"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minWidth="220dp"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvOfflineTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="Channel Offline - Tap to Retry"
+            android:textColor="@color/ozara_white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_blue_button_20"
+            android:fontFamily="@font/roboto"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="8dp"
+            android:text="Retry Stream"
+            android:textColor="@color/ozara_white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Always-Visible Live Recording Indicator Pill (top-end when recording) -->
+    <LinearLayout
+        android:id="@+id/llPlayerRecPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/_16dp"
+        android:layout_marginEnd="@dimen/_16dp"
+        android:background="@drawable/bg_circle_red"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_10dp"
+        android:paddingVertical="@dimen/_4dp"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="@dimen/_8dp"
+            android:layout_height="@dimen/_8dp"
+            android:background="@drawable/bg_dot_white_8" />
+
+        <TextView
+            android:id="@+id/tvPlayerRecTimer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_6dp"
+            android:fontFamily="@font/roboto"
+            android:text="REC 00:00"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Auto-hide Controls Overlay -->
+    <RelativeLayout
+        android:id="@+id/playerControlsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="@dimen/_16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:background="@drawable/bg_dark_card_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/_8dp">
+
+            <ImageButton
+                android:id="@+id/btnPlayerBack"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:src="@drawable/ic_back_24"
+                app:tint="@color/ozara_white" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvPlayerChannelName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPlayerEpg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:textColor="@color/ozara_blue_light"
+                    android:textSize="@dimen/_12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnChannelPayment"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_36dp"
+                android:layout_marginEnd="@dimen/_4dp"
+                android:background="@drawable/bg_blue_button_20"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10dp"
+                android:text="🔒 OBPay"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/btnPlayerRecord"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Record Broadcast"
+                android:src="@drawable/ic_record_24"
+                app:tint="@color/ozara_white" />
+
+            <ImageButton
+                android:id="@+id/btnPlayerCast"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Cast Broadcast"
+                android:src="@drawable/ic_cast_24"
+                app:tint="@color/ozara_blue_primary" />
+
+            <ImageButton
+                android:id="@+id/btnPlayerPip"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Picture in Picture"
+                android:src="@drawable/ic_pip_24"
+                app:tint="@color/ozara_white" />
+
+            <ImageButton
+                android:id="@+id/btnToggleDrawer"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Channels"
+                android:src="@drawable/ic_menu_24"
+                app:tint="@color/ozara_blue_primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="@drawable/bg_dark_card_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/_8dp">
+
+            <ImageButton
+                android:id="@+id/btnPlayerPlayPause"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Play or Pause"
+                android:src="@drawable/ic_pause_24"
+                app:tint="@color/ozara_white" />
+
+            <ImageView
+                android:layout_width="@dimen/_24dp"
+                android:layout_height="@dimen/_24dp"
+                android:layout_marginStart="@dimen/_6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_volume_24"
+                app:tint="@color/ozara_blue_light" />
+
+            <SeekBar
+                android:id="@+id/seekVolume"
+                android:layout_width="@dimen/_120dp"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="100"
+                android:progressTint="@color/ozara_blue_primary"
+                android:thumbTint="@color/ozara_blue_primary" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnWatchTogether"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_48dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_blue_button_28"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:text="Watch Together"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_12sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnPlayerFullscreen"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Fullscreen"
+                android:src="@drawable/ic_fullscreen_24"
+                app:tint="@color/ozara_white" />
+        </LinearLayout>
+    </RelativeLayout>
+
+    <!-- Floating Reactions Layer for Watch Together TV Rooms -->
+    <FrameLayout
+        android:id="@+id/floatingReactionsLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <!-- Channel Switch Drawer 280dp Width -->
+    <LinearLayout
+        android:id="@+id/channelListDrawer"
+        android:layout_width="@dimen/_280dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@color/ozara_dark_card"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_56dp"
+            android:fontFamily="@font/roboto"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:text="@string/channel_list_title"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_16sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1dp"
+            android:background="@color/ozara_divider" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvDrawerChannels"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </LinearLayout>
+</FrameLayout>

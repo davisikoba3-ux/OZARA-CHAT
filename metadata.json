@@ -1,0 +1,8 @@
+{
+  "name": "OZARA+",
+  "description": "OZARA+ — Real-time messaging, voice & video calls, groups, channels, and Watch TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

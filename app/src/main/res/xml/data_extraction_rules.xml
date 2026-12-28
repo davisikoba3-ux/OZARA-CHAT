@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="oli_otya_auth_session.xml" />
+        <exclude domain="sharedpref" path="ozara_admin_control_v1.xml" />
+        <exclude domain="sharedpref" path="ozara_fcm_store_v1.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="oli_otya_auth_session.xml" />
+        <exclude domain="sharedpref" path="ozara_admin_control_v1.xml" />
+        <exclude domain="sharedpref" path="ozara_fcm_store_v1.xml" />
+    </device-transfer>
+</data-extraction-rules>

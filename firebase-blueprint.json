@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's private profile and OZARA+ virtual phone number record per Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "ozaraNumber": { "type": "string" },
+        "ozaraNumberFormatted": { "type": "string" },
+        "ozaraCountryCode": { "type": "string" },
+        "country": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "language": { "type": "string" },
+        "numberFindPrivacy": { "type": "string" },
+        "showNumberInGroups": { "type": "boolean" },
+        "showOnlineStatus": { "type": "boolean" },
+        "readReceipts": { "type": "boolean" },
+        "isProfileComplete": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "isBanned": { "type": "boolean" },
+        "bannedReason": { "type": "string" },
+        "fcmTokens": { "type": "array", "items": { "type": "string" } },
+        "isAdmin": { "type": "boolean" },
+        "role": { "type": "string" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "phoneVerified", "createdAt", "updatedAt"]
+    },
+    "OzaraNumberRecord": {
+      "title": "OzaraNumberRecord",
+      "description": "Unique OZARA+ virtual phone number index assigned atomically via Cloud Function or owner create.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "countryCode", "createdAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public directory profile containing display identity, public key, presence, and searchable OZARA+ virtual number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarData": { "type": "string" },
+        "bannerData": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "ozaraNumber": { "type": "string" },
+        "ozaraNumberFormatted": { "type": "string" },
+        "ozaraCountryCode": { "type": "string" },
+        "country": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "numberFindPrivacy": { "type": "string" },
+        "showNumberInGroups": { "type": "boolean" },
+        "phoneHash": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "publicKeyB64": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "online": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "lastSeenText": { "type": "string" },
+        "verifiedBlackStar": { "type": "boolean" },
+        "accountStatus": { "type": "string" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Direct or group chat metadata for real-time routing.",
+      "type": "object",
+      "properties": {
+        "chatType": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "adminUids": { "type": "array", "items": { "type": "string" } },
+        "memberProfiles": { "type": "object" },
+        "isPublic": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatType", "title", "ownerId", "memberUids", "createdBy", "createdAt", "updatedAt"]
+    },
+    "RelayMessage": {
+      "title": "RelayMessage",
+      "description": "Real-time message relay payload synced into on-device Room storage.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "messageType": { "type": "string" },
+        "ciphertextB64": { "type": "string" },
+        "text": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "ivB64": { "type": "string" },
+        "encryptionScheme": { "type": "string" },
+        "deliveryState": { "type": "string" },
+        "receivedByUids": { "type": "array", "items": { "type": "string" } },
+        "readByUids": { "type": "array", "items": { "type": "string" } },
+        "pollVotes": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "memberUids", "messageType", "ciphertextB64", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC call signaling session document (SDP offer/answer, status, participants).",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "callType": { "type": "string" },
+        "status": { "type": "string" },
+        "offerSdp": { "type": "string" },
+        "answerSdp": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "receiverId", "callType", "status", "createdAt"]
+    },
+    "CallCandidate": {
+      "title": "CallCandidate",
+      "description": "Trickle ICE candidate posted by caller or receiver during WebRTC setup.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "candidate"]
+    },
+    "WatchTogetherRoom": {
+      "title": "WatchTogetherRoom",
+      "description": "Synchronized TV Watch Together room metadata with host, channel, and participant list.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "hostId": { "type": "string" },
+        "participantUids": { "type": "array", "items": { "type": "string" } },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "channelId", "hostId", "participantUids", "active", "createdAt", "updatedAt"]
+    },
+    "WatchTogetherMessage": {
+      "title": "WatchTogetherMessage",
+      "description": "Live chat message or floating emoji reaction inside a TV Watch Together room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "reaction": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "senderName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private profile document."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public searchable user directory for starting chats."
+    },
+    "/ozaraNumbers/{ozaraNumber}": {
+      "schema": { "$ref": "#/entities/OzaraNumberRecord" },
+      "description": "Unique OZARA+ virtual phone number reservation index."
+    },
+    "/admins/{userId}": {
+      "description": "Admin role grant documents."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC signaling call sessions."
+    },
+    "/calls/{callId}/candidates/{candId}": {
+      "schema": { "$ref": "#/entities/CallCandidate" },
+      "description": "WebRTC trickle ICE candidates."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Direct and group chats."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RelayMessage" },
+      "description": "Real-time message relay subcollection mirrored to phone storage."
+    },
+    "/chats/{chatId}/pendingPosts/{postId}": {
+      "description": "Group moderated post queue."
+    },
+    "/universalMessages/{messageId}": {
+      "description": "Global community chat relay."
+    },
+    "/chatRequests/{requestId}": {
+      "description": "Incoming and outgoing direct chat requests."
+    },
+    "/statuses/{statusId}": {
+      "description": "24-hour user statuses."
+    },
+    "/announcements/{annId}": {
+      "description": "Broadcast announcements managed by admins."
+    },
+    "/appReleases/{relId}": {
+      "description": "APK release notes managed by admins."
+    },
+    "/appConfig/{docId}": {
+      "description": "Remote app update and global cinema watermark configuration."
+    },
+    "/cinemaApplications/{appId}": {
+      "description": "Group cinema activation applications reviewed by admins."
+    },
+    "/cinemaMovies/{movieId}": {
+      "description": "Group cinema movie catalog entries."
+    },
+    "/cinemaReports/{reportId}": {
+      "description": "Cinema safety and fraud reports reviewed by admins."
+    },
+    "/ozara_config/{docId}": {
+      "description": "OZARA+ global pricing and Drive APK app update configuration managed by davisikoba3@gmail.com."
+    },
+    "/ozara_ads/{docId}": {
+      "description": "OZARA+ top banner loop sponsors, image URLs, and view/click analytics."
+    },
+    "/fcmDevices/{userId}": {
+      "description": "Registered Android FCM device tokens, topic subscriptions, and notification readiness metadata per user."
+    },
+    "/watchTogetherRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/WatchTogetherRoom" },
+      "description": "TV Watch Together rooms with channel sync metadata and active participants."
+    },
+    "/watchTogetherRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/WatchTogetherMessage" },
+      "description": "Persistent live chat messages and reactions within a TV Watch Together room."
+    }
+  }
+}

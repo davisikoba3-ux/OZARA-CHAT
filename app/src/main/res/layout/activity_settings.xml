@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/miniAudioPlayerBar"
+        layout="@layout/view_mini_audio_player" />
+
+    <!-- 56dp Top Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_8dp">
+
+        <ImageButton
+            android:id="@+id/btnSettingsBack"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="@dimen/_12dp"
+            android:src="@drawable/ic_back_24"
+            app:tint="@color/ozara_white" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/roboto"
+            android:text="@string/settings_title"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1dp"
+        android:background="@color/ozara_divider" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/_24dp">
+
+            <!-- 1. Account -->
+            <LinearLayout
+                android:id="@+id/rowSettingsAccount"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_person_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Account"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsAccountSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Username, multi-account (max 3), profile"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 2. Privacy -->
+            <LinearLayout
+                android:id="@+id/rowSettingsPrivacy"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shield_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Privacy &amp; Security"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsPrivacySub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Last seen, read receipts, two-step, lock"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 3. Chats -->
+            <LinearLayout
+                android:id="@+id/rowSettingsChats"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chat_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Chats"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsChatsSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Font size Medium (15sp), backup, clear history"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 4. Starred Messages -->
+            <LinearLayout
+                android:id="@+id/rowSettingsStarred"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_star_16"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Starred Messages"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsStarredSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Saved important messages"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 5. Storage & Data -->
+            <LinearLayout
+                android:id="@+id/rowSettingsStorage"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_storage_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Storage &amp; Data"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Room offline DB export, cache, up to 2GB files"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 6. Notifications -->
+            <LinearLayout
+                android:id="@+id/rowSettingsNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_megaphone_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Notifications"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsNotifSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Message tones, group alerts, calls"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 7. Linked Devices -->
+            <LinearLayout
+                android:id="@+id/rowSettingsDevices"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_computer_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Firebase Cloud Sync"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Test connection &amp; Firestore sync status"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 8. Payments -->
+            <LinearLayout
+                android:id="@+id/rowSettingsPayments"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_bookmark_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Payments"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Send payment receipts inside chats"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 9. Help -->
+            <LinearLayout
+                android:id="@+id/rowSettingsHelp"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_info_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Help"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="OZARA+ V5 • Firebase Cloud &amp; Live TV"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 10. Invite Friend -->
+            <LinearLayout
+                android:id="@+id/rowSettingsInvite"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_share_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Invite a Friend"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Share your OZARA+ invite link"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/_20dp"
+                    android:layout_height="@dimen/_20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_20"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="@dimen/_1dp" android:background="@color/ozara_divider" />
+
+            <!-- 11. Delete Account (Error Red #FF3B30 only for delete) -->
+            <LinearLayout
+                android:id="@+id/rowSettingsDeleteAccount"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_56dp"
+                android:background="@drawable/bg_ripple_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_16dp">
+
+                <ImageView
+                    android:layout_width="@dimen/_24dp"
+                    android:layout_height="@dimen/_24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_delete_24"
+                    app:tint="@color/ozara_error_red" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Delete Account"
+                        android:textColor="@color/ozara_error_red"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="Remove local account &amp; sign out"
+                        android:textColor="@color/ozara_error_red"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

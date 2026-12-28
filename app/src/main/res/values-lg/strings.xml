@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_chats">Emboozi</string>
+    <string name="tab_calls">Amasimu</string>
+    <string name="tab_updates">Ebipya</string>
+    <string name="tab_tools">Ebikozesebwa</string>
+    <string name="search_global_hint">Noonya emboozi, emikutu, obubaka...</string>
+    <string name="new_chat">Emboozi empya</string>
+    <string name="new_group">Ekibinja ekipya</string>
+    <string name="new_channel">Omukutu omupya</string>
+    <string name="message_hint">Wandiika obubaka</string>
+    <string name="status_online">Ali ku mutimbagano</string>
+    <string name="status_typing">Awandiika...</string>
+    <string name="deleted_message_text">Obubaka buno bwagiddwaawo</string>
+    <string name="edited_label">Bukyusiddwa</string>
+    <string name="forwarded_label">Buweerezeddwa</string>
+    <string name="settings_title">Entegeka</string>
+    <string name="drawer_tv">Laba TV</string>
+    <string name="drawer_browser">Ozara Browser</string>
+    <string name="drawer_profile">Ebinkwatako</string>
+    <string name="drawer_settings">Entegeka</string>
+    <string name="drawer_signout">Fuluma</string>
+    <string name="no_internet_toast">Tewali mutimbagano</string>
+    <string name="my_status">Embeera yange</string>
+    <string name="tap_to_add_status">Nyiga okwongerako ekifaananyi oba ebigambo</string>
+</resources>

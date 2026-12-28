@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-mobichat-3303b10b-b9f8-4011-840e-f459e15e9e78</string>
+    <string name="recaptcha_site_key" translatable="false">6LeRYlIuAAAAAEcu69fkGElUCX-03HP-l3-bE-Mr</string>
+</resources>

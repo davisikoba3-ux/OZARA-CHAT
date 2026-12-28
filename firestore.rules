@@ -1,0 +1,577 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBossAdmin() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email.lower() == 'davisikoba3@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBossAdmin();
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isChatMember(chatId) {
+      return exists(/databases/$(database)/documents/chats/$(chatId)) &&
+             request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.memberUids;
+    }
+
+    function isChatAdmin(chatData) {
+      return request.auth.uid == chatData.ownerId ||
+             request.auth.uid == chatData.createdBy ||
+             ('adminUids' in chatData && request.auth.uid in chatData.adminUids);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'username', 'displayName', 'phoneVerified', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly([
+               'uid', 'userId', 'username', 'displayName', 'email', 'avatarUrl',
+               'bio', 'phoneNumber', 'phoneVerified',
+               'ozaraNumber', 'ozaraNumberFormatted', 'ozaraCountryCode', 'country', 'countryCode',
+               'language', 'numberFindPrivacy', 'showNumberInGroups',
+               'showOnlineStatus', 'readReceipts', 'isProfileComplete',
+               'isOnline', 'isBanned', 'bannedReason', 'isSuspended', 'suspendedReason',
+               'hasBlueTick', 'isVerified', 'installedAppVersion', 'versionCode', 'fcmTokens',
+               'isAdmin', 'role', 'lastSeen', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string &&
+             data.userId == userId &&
+             (!('uid' in data) || data.uid == userId) &&
+             isValidString(data.username, 3, 30) &&
+             isValidString(data.displayName, 1, 50) &&
+             (!('bio' in data) || isValidString(data.bio, 0, 160)) &&
+             (!('phoneNumber' in data) || isValidString(data.phoneNumber, 0, 24)) &&
+             (!('ozaraNumber' in data) || isValidString(data.ozaraNumber, 0, 24)) &&
+             (!('ozaraNumberFormatted' in data) || isValidString(data.ozaraNumberFormatted, 0, 32)) &&
+             (!('isOnline' in data) || data.isOnline is bool) &&
+             (!('isBanned' in data) || data.isBanned == false || isAdmin()) &&
+             (!('isAdmin' in data) || data.isAdmin == false || isAdmin()) &&
+             (!('lastSeen' in data) || (data.lastSeen is timestamp && data.lastSeen <= request.time)) &&
+             data.phoneVerified is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidDirectoryCreate(data, userId) {
+      return data.keys().hasAll(['userId', 'username', 'displayName', 'accountStatus', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly([
+               'uid', 'userId', 'username', 'displayName', 'bio', 'avatarData', 'bannerData', 'avatarUrl',
+               'ozaraNumber', 'ozaraNumberFormatted', 'ozaraCountryCode', 'country', 'countryCode',
+               'numberFindPrivacy', 'showNumberInGroups',
+               'phoneHash', 'phoneVerified', 'publicKeyB64', 'keyFingerprint',
+               'online', 'isOnline', 'lastSeenText', 'lastSeen',
+               'verifiedBlackStar', 'accountStatus', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId == userId &&
+             (!('uid' in data) || data.uid == userId) &&
+             isValidString(data.username, 3, 30) &&
+             isValidString(data.displayName, 1, 50) &&
+             data.accountStatus == 'ACTIVE' &&
+             (!('verifiedBlackStar' in data) || data.verifiedBlackStar == false || isAdmin()) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChatCreate(data) {
+      return data.keys().hasAll(['chatType', 'title', 'ownerId', 'memberUids', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.chatType in ['DIRECT', 'GROUP'] &&
+             isValidString(data.title, 1, 80) &&
+             data.ownerId == request.auth.uid &&
+             data.createdBy == request.auth.uid &&
+             data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             request.auth.uid in data.memberUids &&
+             (!('verified' in data) || data.verified == false || isAdmin()) &&
+             (!('blocked' in data) || data.blocked == false || isAdmin()) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRelayMessage(data, chatId) {
+      return data.keys().hasAll(['chatId', 'senderId', 'memberUids', 'messageType', 'ciphertextB64', 'createdAt', 'updatedAt']) &&
+             data.chatId == chatId &&
+             data.senderId == request.auth.uid &&
+             data.memberUids is list &&
+             data.messageType is string &&
+             data.ciphertextB64 is string &&
+             data.ciphertextB64.size() <= 900000 &&
+             (!('text' in data) || isValidString(data.text, 0, 10000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUniversalMessage(data) {
+      return data.keys().hasAll(['senderId', 'senderName', 'messageType', 'text', 'active', 'createdAt']) &&
+             data.senderId == request.auth.uid &&
+             isValidString(data.senderName, 1, 60) &&
+             data.messageType is string &&
+             isValidString(data.text, 0, 4000) &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if (
+                        isAdmin() &&
+                        incoming().userId == existing().userId &&
+                        incoming().createdAt == existing().createdAt &&
+                        incoming().diff(existing()).affectedKeys().hasOnly([
+                          'isBanned', 'bannedReason', 'isSuspended', 'suspendedReason',
+                          'hasBlueTick', 'isVerified', 'isAdmin', 'role', 'updatedAt'
+                        ])
+                      ) || (
+                        isOwner(userId) &&
+                        isValidUserProfile(incoming(), userId) &&
+                        incoming().userId == existing().userId &&
+                        incoming().createdAt == existing().createdAt &&
+                        incoming().diff(existing()).affectedKeys().hasOnly([
+                          'uid', 'username', 'displayName', 'email', 'avatarUrl', 'bio',
+                          'phoneNumber', 'phoneVerified',
+                          'ozaraNumber', 'ozaraNumberFormatted', 'ozaraCountryCode', 'country', 'countryCode',
+                          'language', 'numberFindPrivacy', 'showNumberInGroups',
+                          'showOnlineStatus', 'readReceipts', 'isProfileComplete',
+                          'installedAppVersion', 'versionCode',
+                          'isOnline', 'lastSeen', 'fcmTokens', 'updatedAt'
+                        ])
+                      );
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    match /directory/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidDirectoryCreate(incoming(), userId);
+      allow update: if (isAdmin() &&
+                        (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['verifiedBlackStar', 'accountStatus', 'updatedAt'])) ||
+                       (isOwner(userId) &&
+                        incoming().userId == existing().userId &&
+                        incoming().createdAt == existing().createdAt &&
+                        incoming().diff(existing()).affectedKeys().hasOnly([
+                          'uid', 'username', 'displayName', 'bio', 'avatarData', 'bannerData', 'avatarUrl',
+                          'ozaraNumber', 'ozaraNumberFormatted', 'ozaraCountryCode', 'country', 'countryCode',
+                          'numberFindPrivacy', 'showNumberInGroups',
+                          'phoneHash', 'phoneVerified', 'publicKeyB64', 'keyFingerprint',
+                          'online', 'isOnline', 'lastSeenText', 'lastSeen', 'updatedAt'
+                        ]));
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    match /ozaraNumbers/{ozaraNumber} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       incoming().keys().hasAll(['uid', 'countryCode', 'createdAt']) &&
+                       incoming().keys().hasOnly(['uid', 'countryCode', 'createdAt']) &&
+                       incoming().uid == request.auth.uid &&
+                       isValidString(incoming().countryCode, 2, 6) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time;
+      allow update, delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /chats/{chatId} {
+      allow get: if isSignedIn() && (request.auth.uid in existing().memberUids || existing().isPublic == true || isAdmin());
+      allow list: if isSignedIn() && (request.auth.uid in existing().memberUids || existing().isPublic == true || isAdmin());
+      allow create: if isSignedIn() && isValidChatCreate(incoming());
+      allow update: if isSignedIn() &&
+                       (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId) &&
+                       (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy) &&
+                       (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'verified', 'blocked', 'isSuspended', 'suspendedReason', 'whoCanSend',
+                           'title', 'description',
+                           'groupColor', 'groupWhatsApp', 'groupLocation',
+                           'disappearingSec', 'slowModeSec',
+                           'cinemaApproved', 'cinemaSuspended', 'cinemaOwnerId',
+                           'cinemaName', 'cinemaWelcomeMessage',
+                           'mtnMerchantCode', 'airtelMerchantCode', 'merchantName',
+                           'singleMoviePriceUgx', 'planPricesUgx', 'planEnabled', 'boardNames',
+                           'cinemaLayout', 'featuredMovieId', 'showMoviePrice', 'showMovieRating', 'showMovieViews',
+                           'updatedAt'
+                         ])) ||
+                         (request.auth.uid in existing().memberUids &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'lastMessagePreview', 'lastSenderId', 'typingUids',
+                            'pinnedMessageId', 'pinnedMessagePreview', 'pinnedMessageText', 'pinnedByName',
+                            'disappearingSec', 'memberProfiles', 'updatedAt'
+                          ])) ||
+                         (request.auth.uid in existing().memberUids &&
+                          (isChatAdmin(existing()) || existing().whoCanEdit == 'EVERYONE' || existing().ownerId == request.auth.uid || request.auth.uid in existing().adminUids || isAdmin()) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'title', 'description', 'groupColor', 'avatarData', 'bannerData',
+                            'memberUids', 'adminUids', 'pendingMemberUids', 'memberProfiles',
+                            'whoCanSend', 'whoCanEdit', 'whoCanAdd',
+                            'approveNewMembers', 'allowViewOnce', 'isPublic', 'approvePosts',
+                            'disappearingSec', 'slowModeSec',
+                            'inviteCode', 'groupWhatsApp', 'groupLocation',
+                            'cinemaName', 'cinemaWelcomeMessage',
+                            'mtnMerchantCode', 'airtelMerchantCode', 'merchantName',
+                            'singleMoviePriceUgx', 'planPricesUgx', 'planEnabled', 'boardNames',
+                            'cinemaLayout', 'featuredMovieId', 'showMoviePrice', 'showMovieRating', 'showMovieViews',
+                            'updatedAt'
+                          ])) ||
+                         ((existing().isPublic == true || ('inviteCode' in existing() && existing().inviteCode != '')) &&
+                          !(request.auth.uid in existing().memberUids) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'pendingMemberUids', 'updatedAt']) &&
+                          ((request.auth.uid in incoming().memberUids && incoming().memberUids.size() == existing().memberUids.size() + 1) ||
+                           (request.auth.uid in incoming().pendingMemberUids))) ||
+                         (request.auth.uid in existing().memberUids &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'adminUids', 'updatedAt']) &&
+                          !(request.auth.uid in incoming().memberUids) &&
+                          !(request.auth.uid in incoming().adminUids))
+                       );
+      allow delete: if isAdmin() || (isSignedIn() && (existing().ownerId == request.auth.uid || existing().createdBy == request.auth.uid || (existing().chatType == 'DIRECT' && request.auth.uid in existing().memberUids)));
+
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && (isChatMember(chatId) || isAdmin());
+        allow create: if isSignedIn() && (isChatMember(chatId) || isAdmin()) && isValidRelayMessage(incoming(), chatId);
+        allow update: if isSignedIn() &&
+                         (isChatMember(chatId) || isAdmin()) &&
+                         incoming().senderId == existing().senderId &&
+                         incoming().chatId == existing().chatId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'readByUids', 'receivedByUids', 'deliveryState',
+                           'viewOnceOpenedBy', 'mediaCleared', 'ciphertextB64', 'text',
+                           'screenshotAlertBy', 'reactions', 'reactionEmoji', 'reactionCount', 'pollVotes',
+                           'edited', 'isEdited', 'isDeleted', 'editedAt', 'disappearAtMs', 'updatedAt'
+                         ]) &&
+                         (incoming().ciphertextB64 == existing().ciphertextB64 || incoming().ciphertextB64 == 'VIEWED' || existing().senderId == request.auth.uid) &&
+                         ((!incoming().diff(existing()).affectedKeys().hasAny(['edited', 'isEdited', 'isDeleted', 'editedAt', 'disappearAtMs', 'text'])) || existing().senderId == request.auth.uid || isAdmin());
+        allow delete: if isAdmin() ||
+                         (isSignedIn() && (
+                           existing().senderId == request.auth.uid ||
+                           (isChatMember(chatId) && (
+                             get(/databases/$(database)/documents/chats/$(chatId)).data.ownerId == request.auth.uid ||
+                             existing().deliveryState in ['DELIVERED', 'READ'] ||
+                             ('receivedByUids' in existing() && request.auth.uid in existing().receivedByUids)
+                           ))
+                         ));
+      }
+
+      match /pendingPosts/{postId} {
+        allow get, list: if isSignedIn() && (isChatMember(chatId) || isAdmin());
+        allow create: if isSignedIn() && isChatMember(chatId) && incoming().authorId == request.auth.uid && incoming().chatId == chatId;
+        allow update: if isSignedIn() && isChatMember(chatId) && (isChatAdmin(get(/databases/$(database)/documents/chats/$(chatId)).data) || isAdmin());
+        allow delete: if isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /universalMessages/{messageId} {
+      allow read: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create: if isSignedIn() && isValidUniversalMessage(incoming());
+      allow update, delete: if isAdmin() || (isSignedIn() && existing().senderId == request.auth.uid);
+    }
+
+    match /chatRequests/{requestId} {
+      allow get, list: if isSignedIn() && (request.auth.uid in existing().participantUids || isAdmin());
+      allow create: if isSignedIn() &&
+                       incoming().fromUid == request.auth.uid &&
+                       incoming().participantUids is list &&
+                       request.auth.uid in incoming().participantUids &&
+                       incoming().status == 'PENDING' &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       request.auth.uid in existing().participantUids &&
+                       incoming().fromUid == existing().fromUid &&
+                       incoming().toUid == existing().toUid &&
+                       incoming().participantUids == existing().participantUids &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                       incoming().status in ['PENDING', 'APPROVED', 'DECLINED'];
+      allow delete: if isSignedIn() && (request.auth.uid in existing().participantUids || isAdmin());
+    }
+
+    match /statuses/{statusId} {
+      allow read: if isSignedIn() && (existing().active == true || existing().userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       isValidString(incoming().caption, 0, 500) &&
+                       incoming().active == true &&
+                       incoming().expiresAt is timestamp &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'caption', 'overlayText', 'overlayColorHex', 'bgColorHex', 'active', 'updatedAt'
+                          ])) ||
+                         (existing().userId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'caption', 'overlayText', 'overlayColorHex', 'bgColorHex', 'feeling',
+                            'songTitle', 'songArtist', 'songTrackId', 'songPreviewUrl',
+                            'songArtworkUrl', 'songStartMs', 'musicVolume', 'videoVolume',
+                            'mediaUrl', 'active', 'updatedAt'
+                          ])) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'viewerUids', 'viewerTimes', 'likedByUids', 'likeCount', 'updatedAt'
+                         ])
+                       );
+      allow delete: if isOwner(existing().userId) || isAdmin();
+    }
+
+    match /announcements/{annId} {
+      allow read: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /appReleases/{relId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /appConfig/{docId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /cinemaApplications/{appId} {
+      allow get, list: if isSignedIn() && (existing().applicantUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && incoming().applicantUid == request.auth.uid && incoming().status == 'PENDING';
+      allow update, delete: if isAdmin();
+    }
+
+    match /cinemaMovies/{movieId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && (isAdmin() || existing().uploaderId == request.auth.uid);
+    }
+
+    match /cinemaReports/{reportId} {
+      allow get, list: if isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && incoming().reporterId == request.auth.uid && incoming().status == 'OPEN';
+      allow update, delete: if isAdmin();
+    }
+
+    match /ozara_config/{docId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email.lower() == 'davisikoba3@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    match /ozara_ads/{docId} {
+      allow get, list: if isSignedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['banners', 'updatedAt']) &&
+        incoming().enabled == existing().enabled &&
+        incoming().autoPlay == existing().autoPlay &&
+        incoming().slideDuration == existing().slideDuration &&
+        incoming().showTo == existing().showTo &&
+        incoming().banners is list &&
+        incoming().banners.size() == existing().banners.size() &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time
+      );
+    }
+
+    match /fcmDevices/{userId} {
+      allow get: if isOwner(userId) || isBossAdmin();
+      allow list: if isBossAdmin();
+      allow create: if isOwner(userId) &&
+                       incoming().userId == userId &&
+                       incoming().fcmToken is string &&
+                       incoming().fcmToken.size() <= 4096 &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().fcmToken is string &&
+                       incoming().fcmToken.size() <= 4096 &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isOwner(userId) || isBossAdmin();
+    }
+
+    match /ozara_trending_videos/{videoId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       (isAdmin() || incoming().uploaderUid == request.auth.uid) &&
+                       incoming().youtubeVideoId is string &&
+                       isValidString(incoming().title, 1, 220);
+      allow update: if isAdmin() ||
+                       (isSignedIn() && (
+                         existing().uploaderUid == request.auth.uid ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'viewsCount', 'likesCount', 'commentsCount',
+                           'sharesCount', 'likedByUids', 'comments'
+                         ])
+                       ));
+      allow delete: if isAdmin() || (isSignedIn() && existing().uploaderUid == request.auth.uid);
+    }
+
+    match /calls/{callId} {
+      allow get, list: if isSignedIn() &&
+                          (request.auth.uid == existing().callerId ||
+                           request.auth.uid == existing().receiverId ||
+                           isAdmin());
+      allow create: if isSignedIn() &&
+                       incoming().callerId == request.auth.uid &&
+                       incoming().receiverId is string &&
+                       incoming().receiverId.size() > 0 &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time;
+      allow update: if isSignedIn() &&
+                       (request.auth.uid == existing().callerId ||
+                        request.auth.uid == existing().receiverId ||
+                        isAdmin()) &&
+                       incoming().callerId == existing().callerId &&
+                       incoming().receiverId == existing().receiverId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+
+      match /candidates/{candId} {
+        allow get, list: if isSignedIn() && (
+          get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid ||
+          get(/databases/$(database)/documents/calls/$(callId)).data.receiverId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isSignedIn() &&
+                         incoming().senderId == request.auth.uid &&
+                         (get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid ||
+                          get(/databases/$(database)/documents/calls/$(callId)).data.receiverId == request.auth.uid);
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /ozara_shop_products/{productId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       (isAdmin() || incoming().sellerUid == request.auth.uid) &&
+                       isValidString(incoming().title, 1, 140) &&
+                       incoming().priceUgx is int &&
+                       incoming().priceUgx >= 0;
+      allow update: if isAdmin() ||
+                       (isSignedIn() && (
+                         existing().sellerUid == request.auth.uid ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'viewsCount', 'likesCount', 'likedByUids'
+                         ])
+                       ));
+      allow delete: if isAdmin() || (isSignedIn() && existing().sellerUid == request.auth.uid);
+    }
+
+    match /ozara_shop_stores/{storeId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       (isAdmin() || incoming().ownerUid == request.auth.uid) &&
+                       isValidString(incoming().storeName, 1, 80);
+      allow update: if isAdmin() ||
+                       (isSignedIn() && (
+                         existing().ownerUid == request.auth.uid ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['followersUids'])
+                       ));
+      allow delete: if isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid);
+    }
+
+    match /stats/{statId} {
+      allow get: if isSignedIn();
+      allow create, update: if isSignedIn() && statId == 'global';
+      allow delete: if isBossAdmin();
+    }
+
+    match /watchTogetherRooms/{roomId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       incoming().hostId == request.auth.uid &&
+                       isValidString(incoming().roomCode, 4, 24) &&
+                       isValidString(incoming().channelId, 1, 120) &&
+                       incoming().participantUids is list &&
+                       request.auth.uid in incoming().participantUids &&
+                       incoming().active is bool &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       incoming().hostId == existing().hostId &&
+                       incoming().roomCode == existing().roomCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         existing().hostId == request.auth.uid ||
+                         isAdmin() ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['participantUids', 'updatedAt'])
+                       );
+      allow delete: if isAdmin() || (isSignedIn() && existing().hostId == request.auth.uid);
+
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() &&
+                         incoming().roomId == roomId &&
+                         incoming().senderId == request.auth.uid &&
+                         isValidString(incoming().senderName, 1, 60) &&
+                         isValidString(incoming().text, 0, 1000) &&
+                         (!('reaction' in incoming()) || isValidString(incoming().reaction, 0, 16)) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+        allow delete: if isAdmin() || (isSignedIn() && existing().senderId == request.auth.uid);
+      }
+    }
+
+    match /ozara_blocked_links/{ruleId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isBossAdmin();
+    }
+
+    match /ozara_link_events/{eventId} {
+      allow get, list, update, delete: if isBossAdmin();
+      allow create: if isSignedIn() &&
+                       incoming().reporterUid == request.auth.uid &&
+                       incoming().keys().hasAll(['url', 'host', 'action', 'source', 'reporterUid', 'createdAt']) &&
+                       isValidString(incoming().url, 1, 400) &&
+                       isValidString(incoming().host, 1, 200) &&
+                       incoming().action in ['BLOCKED', 'SUSPENDED', 'MONITORED'] &&
+                       isValidString(incoming().source, 1, 32) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time;
+    }
+
+    match /adminAuditLogs/{logId} {
+      allow read, write: if isBossAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isBossAdmin();
+    }
+  }
+}

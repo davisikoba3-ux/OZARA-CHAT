@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/miniAudioPlayerBar"
+        layout="@layout/view_mini_audio_player" />
+
+    <FrameLayout
+        android:id="@+id/tvFragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/ozara_black" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1dp"
+        android:background="@color/ozara_divider" />
+
+    <!-- Bottom Navigation 56dp Black (Chats / Calls / Updates / Tools) -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/tvBottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_black"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemIconSize="@dimen/_22dp"
+        app:itemIconTint="@color/selector_bottom_nav"
+        app:itemTextAppearanceActive="@style/OzaraBottomNavTextAppearance"
+        app:itemTextAppearanceInactive="@style/OzaraBottomNavTextAppearance"
+        app:itemTextColor="@color/selector_bottom_nav"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_bottom_nav" />
+</LinearLayout>

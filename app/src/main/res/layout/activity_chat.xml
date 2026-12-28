@@ -1,0 +1,897 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/miniAudioPlayerBar"
+        layout="@layout/view_mini_audio_player" />
+
+    <!-- Normal Chat AppBar 56dp -->
+    <LinearLayout
+        android:id="@+id/chatAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingEnd="@dimen/_4dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@android:string/cancel"
+            android:src="@drawable/ic_back_24"
+            app:tint="@color/ozara_white" />
+
+        <FrameLayout
+            android:id="@+id/headerAvatarTap"
+            android:layout_width="@dimen/_40dp"
+            android:layout_height="@dimen/_40dp">
+
+            <TextView
+                android:id="@+id/tvHeaderInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_circle_blue"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_16sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgHeaderAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/OzaraCircleImageStyle" />
+
+            <View
+                android:id="@+id/headerOnlineDot"
+                android:layout_width="@dimen/_10dp"
+                android:layout_height="@dimen/_10dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_online_dot_blue" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/headerTitleGroup"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_10dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/icHeaderSecret"
+                    android:layout_width="@dimen/_16dp"
+                    android:layout_height="@dimen/_16dp"
+                    android:layout_marginEnd="@dimen/_4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_lock_16"
+                    android:visibility="gone"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <TextView
+                    android:id="@+id/tvPeerName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_16sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/ivHeaderVerified"
+                    android:layout_width="@dimen/_16dp"
+                    android:layout_height="@dimen/_16dp"
+                    android:layout_marginStart="@dimen/_4dp"
+                    android:contentDescription="Verified account"
+                    android:src="@drawable/ic_bluetick_verified_16"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/icHeaderTimer"
+                    android:layout_width="@dimen/_14dp"
+                    android:layout_height="@dimen/_14dp"
+                    android:layout_marginStart="@dimen/_4dp"
+                    android:contentDescription="Disappearing messages active"
+                    android:src="@drawable/ic_timer_16"
+                    android:visibility="gone"
+                    app:tint="@color/ozara_blue_light" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvPeerStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/roboto"
+                android:maxLines="1"
+                android:textColor="@color/ozara_blue_primary"
+                android:textSize="@dimen/_12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnVideoCall"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Video call"
+            android:src="@drawable/ic_videocam_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnVoiceCall"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Voice call"
+            android:src="@drawable/ic_call_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnChatMore"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Menu"
+            android:src="@drawable/ic_more_vert_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- Long-Press Selection Contextual Bar 56dp -->
+    <LinearLayout
+        android:id="@+id/selectionAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_56dp"
+        android:background="@color/ozara_dark_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingEnd="@dimen/_4dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/btnCancelSelect"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Clear selection"
+            android:src="@drawable/ic_back_24"
+            app:tint="@color/ozara_white" />
+
+        <TextView
+            android:id="@+id/tvSelectCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_12dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/roboto"
+            android:text="1"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_16sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnSelectCopy"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Copy"
+            android:src="@drawable/ic_copy_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnSelectForward"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Forward"
+            android:src="@drawable/ic_forward_24"
+            app:tint="@color/ozara_white" />
+
+        <ImageButton
+            android:id="@+id/btnSelectDelete"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Delete"
+            android:src="@drawable/ic_delete_24"
+            app:tint="@color/ozara_error_red" />
+    </LinearLayout>
+
+    <!-- Smart In-Chat Search Bar 48dp with Match Counter & Prev/Next -->
+    <LinearLayout
+        android:id="@+id/inChatSearchBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_48dp"
+        android:layout_marginHorizontal="@dimen/_8dp"
+        android:layout_marginVertical="@dimen/_4dp"
+        android:background="@drawable/bg_input_bar_28"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/_14dp"
+        android:paddingEnd="@dimen/_4dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="@dimen/_20dp"
+            android:layout_height="@dimen/_20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_search_24"
+            app:tint="@color/ozara_blue_light" />
+
+        <EditText
+            android:id="@+id/etInChatSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_8dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:fontFamily="@font/roboto"
+            android:hint="Search messages..."
+            android:singleLine="true"
+            android:textColor="@color/ozara_white"
+            android:textColorHint="@color/ozara_blue_light"
+            android:textSize="@dimen/_14sp" />
+
+        <TextView
+            android:id="@+id/tvSearchMatchCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:paddingHorizontal="@dimen/_6dp"
+            android:text="0"
+            android:textColor="@color/ozara_blue_light"
+            android:textSize="@dimen/_12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnSearchPrev"
+            android:layout_width="@dimen/_36dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:text="▲"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_12sp" />
+
+        <TextView
+            android:id="@+id/btnSearchNext"
+            android:layout_width="@dimen/_36dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:text="▼"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_12sp" />
+
+        <ImageButton
+            android:id="@+id/btnCloseInChatSearch"
+            android:layout_width="@dimen/_40dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Close"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_blue_light" />
+    </LinearLayout>
+
+    <!-- Pinned Message Bar 48dp with 2dp Blue left border + Unpin X -->
+    <LinearLayout
+        android:id="@+id/pinnedMessageBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_48dp"
+        android:background="@color/ozara_dark_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="@dimen/_2dp"
+            android:layout_height="match_parent"
+            android:background="@color/ozara_blue_primary" />
+
+        <ImageView
+            android:layout_width="@dimen/_16dp"
+            android:layout_height="@dimen/_16dp"
+            android:layout_marginStart="@dimen/_12dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_pin_16"
+            app:tint="@color/ozara_blue_primary" />
+
+        <TextView
+            android:id="@+id/tvPinnedMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="1"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_13sp" />
+
+        <ImageButton
+            android:id="@+id/btnUnpinMessage"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Unpin message"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_white_60" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1dp"
+        android:background="@color/ozara_divider" />
+
+    <!-- Wallpaper-backed Messages Stage -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/ozara_black">
+
+        <ImageView
+            android:id="@+id/ivChatWallpaper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/wp_wa_doodle_dark" />
+
+        <View
+            android:id="@+id/viewWallpaperDim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#00000000" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMessages"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:clipToPadding="false"
+            android:paddingVertical="@dimen/_8dp" />
+
+        <!-- Floating Scroll-to-Bottom Button -->
+        <FrameLayout
+            android:id="@+id/fabScrollBottom"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="@dimen/_12dp"
+            android:layout_marginBottom="@dimen/_12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/_40dp"
+                android:layout_height="@dimen/_40dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_dark_card_16"
+                android:contentDescription="Scroll to latest"
+                android:elevation="@dimen/_4dp"
+                android:padding="@dimen/_8dp"
+                android:rotation="90"
+                android:src="@drawable/ic_chevron_right_20"
+                app:tint="@color/ozara_white" />
+        </FrameLayout>
+
+        <!-- Typing Indicator Bubble -->
+        <LinearLayout
+            android:id="@+id/typingIndicatorBubble"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_32dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="@dimen/_12dp"
+            android:layout_marginBottom="@dimen/_8dp"
+            android:background="@drawable/bg_bubble_other"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/dot1"
+                android:layout_width="@dimen/_6dp"
+                android:layout_height="@dimen/_6dp"
+                android:background="@drawable/bg_dot_blue_6" />
+
+            <View
+                android:id="@+id/dot2"
+                android:layout_width="@dimen/_6dp"
+                android:layout_height="@dimen/_6dp"
+                android:layout_marginHorizontal="@dimen/_4dp"
+                android:background="@drawable/bg_dot_blue_6" />
+
+            <View
+                android:id="@+id/dot3"
+                android:layout_width="@dimen/_6dp"
+                android:layout_height="@dimen/_6dp"
+                android:background="@drawable/bg_dot_blue_6" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Reply Preview Bar: 44dp H, 12dp Radius, 4dp Blue Left Border, 32dp SN Avatar, 12sp subtitle, Close X -->
+    <LinearLayout
+        android:id="@+id/replyPreviewBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_16dp"
+        android:layout_marginTop="@dimen/_4dp"
+        android:background="@drawable/bg_dark_card_12"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/_44dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="@dimen/_4dp"
+            android:layout_height="match_parent"
+            android:background="@color/ozara_blue_primary" />
+
+        <TextView
+            android:id="@+id/tvReplyAvatar"
+            android:layout_width="@dimen/_32dp"
+            android:layout_height="@dimen/_32dp"
+            android:layout_marginStart="@dimen/_12dp"
+            android:background="@drawable/bg_circle_blue"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="SN"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_10dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/_4dp">
+
+            <TextView
+                android:id="@+id/tvReplySender"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto"
+                android:maxLines="1"
+                android:textColor="@color/ozara_blue_primary"
+                android:textSize="@dimen/_12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvReplyText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/roboto"
+                android:maxLines="1"
+                android:textColor="@color/ozara_text_grey"
+                android:textSize="@dimen/_12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnCancelReply"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Cancel reply"
+            android:padding="@dimen/_12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close_24"
+            app:tint="@color/ozara_text_grey" />
+    </LinearLayout>
+
+    <!-- User Bot Inline Commands Bar -->
+    <LinearLayout
+        android:id="@+id/botCommandsBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_8dp"
+        android:paddingTop="@dimen/_4dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnBotCmdMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_40dp"
+            android:background="@drawable/bg_blue_button_20"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:text="Commands"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnBotInlinePoll"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40dp"
+            android:layout_marginStart="@dimen/_8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_black_white_border_12"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="/poll"
+            android:textColor="@color/ozara_blue_primary"
+            android:textSize="@dimen/_13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnBotInlineSchedule"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40dp"
+            android:layout_marginStart="@dimen/_8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_black_white_border_12"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="/schedule"
+            android:textColor="@color/ozara_blue_primary"
+            android:textSize="@dimen/_13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Optional Quick Formatting Strip -->
+    <LinearLayout
+        android:id="@+id/formattingStrip"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_40dp"
+        android:layout_marginHorizontal="@dimen/_8dp"
+        android:layout_marginTop="@dimen/_4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnFmtBold"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_36dp"
+            android:layout_marginEnd="@dimen/_6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_dark_card_12"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="B"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnFmtItalic"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_36dp"
+            android:layout_marginEnd="@dimen/_6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_dark_card_12"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="I"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_14sp"
+            android:textStyle="italic" />
+
+        <TextView
+            android:id="@+id/btnFmtStrike"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_36dp"
+            android:layout_marginEnd="@dimen/_6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_dark_card_12"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="~S~"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_13sp" />
+
+        <TextView
+            android:id="@+id/btnFmtCode"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_36dp"
+            android:layout_marginEnd="@dimen/_6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_dark_card_12"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:text="&lt;/&gt;"
+            android:textColor="@color/ozara_blue_light"
+            android:textSize="@dimen/_12sp" />
+
+        <TextView
+            android:id="@+id/btnQuickReplies"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_36dp"
+            android:background="@drawable/bg_dark_card_12"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:text="Quick"
+            android:textColor="@color/ozara_blue_primary"
+            android:textSize="@dimen/_12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Bottom Live Voice Recording Bar: 64dp Black, Red dot + 24dp Waveform + Timer + Slide to Cancel + 44dp Send -->
+    <LinearLayout
+        android:id="@+id/voiceRecordingBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_64dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_56dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_input_bar_28"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/_4dp"
+            android:paddingEnd="@dimen/_12dp">
+
+            <ImageButton
+                android:id="@+id/btnCancelVoiceRec"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Cancel recording"
+                android:src="@drawable/ic_delete_24"
+                app:tint="@color/ozara_error_red" />
+
+            <View
+                android:id="@+id/voiceRecPulseDot"
+                android:layout_width="@dimen/_8dp"
+                android:layout_height="@dimen/_8dp"
+                android:background="@drawable/bg_dot_red_8" />
+
+            <TextView
+                android:id="@+id/tvVoiceRecTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_8dp"
+                android:fontFamily="@font/roboto"
+                android:text="00:00"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/waveformBarsContainer"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_24dp"
+                android:layout_marginHorizontal="@dimen/_8dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto"
+                android:text="Slide to Cancel"
+                android:textColor="@color/ozara_text_grey"
+                android:textSize="@dimen/_11sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnSendVoiceRec"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:layout_marginStart="@dimen/_12dp"
+            android:background="@drawable/bg_send_button_22"
+            android:contentDescription="Send voice note"
+            android:padding="@dimen/_12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_send_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- Bottom WhatsApp-Style Single-Line Input Bar: 64dp H, 16dp Padding, 12dp Gap -->
+    <LinearLayout
+        android:id="@+id/normalInputBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_64dp"
+        android:background="@color/ozara_black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_16dp">
+
+        <!-- 56dp Pill (#16161E, 28dp Radius, 1dp #1A1A1E Border) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_56dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_input_bar_28"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_4dp">
+
+            <ImageButton
+                android:id="@+id/btnEmojiToggle"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Emoji"
+                android:padding="@dimen/_12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_emoji_24"
+                app:tint="@color/ozara_purple_accent" />
+
+            <EditText
+                android:id="@+id/etMessageInput"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="@font/roboto"
+                android:hint="@string/message_hint"
+                android:imeOptions="actionSend"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/_4dp"
+                android:singleLine="true"
+                android:textColor="@color/ozara_white"
+                android:textColorHint="@color/ozara_text_grey"
+                android:textSize="@dimen/_13sp" />
+
+            <ImageButton
+                android:id="@+id/btnAttachPaperclip"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Attach"
+                android:padding="@dimen/_12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_attach_24"
+                app:tint="@color/ozara_text_grey" />
+
+            <ImageButton
+                android:id="@+id/btnInputCamera"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Camera"
+                android:padding="@dimen/_12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_camera_24"
+                app:tint="@color/ozara_text_grey" />
+        </LinearLayout>
+
+        <!-- Outside Right 12dp Gap: 44x44dp Gradient Mic / Send Button -->
+        <ImageButton
+            android:id="@+id/btnSendOrMic"
+            android:layout_width="@dimen/_48dp"
+            android:layout_height="@dimen/_48dp"
+            android:layout_marginStart="@dimen/_12dp"
+            android:background="@drawable/bg_send_button_22"
+            android:contentDescription="Send or Voice"
+            android:padding="@dimen/_12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_mic_24"
+            app:tint="@color/ozara_white" />
+    </LinearLayout>
+
+    <!-- In-App 3-Tab Emoji / Sticker / Animated Tray -->
+    <LinearLayout
+        android:id="@+id/emojiKeyboardPanel"
+        android:layout_width="match_parent"
+        android:layout_height="304dp"
+        android:background="@color/ozara_dark_card"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Top Mode Tabs: Emojis | Stickers | Animated -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48dp"
+            android:background="@color/ozara_black"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_12dp">
+
+            <TextView
+                android:id="@+id/trayTabEmoji"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_36dp"
+                android:layout_marginEnd="@dimen/_6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tv_chip_selected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:text="Emojis"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trayTabSticker"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_36dp"
+                android:layout_marginEnd="@dimen/_6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tv_chip_unselected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:text="Stickers"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trayTabGif"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_36dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tv_chip_unselected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:text="Animated ✨"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/emojiTabsScroll"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@color/ozara_black"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/emojiTabsRow"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_8dp" />
+        </HorizontalScrollView>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1dp"
+            android:background="@color/ozara_divider" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <GridLayout
+                android:id="@+id/emojiGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="7"
+                android:padding="@dimen/_8dp" />
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>

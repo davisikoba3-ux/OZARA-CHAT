@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bold geometric White O inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,23C36.9,23 23,36.9 23,54s13.9,31 31,31c4.1,0 8,-0.8 11.5,-2.2V70c-3.3,2 -7.3,3.1 -11.5,3.1 -10.5,0 -19.1,-8.6 -19.1,-19.1S43.5,34.9 54,34.9 73.1,43.5 73.1,54c0,2.7 -0.5,5.3 -1.6,7.6h12.3c0.7,-2.4 1.2,-5 1.2,-7.6 0,-17.1 -13.9,-31 -31,-31z" />
+    <!-- Electric Blue '+' at bottom-right -->
+    <path
+        android:fillColor="#FF2196F3"
+        android:pathData="M67.5,58h9v9.5h9.5v9h-9.5V86h-9v-9.5H58v-9h9.5V58z" />
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_chats">Mazungumzo</string>
+    <string name="tab_calls">Simu</string>
+    <string name="tab_updates">Habari</string>
+    <string name="tab_tools">Zana</string>
+    <string name="search_global_hint">Tafuta mazungumzo, chaneli, ujumbe...</string>
+    <string name="new_chat">Mazungumzo mapya</string>
+    <string name="new_group">Kikundi kipya</string>
+    <string name="new_channel">Chaneli mpya</string>
+    <string name="message_hint">Andika ujumbe</string>
+    <string name="status_online">Mtandaoni</string>
+    <string name="status_typing">Anaandika...</string>
+    <string name="deleted_message_text">Ujumbe huu ulifutwa</string>
+    <string name="edited_label">Imehaririwa</string>
+    <string name="forwarded_label">Imesambazwa</string>
+    <string name="settings_title">Mipangilio</string>
+    <string name="drawer_tv">Tazama TV</string>
+    <string name="drawer_browser">Kivinjari</string>
+    <string name="drawer_profile">Wasifu wangu</string>
+    <string name="drawer_settings">Mipangilio</string>
+    <string name="drawer_signout">Ondoka</string>
+    <string name="no_internet_toast">Hakuna mtandao</string>
+    <string name="my_status">Hali yangu</string>
+    <string name="tap_to_add_status">Gusa kuongeza hali mpya</string>
+</resources>

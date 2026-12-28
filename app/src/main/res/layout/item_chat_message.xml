@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/_4dp">
+
+    <!-- Date Chip -->
+    <TextView
+        android:id="@+id/tvDateChip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/_16dp"
+        android:layout_marginBottom="@dimen/_8dp"
+        android:background="@drawable/bg_date_chip_8"
+        android:fontFamily="@font/roboto"
+        android:paddingHorizontal="@dimen/_8dp"
+        android:paddingVertical="@dimen/_6dp"
+        android:textColor="@color/ozara_white"
+        android:textSize="@dimen/_12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- Selection highlight row wrapper -->
+    <FrameLayout
+        android:id="@+id/rowWrapper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:id="@+id/bubbleBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8dp"
+            android:background="@drawable/bg_bubble_mine"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:paddingVertical="@dimen/_8dp">
+
+            <!-- Forwarded Label 12sp -->
+            <LinearLayout
+                android:id="@+id/forwardedRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/_12dp"
+                    android:layout_height="@dimen/_12dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_forward_24"
+                    app:tint="@color/ozara_blue_light" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4dp"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/forwarded_label"
+                    android:textColor="@color/ozara_blue_light"
+                    android:textSize="@dimen/_12sp"
+                    android:textStyle="italic" />
+            </LinearLayout>
+
+            <!-- Sender Name in Group/Channel -->
+            <TextView
+                android:id="@+id/tvSenderName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_2dp"
+                android:fontFamily="@font/roboto"
+                android:textColor="@color/ozara_blue_light"
+                android:textSize="@dimen/_12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Swipe-to-Reply Quote Box -->
+            <LinearLayout
+                android:id="@+id/replyQuoteBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_6dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:orientation="horizontal"
+                android:padding="@dimen/_6dp"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="@dimen/_2dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvQuoteSender"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvQuoteText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/roboto"
+                        android:maxLines="2"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Image / Video Media Bubble 260dp max width, 16dp rounded corners -->
+            <FrameLayout
+                android:id="@+id/mediaCard"
+                android:layout_width="@dimen/_240dp"
+                android:layout_height="@dimen/_180dp"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:visibility="gone">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/imgAttachment"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Media attachment"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/OzaraRounded16ImageStyle" />
+
+                <TextView
+                    android:id="@+id/tvMediaHdBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="@dimen/_8dp"
+                    android:background="@drawable/bg_media_badge_8"
+                    android:fontFamily="@font/roboto"
+                    android:paddingHorizontal="@dimen/_8dp"
+                    android:paddingVertical="@dimen/_2dp"
+                    android:text="HD"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/btnMediaPlayOverlay"
+                    android:layout_width="@dimen/_48dp"
+                    android:layout_height="@dimen/_48dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circle_blue"
+                    android:contentDescription="Play video"
+                    android:padding="@dimen/_12dp"
+                    android:src="@drawable/ic_play_24"
+                    android:visibility="gone"
+                    app:tint="@color/ozara_white" />
+
+                <TextView
+                    android:id="@+id/tvMediaDurationBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="@dimen/_8dp"
+                    android:layout_marginBottom="@dimen/_8dp"
+                    android:background="@drawable/bg_media_badge_8"
+                    android:fontFamily="@font/roboto"
+                    android:paddingHorizontal="@dimen/_6dp"
+                    android:paddingVertical="@dimen/_2dp"
+                    android:text="00:42"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <ProgressBar
+                    android:id="@+id/videoBubbleProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_3dp"
+                    android:layout_gravity="bottom"
+                    android:max="100"
+                    android:progress="35"
+                    android:progressTint="@color/ozara_blue_primary"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- Sticker 128dp x 128dp -->
+            <ImageView
+                android:id="@+id/imgSticker"
+                android:layout_width="@dimen/_128dp"
+                android:layout_height="@dimen/_128dp"
+                android:contentDescription="Sticker"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <!-- Animated Emoji Card -->
+            <LinearLayout
+                android:id="@+id/animatedEmojiCard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvAnimatedEmojiBig"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:textSize="60sp" />
+
+                <TextView
+                    android:id="@+id/tvAnimatedEmojiTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_media_badge_8"
+                    android:fontFamily="@font/roboto"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Document Card 200dp x 64dp -->
+            <LinearLayout
+                android:id="@+id/docCard"
+                android:layout_width="@dimen/_200dp"
+                android:layout_height="@dimen/_64dp"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/_8dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/_40dp"
+                    android:layout_height="@dimen/_40dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_folder_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvDocName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/roboto"
+                        android:maxLines="1"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_14sp" />
+
+                    <TextView
+                        android:id="@+id/tvDocSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Voice Note 220dp width -->
+            <LinearLayout
+                android:id="@+id/voiceCard"
+                android:layout_width="@dimen/_220dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageButton
+                    android:id="@+id/btnPlayVoice"
+                    android:layout_width="@dimen/_48dp"
+                    android:layout_height="@dimen/_48dp"
+                    android:background="@drawable/bg_circle_blue_20"
+                    android:contentDescription="Play voice note"
+                    android:src="@drawable/ic_play_24"
+                    app:tint="@color/ozara_white" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <ProgressBar
+                        android:id="@+id/voiceWaveformBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/_24dp"
+                        android:max="100"
+                        android:progress="45"
+                        android:progressTint="@color/ozara_white" />
+
+                    <TextView
+                        android:id="@+id/tvVoiceDuration"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:text="0:14"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/ivVoiceMic"
+                    android:layout_width="@dimen/_16dp"
+                    android:layout_height="@dimen/_16dp"
+                    android:layout_marginStart="@dimen/_6dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_mic_24"
+                    app:tint="@color/ozara_white" />
+            </LinearLayout>
+
+            <!-- Contact Card 64dp -->
+            <LinearLayout
+                android:id="@+id/contactCard"
+                android:layout_width="@dimen/_220dp"
+                android:layout_height="@dimen/_64dp"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/_8dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/_48dp"
+                    android:layout_height="@dimen/_48dp"
+                    android:background="@drawable/bg_circle_blue"
+                    android:contentDescription="@null"
+                    android:padding="@dimen/_10dp"
+                    android:src="@drawable/ic_person_24"
+                    app:tint="@color/ozara_white" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvContactName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:textColor="@color/ozara_white"
+                        android:textSize="@dimen/_15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvContactNumber"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Location Card 240dp x 160dp -->
+            <LinearLayout
+                android:id="@+id/locationCard"
+                android:layout_width="@dimen/_240dp"
+                android:layout_height="@dimen/_160dp"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/_12dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/_32dp"
+                    android:layout_height="@dimen/_32dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_location_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <TextView
+                    android:id="@+id/tvLocationAddress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8dp"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_13sp" />
+            </LinearLayout>
+
+            <!-- Poll / Quiz Container -->
+            <LinearLayout
+                android:id="@+id/pollContainer"
+                android:layout_width="@dimen/_240dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <!-- Link Preview Card 240dp -->
+            <LinearLayout
+                android:id="@+id/linkPreviewCard"
+                android:layout_width="@dimen/_240dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4dp"
+                android:layout_marginBottom="@dimen/_4dp"
+                android:background="@drawable/bg_dark_card_12"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_40dp"
+                    android:background="@drawable/bg_ozara_tv_stage"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/_10dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/_20dp"
+                        android:layout_height="@dimen/_20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_browser_24"
+                        app:tint="@color/ozara_blue_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8dp"
+                        android:fontFamily="@font/roboto"
+                        android:text="WEB LINK PREVIEW"
+                        android:textColor="@color/ozara_blue_light"
+                        android:textSize="@dimen/_11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvLinkTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/roboto"
+                    android:paddingHorizontal="@dimen/_8dp"
+                    android:paddingTop="@dimen/_6dp"
+                    android:text="Open in OZARA+ Browser"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLinkUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/roboto"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/_8dp"
+                    android:paddingBottom="@dimen/_8dp"
+                    android:textColor="@color/ozara_blue_primary"
+                    android:textSize="@dimen/_12sp" />
+            </LinearLayout>
+
+            <!-- Main Message Text 13sp White, 18sp Line Height -->
+            <TextView
+                android:id="@+id/tvMessageText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp" />
+
+            <!-- Time + Ticks + Star + Edited + Channel Views -->
+            <LinearLayout
+                android:id="@+id/footerMetaRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="@dimen/_4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/icStarred"
+                    android:layout_width="@dimen/_16dp"
+                    android:layout_height="@dimen/_16dp"
+                    android:layout_marginEnd="@dimen/_4dp"
+                    android:contentDescription="Starred"
+                    android:src="@drawable/ic_star_16"
+                    android:visibility="gone"
+                    app:tint="@color/ozara_white" />
+
+                <ImageView
+                    android:id="@+id/icViewsEye"
+                    android:layout_width="@dimen/_16dp"
+                    android:layout_height="@dimen/_16dp"
+                    android:layout_marginEnd="@dimen/_2dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_eye_16"
+                    android:visibility="gone"
+                    app:tint="@color/ozara_blue_light" />
+
+                <TextView
+                    android:id="@+id/tvViewsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/_6dp"
+                    android:fontFamily="@font/roboto"
+                    android:textColor="@color/ozara_blue_light"
+                    android:textSize="@dimen/_12sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvEditedLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/_4dp"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/edited_label"
+                    android:textColor="@color/ozara_blue_light"
+                    android:textSize="@dimen/_11sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvMessageTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/roboto"
+                    android:textColor="@color/ozara_blue_light"
+                    android:textSize="@dimen/_10sp" />
+
+                <ImageView
+                    android:id="@+id/imgDeliveryTick"
+                    android:layout_width="@dimen/_14dp"
+                    android:layout_height="@dimen/_14dp"
+                    android:layout_marginStart="@dimen/_2dp"
+                    android:contentDescription="Status tick"
+                    android:src="@drawable/ic_tick_double_blue_14"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Reaction Pill 16dp emoji + 12sp count on #111111 Radius 12dp -->
+    <LinearLayout
+        android:id="@+id/reactionPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_16dp"
+        android:layout_marginTop="@dimen/_2dp"
+        android:background="@drawable/bg_dark_card_12"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_8dp"
+        android:paddingVertical="@dimen/_2dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvReactionEmoji"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/_16sp" />
+
+        <TextView
+            android:id="@+id/tvReactionCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_4dp"
+            android:fontFamily="@font/roboto"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_12sp" />
+    </LinearLayout>
+
+</LinearLayout>

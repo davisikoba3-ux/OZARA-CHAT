@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary V5 Pure Black + Blue/Purple/Pink Gradient Spec Palette -->
+    <color name="ozara_black">#FF000000</color>
+    <color name="ozara_surface">#FF0E0E11</color>
+    <color name="ozara_white">#FFFFFFFF</color>
+    <color name="ozara_white_60">#B3FFFFFF</color>
+    <color name="ozara_text_grey">#FF8A8A93</color>
+
+    <color name="ozara_blue_primary">#FF2A68FF</color>
+    <color name="ozara_purple_accent">#FF7B2DFF</color>
+    <color name="ozara_pink_accent">#FFFF3B8A</color>
+    <color name="ozara_blue_dark">#FF1B45B8</color>
+    <color name="ozara_cyan_accent">#FF00C2FF</color>
+    <color name="ozara_blue_light">#FF8A8A93</color>
+    <color name="ozara_blue_20">#332A68FF</color>
+    <color name="ozara_blue_40">#662A68FF</color>
+
+    <color name="ozara_dark_card">#FF16161E</color>
+    <color name="ozara_other_bubble">#FF202C33</color>
+    <color name="ozara_border">#FF1A1A1E</color>
+    <color name="ozara_divider">#FF1A1A1E</color>
+    <color name="ozara_vibe_border">#FF2A2A35</color>
+    <color name="ozara_seen_ring">#FF3A3F4A</color>
+
+    <color name="ozara_error_red">#FFFF3B4E</color>
+    <color name="ozara_call_green">#FF34C759</color>
+    <color name="ozara_switch_off_grey">#FF555555</color>
+    <color name="ozara_tick_grey">#FF8A8A93</color>
+    <color name="ozara_tick_grey_iphone">#FFA0A0A0</color>
+    <color name="ozara_tick_blue_iphone">#FF53BDEB</color>
+    <color name="ozara_status_yellow">#FFFFC107</color>
+    <color name="ozara_fire_orange">#FFFF7A18</color>
+
+    <!-- Standard aliases -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="blue_primary">#FF2A68FF</color>
+    <color name="blue_dark">#FF1B45B8</color>
+    <color name="blue_light">#FF8A8A93</color>
+    <color name="dark_card">#FF16161E</color>
+    <color name="divider_dark">#FF1A1A1E</color>
+    <color name="border_dark">#FF1A1A1E</color>
+    <color name="error_red">#FFFF3B4E</color>
+</resources>

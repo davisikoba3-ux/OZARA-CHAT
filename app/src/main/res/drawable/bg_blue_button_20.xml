@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="@color/ozara_blue_dark"
+                android:centerColor="#FF5B1FD6"
+                android:endColor="#FFD62E74"
+                android:type="linear" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="@color/ozara_blue_primary"
+                android:centerColor="@color/ozara_purple_accent"
+                android:endColor="@color/ozara_pink_accent"
+                android:type="linear" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</selector>

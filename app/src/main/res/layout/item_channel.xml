@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/channelCardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/_4dp"
+    android:layout_marginVertical="@dimen/_4dp"
+    android:background="@drawable/bg_tv_card_selector"
+    android:focusable="true"
+    android:focusableInTouchMode="false"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/_72dp"
+    android:orientation="horizontal"
+    android:padding="@dimen/_12dp">
+
+    <!-- Left Real Artwork / Channel Logo 72x72dp Radius 12dp -->
+    <FrameLayout
+        android:layout_width="@dimen/_72dp"
+        android:layout_height="@dimen/_72dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgChannelArt"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/live_badge"
+            android:scaleType="centerCrop"
+            android:src="@drawable/emblem_tv_broadcast"
+            app:shapeAppearanceOverlay="@style/OzaraRounded12ImageStyle" />
+
+        <LinearLayout
+            android:id="@+id/liveBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_20dp"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="@dimen/_4dp"
+            android:background="@drawable/bg_live_badge_4"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_6dp">
+
+            <View
+                android:id="@+id/liveBadgeDot"
+                android:layout_width="@dimen/_6dp"
+                android:layout_height="@dimen/_6dp"
+                android:background="@drawable/bg_dot_white_8" />
+
+            <TextView
+                android:id="@+id/tvLiveBadgeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_4dp"
+                android:fontFamily="@font/roboto"
+                android:text="@string/live_badge"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Center EPG Info: Name 14sp Bold White | Category Cyan | Now White 12sp -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_12dp"
+        android:layout_marginEnd="@dimen/_4dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvChannelName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="1"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvChannelCategory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="1"
+            android:textColor="@color/ozara_cyan_accent"
+            android:textSize="@dimen/_12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvChannelEpg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:textColor="@color/ozara_white"
+            android:textSize="@dimen/_12sp" />
+    </LinearLayout>
+
+    <!-- Right Quick Actions: White Record + White Cast (48dp touch targets) -->
+    <ImageButton
+        android:id="@+id/btnRowRecord"
+        android:layout_width="@dimen/_48dp"
+        android:layout_height="@dimen/_48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Record Live Channel"
+        android:padding="@dimen/_12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_record_24"
+        app:tint="@color/ozara_white" />
+
+    <ImageButton
+        android:id="@+id/btnRowCast"
+        android:layout_width="@dimen/_48dp"
+        android:layout_height="@dimen/_48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Cast Channel"
+        android:padding="@dimen/_12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_cast_24"
+        app:tint="@color/ozara_white" />
+</LinearLayout>

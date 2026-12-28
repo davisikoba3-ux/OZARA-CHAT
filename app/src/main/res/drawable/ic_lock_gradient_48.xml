@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M16,20v-5a8,8 0 0,1 16,0v5"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="16"
+                android:startY="7"
+                android:endX="32"
+                android:endY="20"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF2A68FF" />
+                <item android:offset="1.0" android:color="#FF7B2DFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M13,20h22a4,4 0 0,1 4,4v14a4,4 0 0,1 -4,4H13a4,4 0 0,1 -4,-4V24a4,4 0 0,1 4,-4z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="9"
+                android:startY="20"
+                android:endX="39"
+                android:endY="42"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF2A68FF" />
+                <item android:offset="0.55" android:color="#FF7B2DFF" />
+                <item android:offset="1.0" android:color="#FFFF3B8A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M24,28a3,3 0 0,1 1.5,5.6v3.4h-3v-3.4A3,3 0 0,1 24,28z" />
+</vector>

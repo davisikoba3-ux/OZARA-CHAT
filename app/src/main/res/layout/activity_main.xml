@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/miniAudioPlayerBar"
+            layout="@layout/view_mini_audio_player" />
+
+        <!-- Top Header 56dp Black: OZARA+ left | White TV + More right ONLY -->
+        <LinearLayout
+            android:id="@+id/topHeader"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_56dp"
+            android:background="@color/ozara_black"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/_16dp"
+            android:paddingEnd="@dimen/_4dp">
+
+            <TextView
+                android:id="@+id/tvAppLogo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/roboto"
+                android:text="@string/app_name"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_18sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnHeaderTv"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/drawer_tv"
+                android:src="@drawable/ic_tv_24"
+                app:tint="@color/ozara_white" />
+
+            <ImageButton
+                android:id="@+id/btnHeaderMore"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings_title"
+                android:src="@drawable/ic_more_vert_24"
+                app:tint="@color/ozara_white" />
+        </LinearLayout>
+
+        <!-- Search Bar triggered from More menu ONLY -->
+        <LinearLayout
+            android:id="@+id/searchBarContainer"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48dp"
+            android:layout_marginHorizontal="@dimen/_16dp"
+            android:layout_marginBottom="@dimen/_8dp"
+            android:background="@drawable/bg_input_bar_28"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/_24dp"
+                android:layout_height="@dimen/_24dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search_24"
+                app:tint="@color/ozara_text_grey" />
+
+            <EditText
+                android:id="@+id/etGlobalSearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_12dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="@font/roboto"
+                android:hint="@string/search_global_hint"
+                android:singleLine="true"
+                android:textColor="@color/ozara_white"
+                android:textColorHint="@color/ozara_text_grey"
+                android:textSize="@dimen/_13sp" />
+
+            <ImageButton
+                android:id="@+id/btnClearSearch"
+                android:layout_width="@dimen/_48dp"
+                android:layout_height="@dimen/_48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@android:string/cancel"
+                android:src="@drawable/ic_close_24"
+                app:tint="@color/ozara_text_grey" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/topHeaderDivider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1dp"
+            android:background="@color/ozara_divider" />
+
+        <!-- Live Background TV/Radio Recording Banner -->
+        <LinearLayout
+            android:id="@+id/mainActiveRecBanner"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_40dp"
+            android:background="@color/ozara_dark_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="@dimen/_8dp"
+                android:layout_height="@dimen/_8dp"
+                android:background="@drawable/bg_dot_red_8" />
+
+            <TextView
+                android:id="@+id/tvMainActiveRecText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/roboto"
+                android:maxLines="1"
+                android:text="Recording in background..."
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnMainStopRec"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_12dp"
+                android:text="STOP"
+                android:textColor="@color/ozara_error_red"
+                android:textSize="@dimen/_12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Fragment Host -->
+        <FrameLayout
+            android:id="@+id/mainFragmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/ozara_black" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1dp"
+            android:background="@color/ozara_divider" />
+
+        <!-- Bottom Navigation 56dp Black -->
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNavigation"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_56dp"
+            android:background="@color/ozara_black"
+            app:itemActiveIndicatorStyle="@null"
+            app:itemIconSize="@dimen/_22dp"
+            app:itemIconTint="@color/selector_bottom_nav"
+            app:itemTextAppearanceActive="@style/OzaraBottomNavTextAppearance"
+            app:itemTextAppearanceInactive="@style/OzaraBottomNavTextAppearance"
+            app:itemTextColor="@color/selector_bottom_nav"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/menu_bottom_nav" />
+    </LinearLayout>
+
+    <!-- Oza AI Meta-style Glowing Ring Button -->
+    <ImageButton
+        android:id="@+id/fabOzaAi"
+        android:layout_width="@dimen/_48dp"
+        android:layout_height="@dimen/_48dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/_16dp"
+        android:layout_marginBottom="132dp"
+        android:background="@drawable/bg_oza_ai_ring"
+        android:contentDescription="Open Oza AI"
+        android:elevation="@dimen/_6dp"
+        android:padding="@dimen/_10dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_oza_ai_orb" />
+
+    <!-- FAB 48x48dp Gradient (#2A68FF → #7B2DFF) Radius 12dp, 16dp above nav -->
+    <ImageButton
+        android:id="@+id/fabNewChat"
+        android:layout_width="@dimen/_48dp"
+        android:layout_height="@dimen/_48dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/_16dp"
+        android:layout_marginBottom="@dimen/_72dp"
+        android:background="@drawable/bg_fab_gradient_12"
+        android:contentDescription="@string/new_chat"
+        android:elevation="@dimen/_6dp"
+        android:padding="@dimen/_12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_add_24"
+        app:tint="@color/ozara_white" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

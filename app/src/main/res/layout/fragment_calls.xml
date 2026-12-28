@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ozara_black">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Pill Search Calls Bar matching Calls mockup -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48dp"
+            android:layout_marginHorizontal="@dimen/_16dp"
+            android:layout_marginTop="@dimen/_10dp"
+            android:layout_marginBottom="@dimen/_8dp"
+            android:background="@drawable/bg_search_pill_24"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_16dp">
+
+            <ImageView
+                android:layout_width="@dimen/_20dp"
+                android:layout_height="@dimen/_20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search_24"
+                app:tint="@color/ozara_white_60" />
+
+            <EditText
+                android:id="@+id/etSearchCalls"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_10dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="@font/roboto"
+                android:hint="Search calls"
+                android:singleLine="true"
+                android:textColor="@color/ozara_white"
+                android:textColorHint="@color/ozara_white_60"
+                android:textSize="@dimen/_15sp" />
+        </LinearLayout>
+
+        <!-- Filter Pills: All / Missed / Groups / Video (32dp) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:paddingBottom="@dimen/_8dp">
+
+            <TextView
+                android:id="@+id/chipCallsAll"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_32dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_tv_chip_selected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:text="All"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipCallsMissed"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_32dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_tv_chip_unselected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:text="Missed"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipCallsGroups"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_32dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:background="@drawable/bg_tv_chip_unselected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:text="Groups"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipCallsVideo"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_32dp"
+                android:background="@drawable/bg_tv_chip_unselected"
+                android:fontFamily="@font/roboto"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_16dp"
+                android:text="Video"
+                android:textColor="@color/ozara_white"
+                android:textSize="@dimen/_13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCalls"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="@dimen/_88dp" />
+
+            <LinearLayout
+                android:id="@+id/emptyCalls"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/_24dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/_96dp"
+                    android:layout_height="@dimen/_96dp"
+                    android:alpha="0.4"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_call_24"
+                    app:tint="@color/ozara_blue_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_16dp"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/no_calls_title"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="@dimen/_16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6dp"
+                    android:fontFamily="@font/roboto"
+                    android:text="@string/no_calls_subtitle"
+                    android:textColor="@color/ozara_blue_light"
+                    android:textSize="@dimen/_14sp" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/fabNewCall"
+        android:layout_width="@dimen/_56dp"
+        android:layout_height="@dimen/_56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/_16dp"
+        android:layout_marginBottom="@dimen/_16dp"
+        android:background="@drawable/bg_fab_gradient_16"
+        android:contentDescription="Start new call"
+        android:elevation="@dimen/_6dp"
+        android:padding="@dimen/_16dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_add_24"
+        app:tint="@color/ozara_white" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
