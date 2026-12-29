@@ -13,8 +13,8 @@ android {
     applicationId = "com.aistudio.mobichat.vkqzmt"
     minSdk = 24
     targetSdk = 36
-    versionCode = 38
-    versionName = "14.19"
+    versionCode = 40
+    versionName = "14.21"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     ndk {

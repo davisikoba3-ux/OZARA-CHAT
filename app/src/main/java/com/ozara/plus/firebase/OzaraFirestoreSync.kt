@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.ListenerRegistration
@@ -21,8 +22,56 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Collections
+
+internal object NotificationDedupStore {
+    private const val MAX_IDS_PER_BUCKET = 250
+
+    private fun prefsName(uid: String): String = "ozara_notif_seen_v1_${uid.take(28)}"
+
+    @Synchronized
+    fun markIfNew(context: Context, uid: String, bucket: String, id: String): Boolean {
+        if (uid.isBlank() || id.isBlank()) return false
+        val prefs = context.applicationContext.getSharedPreferences(prefsName(uid), Context.MODE_PRIVATE)
+        val list = readList(prefs.getString(bucket, null))
+        if (id in list) return false
+        list.add(id)
+        while (list.size > MAX_IDS_PER_BUCKET) {
+            list.removeAt(0)
+        }
+        prefs.edit().putString(bucket, JSONArray(list).toString()).apply()
+        return true
+    }
+
+    @Synchronized
+    fun markAllSeen(context: Context, uid: String, bucket: String, ids: Collection<String>) {
+        if (uid.isBlank() || ids.isEmpty()) return
+        val prefs = context.applicationContext.getSharedPreferences(prefsName(uid), Context.MODE_PRIVATE)
+        val list = readList(prefs.getString(bucket, null))
+        var changed = false
+        for (id in ids) {
+            if (id.isNotBlank() && id !in list) {
+                list.add(id)
+                changed = true
+            }
+        }
+        if (!changed) return
+        while (list.size > MAX_IDS_PER_BUCKET) {
+            list.removeAt(0)
+        }
+        prefs.edit().putString(bucket, JSONArray(list).toString()).apply()
+    }
+
+    private fun readList(raw: String?): MutableList<String> {
+        if (raw.isNullOrBlank()) return mutableListOf()
+        return runCatching {
+            val arr = JSONArray(raw)
+            MutableList(arr.length()) { idx -> arr.optString(idx) }.filter { it.isNotBlank() }.toMutableList()
+        }.getOrDefault(mutableListOf())
+    }
+}
 
 object OzaraFirestoreSync {
 
@@ -88,8 +137,13 @@ object OzaraFirestoreSync {
                     return@addSnapshotListener
                 }
                 if (snap == null) return@addSnapshotListener
+                val addedIds = snap.documentChanges
+                    .filter { it.type == DocumentChange.Type.ADDED }
+                    .map { it.document.id }
+                    .toSet()
+                val fromCache = snap.metadata.isFromCache
                 scope.launch {
-                    syncStatusesSnapshot(appCtx, uid, snap.documents)
+                    syncStatusesSnapshot(appCtx, uid, snap.documents, addedIds, fromCache)
                 }
             }
 
@@ -101,10 +155,21 @@ object OzaraFirestoreSync {
                     OzaraFirebase.handleFirestoreError(err, OperationType.LIST, "calls")
                     return@addSnapshotListener
                 }
-                if (snap == null) return@addSnapshotListener
-                for (doc in snap.documents) {
+                if (snap == null || snap.metadata.isFromCache) return@addSnapshotListener
+                val now = System.currentTimeMillis()
+                for (change in snap.documentChanges) {
+                    if (change.type != DocumentChange.Type.ADDED && change.type != DocumentChange.Type.MODIFIED) continue
+                    val doc = change.document
                     val callId = doc.id
+                    val createdMs = doc.getTimestamp("createdAt")?.toDate()?.time
+                        ?: doc.getTimestamp("updatedAt")?.toDate()?.time
+                        ?: now
+                    if (now - createdMs > 2L * 60L * 1000L) {
+                        NotificationDedupStore.markAllSeen(appCtx, uid, "call", listOf(callId))
+                        continue
+                    }
                     if (!seenCallIds.add(callId)) continue
+                    if (!NotificationDedupStore.markIfNew(appCtx, uid, "call", callId)) continue
                     val callerId = doc.getString("callerId").orEmpty()
                     val callerName = doc.getString("callerName").orEmpty().ifBlank { "OZARA+ Caller" }
                     val callType = doc.getString("callType").orEmpty().ifBlank { "VOICE" }
@@ -156,36 +221,62 @@ object OzaraFirestoreSync {
             .whereEqualTo("status", "LIVE")
             .addSnapshotListener { snap, err ->
                 if (err != null || snap == null) return@addSnapshotListener
-                val baseline = liveBaselineDone
-                for (doc in snap.documents) {
+                val fromCache = snap.metadata.isFromCache
+                if (!liveBaselineDone || fromCache) {
+                    val allIds = snap.documents.map { it.id }
+                    seenLiveNotifIds.addAll(allIds)
+                    NotificationDedupStore.markAllSeen(appCtx, uid, "live", allIds)
+                    if (!fromCache) {
+                        liveBaselineDone = true
+                    }
+                    return@addSnapshotListener
+                }
+                val now = System.currentTimeMillis()
+                for (change in snap.documentChanges) {
+                    if (change.type != DocumentChange.Type.ADDED) continue
+                    val doc = change.document
                     val roomId = doc.id
                     if (!seenLiveNotifIds.add(roomId)) continue
-                    if (!baseline) continue
+                    if (!NotificationDedupStore.markIfNew(appCtx, uid, "live", roomId)) continue
                     val hostId = doc.getString("hostId").orEmpty()
                     if (hostId == uid) continue
+                    val createdMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: now
+                    if (now - createdMs > 5L * 60L * 1000L) continue
                     val hostName = doc.getString("hostName").orEmpty().ifBlank { "Member" }
                     val title = doc.getString("title").orEmpty().ifBlank { "Live Stream" }
                     OzaraNotificationManager.showLiveStreamNotification(appCtx, roomId, hostName, title)
                 }
-                liveBaselineDone = true
             }
 
         announcementsReg = fs.collection("announcements")
             .whereEqualTo("active", true)
             .addSnapshotListener { snap, err ->
                 if (err != null || snap == null) return@addSnapshotListener
-                val baseline = announcementsBaselineDone
-                for (doc in snap.documents) {
+                val fromCache = snap.metadata.isFromCache
+                if (!announcementsBaselineDone || fromCache) {
+                    val allIds = snap.documents.map { it.id }
+                    seenAnnouncementNotifIds.addAll(allIds)
+                    NotificationDedupStore.markAllSeen(appCtx, uid, "announcement", allIds)
+                    if (!fromCache) {
+                        announcementsBaselineDone = true
+                    }
+                    return@addSnapshotListener
+                }
+                val now = System.currentTimeMillis()
+                for (change in snap.documentChanges) {
+                    if (change.type != DocumentChange.Type.ADDED) continue
+                    val doc = change.document
                     val annId = doc.id
                     if (!seenAnnouncementNotifIds.add(annId)) continue
-                    if (!baseline) continue
+                    if (!NotificationDedupStore.markIfNew(appCtx, uid, "announcement", annId)) continue
+                    val createdMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: now
+                    if (now - createdMs > 24L * 3600L * 1000L) continue
                     val title = doc.getString("title").orEmpty().ifBlank { "OZARA+ Update" }
                     val body = doc.getString("message").orEmpty()
                         .ifBlank { doc.getString("body").orEmpty() }
                         .ifBlank { "New announcement available" }
                     OzaraNotificationManager.showUpdateNotification(appCtx, title, body)
                 }
-                announcementsBaselineDone = true
             }
     }
 
@@ -596,11 +687,20 @@ object OzaraFirestoreSync {
     private suspend fun syncStatusesSnapshot(
         context: Context,
         myUid: String,
-        docs: List<DocumentSnapshot>
+        docs: List<DocumentSnapshot>,
+        addedIds: Set<String>,
+        fromCache: Boolean
     ) {
         val statusDao = OzaraDatabase.getInstance(context).statusDao()
         val now = System.currentTimeMillis()
         val activeRemoteIds = mutableSetOf<String>()
+        val baselineReady = statusesBaselineDone && !fromCache
+
+        if (!baselineReady) {
+            val ids = docs.map { it.id }
+            seenStatusNotifIds.addAll(ids)
+            NotificationDedupStore.markAllSeen(context, myUid, "status", ids)
+        }
 
         for (doc in docs) {
             val id = doc.id
@@ -651,7 +751,13 @@ object OzaraFirestoreSync {
                 expiresAtMs = expiresAtMs
             )
             statusDao.upsert(entity)
-            if (seenStatusNotifIds.add(id) && statusesBaselineDone && entity.userId != myUid) {
+            if (baselineReady &&
+                id in addedIds &&
+                entity.userId != myUid &&
+                (now - createdMs <= 30L * 60L * 1000L) &&
+                seenStatusNotifIds.add(id) &&
+                NotificationDedupStore.markIfNew(context, myUid, "status", id)
+            ) {
                 val preview = entity.caption.ifBlank {
                     when (entity.mediaType) {
                         "VIDEO" -> "Shared a new video status"
@@ -666,7 +772,9 @@ object OzaraFirestoreSync {
                 )
             }
         }
-        statusesBaselineDone = true
+        if (!fromCache) {
+            statusesBaselineDone = true
+        }
 
         val currentLocal = statusDao.getAllActiveSync(now)
         for (local in currentLocal) {

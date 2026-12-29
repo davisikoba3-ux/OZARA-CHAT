@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -63,6 +64,9 @@ class StatusCreatorActivity : AppCompatActivity() {
     private var pendingCaptureUri: Uri? = null
     private var pendingCameraAction: String = ""
     private var isPosting: Boolean = false
+    private var hasPostedSuccessfully: Boolean = false
+    private var lastPostTapMs: Long = 0L
+    private var activeStatusCount: Int = 0
 
     private data class BgPreset(val hex: String, val label: String, val isGradient: Boolean = false)
 
@@ -185,7 +189,8 @@ class StatusCreatorActivity : AppCompatActivity() {
         binding.tabModePhoto.setOnClickListener {
             val wasPhoto = mediaType == "IMAGE"
             mediaType = "IMAGE"
-            if (selectedUri != null && contentResolver.getType(selectedUri!!).orEmpty().startsWith("video")) {
+            val curType = selectedUri?.let { contentResolver.getType(it).orEmpty() }.orEmpty()
+            if (selectedUri != null && curType.startsWith("video")) {
                 selectedUri = null
             }
             updateModeUi()
@@ -196,7 +201,8 @@ class StatusCreatorActivity : AppCompatActivity() {
         binding.tabModeVideo.setOnClickListener {
             val wasVideo = mediaType == "VIDEO"
             mediaType = "VIDEO"
-            if (selectedUri != null && !contentResolver.getType(selectedUri!!).orEmpty().startsWith("video")) {
+            val curType = selectedUri?.let { contentResolver.getType(it).orEmpty() }.orEmpty()
+            if (selectedUri != null && !curType.startsWith("video")) {
                 selectedUri = null
             }
             updateModeUi()
@@ -234,10 +240,9 @@ class StatusCreatorActivity : AppCompatActivity() {
         binding.seekVideoTrim.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 trimMaxSeconds = progress.coerceIn(5, 60)
-                val formatted = "00:${trimMaxSeconds.toString().padStart(2, '0')}"
                 binding.tvTrimRange.text = "0s - ${trimMaxSeconds}s"
                 if (mediaType == "VIDEO" && selectedUri != null) {
-                    binding.tvCreatorTimerHd.text = "VIDEO • $formatted"
+                    updateQuotaLabelSuffix()
                 }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -329,15 +334,40 @@ class StatusCreatorActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(sb: SeekBar?) = Unit
         })
 
-        // Send Status
+        // Single-listener Send Status (prevent flick / double-tap duplicate sends)
+        binding.btnPostStatusContainer.isClickable = false
         binding.btnPostStatus.setOnClickListener { postNow() }
-        binding.btnPostStatusContainer.setOnClickListener { postNow() }
 
         applyBackgroundPreset(0)
         applyFontStyle(0)
         applyTextColor("#FFFFFF")
         applyPhotoFilter("NORMAL")
         updateModeUi()
+        refreshStatusQuotaBadge()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshStatusQuotaBadge()
+    }
+
+    private fun refreshStatusQuotaBadge() {
+        lifecycleScope.launch {
+            val quota = OzaraRepository.checkStatusUploadQuota(this@StatusCreatorActivity)
+            activeStatusCount = quota.activeCount
+            updateQuotaLabelSuffix()
+        }
+    }
+
+    private fun updateQuotaLabelSuffix() {
+        val quotaTag = "$activeStatusCount/${OzaraRepository.MAX_ACTIVE_STATUSES_24H}"
+        binding.tvCreatorTimerHd.text = when {
+            mediaType == "TEXT" -> "TEXT STATUS • $quotaTag"
+            selectedUri == null && mediaType == "VIDEO" -> "VIDEO STATUS • $quotaTag"
+            selectedUri == null -> "PHOTO STATUS • $quotaTag"
+            mediaType == "VIDEO" -> "VIDEO • 00:${trimMaxSeconds.toString().padStart(2, '0')} • $quotaTag"
+            else -> "PHOTO • HD • $quotaTag"
+        }
     }
 
     private fun launchGalleryPicker(isVideo: Boolean) {
@@ -645,15 +675,17 @@ class StatusCreatorActivity : AppCompatActivity() {
     }
 
     private fun loadVideoMetadata(uri: Uri) {
-        runCatching {
-            val retriever = MediaMetadataRetriever()
+        val retriever = MediaMetadataRetriever()
+        try {
             retriever.setDataSource(this, uri)
             val durMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 28000L
-            retriever.release()
             val sec = (durMs / 1000L).toInt().coerceIn(5, 60)
             trimMaxSeconds = sec
             binding.seekVideoTrim.progress = sec
             binding.tvTrimRange.text = "0s - ${sec}s"
+        } catch (_: Exception) {
+        } finally {
+            runCatching { retriever.release() }
         }
     }
 
@@ -696,7 +728,7 @@ class StatusCreatorActivity : AppCompatActivity() {
             binding.imagePreview.visibility = View.GONE
             binding.videoPreviewPlayer.visibility = View.GONE
             binding.tvDraggableOverlay.visibility = View.GONE
-            binding.tvCreatorTimerHd.text = "TEXT STATUS"
+            binding.tvCreatorTimerHd.text = "TEXT STATUS • $activeStatusCount/${OzaraRepository.MAX_ACTIVE_STATUSES_24H}"
             bindAttachedMusicUi()
             return
         }
@@ -718,13 +750,13 @@ class StatusCreatorActivity : AppCompatActivity() {
                 binding.tvMediaEmptyTitle.text = "Select a Video for your Status"
                 binding.tvMediaEmptySubtitle.text = "Pick from your gallery or record a crisp video clip (up to 60s)."
                 binding.btnCaptureWithCamera.text = "Record Video"
-                binding.tvCreatorTimerHd.text = "VIDEO STATUS"
+                binding.tvCreatorTimerHd.text = "VIDEO STATUS • $activeStatusCount/${OzaraRepository.MAX_ACTIVE_STATUSES_24H}"
             } else {
                 binding.ivMediaEmptyIcon.setImageResource(R.drawable.ic_camera_24)
                 binding.tvMediaEmptyTitle.text = "Select a Photo for your Status"
                 binding.tvMediaEmptySubtitle.text = "Pick a photo from your gallery or capture one with your camera."
                 binding.btnCaptureWithCamera.text = "Take Photo"
-                binding.tvCreatorTimerHd.text = "PHOTO STATUS"
+                binding.tvCreatorTimerHd.text = "PHOTO STATUS • $activeStatusCount/${OzaraRepository.MAX_ACTIVE_STATUSES_24H}"
             }
             bindAttachedMusicUi()
             return
@@ -737,7 +769,7 @@ class StatusCreatorActivity : AppCompatActivity() {
             binding.imagePreview.visibility = View.GONE
             binding.photoFilterStrip.visibility = View.GONE
             binding.videoPreviewPlayer.visibility = View.VISIBLE
-            binding.tvCreatorTimerHd.text = "VIDEO • 00:${trimMaxSeconds.toString().padStart(2, '0')}"
+            binding.tvCreatorTimerHd.text = "VIDEO • 00:${trimMaxSeconds.toString().padStart(2, '0')} • $activeStatusCount/${OzaraRepository.MAX_ACTIVE_STATUSES_24H}"
             previewPlayer?.release()
             previewPlayer = ExoPlayer.Builder(this).build().also { player ->
                 binding.videoPreviewPlayer.player = player
@@ -754,7 +786,7 @@ class StatusCreatorActivity : AppCompatActivity() {
             binding.videoTrimBar.visibility = View.GONE
             binding.photoFilterStrip.visibility = View.VISIBLE
             binding.imagePreview.visibility = View.VISIBLE
-            binding.tvCreatorTimerHd.text = "PHOTO • HD"
+            binding.tvCreatorTimerHd.text = "PHOTO • HD • $activeStatusCount/${OzaraRepository.MAX_ACTIVE_STATUSES_24H}"
             binding.imagePreview.setImageURI(uri)
             applyPhotoFilter(filterMode)
         }
@@ -795,7 +827,11 @@ class StatusCreatorActivity : AppCompatActivity() {
     }
 
     private fun postNow() {
-        if (isPosting) return
+        if (isPosting || hasPostedSuccessfully) return
+        val tapNow = SystemClock.elapsedRealtime()
+        if (tapNow - lastPostTapMs < 700L) return
+        lastPostTapMs = tapNow
+
         val caption = if (mediaType == "TEXT") {
             binding.etTextStatusBody.text?.toString().orEmpty().trim()
         } else {
@@ -813,6 +849,35 @@ class StatusCreatorActivity : AppCompatActivity() {
         val song = selectedSong
         setPostingState(true)
         lifecycleScope.launch {
+            val quota = OzaraRepository.checkStatusUploadQuota(
+                context = this@StatusCreatorActivity,
+                caption = caption,
+                mediaType = mediaType,
+                hasMediaUri = selectedUri != null
+            )
+            activeStatusCount = quota.activeCount
+            if (!quota.allowed) {
+                setPostingState(false)
+                updateQuotaLabelSuffix()
+                val dialog = AlertDialog.Builder(this@StatusCreatorActivity, R.style.OzaraAlertDialogTheme)
+                    .setTitle("Status Upload Control")
+                    .setMessage(quota.blockReason)
+                    .setNegativeButton("OK", null)
+                if (quota.activeCount >= quota.maxCount) {
+                    dialog.setPositiveButton("Delete Oldest") { _, _ ->
+                        lifecycleScope.launch {
+                            val deleted = OzaraRepository.deleteMyOldestStatus(this@StatusCreatorActivity)
+                            if (deleted) {
+                                refreshStatusQuotaBadge()
+                                OzaraUiUtils.showToast(this@StatusCreatorActivity, "Oldest status removed — tap Send when ready")
+                            }
+                        }
+                    }
+                }
+                dialog.show()
+                return@launch
+            }
+
             val result = runCatching {
                 OzaraRepository.postStatus(
                     context = this@StatusCreatorActivity,
@@ -837,12 +902,17 @@ class StatusCreatorActivity : AppCompatActivity() {
                     videoVolume = videoVolumePct
                 )
             }.getOrNull()
-            setPostingState(false)
             if (result != null) {
-                OzaraUiUtils.showToast(this@StatusCreatorActivity, "Status posted (24h auto-expiry)")
+                hasPostedSuccessfully = true
+                binding.uploadingStatusOverlay.visibility = View.GONE
+                OzaraUiUtils.showToast(
+                    this@StatusCreatorActivity,
+                    "Status posted (${(activeStatusCount + 1).coerceAtMost(OzaraRepository.MAX_ACTIVE_STATUSES_24H)}/${OzaraRepository.MAX_ACTIVE_STATUSES_24H} active)"
+                )
                 finish()
             } else {
-                OzaraUiUtils.showToast(this@StatusCreatorActivity, "Could not upload status. Try again.")
+                setPostingState(false)
+                OzaraUiUtils.showToast(this@StatusCreatorActivity, "Upload blocked or failed — please wait and try again.")
             }
         }
     }

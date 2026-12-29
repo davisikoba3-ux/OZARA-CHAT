@@ -111,15 +111,16 @@ class StatusViewerActivity : AppCompatActivity() {
                         .alpha(1f)
                         .setDuration(160L)
                         .start()
-                    statusPlayer?.play()
-                    val stAudio = com.ozara.plus.audio.OzaraGlobalAudioManager.state.value
-                    if (stAudio.isVisible && !stAudio.isPlaying && currentStatus?.songPreviewUrl?.isNotBlank() == true) {
-                        com.ozara.plus.audio.OzaraGlobalAudioManager.togglePlayPause()
-                    }
-
-                    if (elapsed < 260L && dx < 36f && dy < 36f) {
+                    val isTapNav = elapsed < 260L && dx < 36f && dy < 36f
+                    if (isTapNav) {
                         val isLeft = event.x < (v.width * 0.35f)
                         if (isLeft) prevStatus() else nextStatus()
+                    } else {
+                        statusPlayer?.play()
+                        val stAudio = com.ozara.plus.audio.OzaraGlobalAudioManager.state.value
+                        if (stAudio.isVisible && !stAudio.isPlaying && currentStatus?.songPreviewUrl?.isNotBlank() == true) {
+                            com.ozara.plus.audio.OzaraGlobalAudioManager.togglePlayPause()
+                        }
                     }
                 }
                 MotionEvent.ACTION_CANCEL -> {
@@ -535,6 +536,20 @@ class StatusViewerActivity : AppCompatActivity() {
                 }
                 root.addView(row)
             }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        isPaused = true
+        statusPlayer?.pause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (currentStatus != null && !isFinishing) {
+            isPaused = false
+            statusPlayer?.play()
         }
     }
 

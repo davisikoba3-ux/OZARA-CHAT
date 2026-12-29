@@ -376,58 +376,177 @@ internal object AdminAdvancedPanels {
         }
     }
 
+    internal fun supabaseStatusBadge(slot: com.ozara.plus.supabase.SupabaseServerSlot): Triple<String, String, String> {
+        val msSuffix = if (slot.lastLatencyMs > 0L) " ${slot.lastLatencyMs}ms" else ""
+        return when {
+            !slot.enabled -> Triple("DISABLED", "#6B7280", "#F3F4F6")
+            !slot.isConfigured() -> Triple("EMPTY", "#6B7280", "#F3F4F6")
+            slot.lastStatus == "LIVE" -> Triple("LIVE$msSuffix", "#065F46", "#D1FAE5")
+            slot.lastStatus == "ONLINE" -> Triple("ONLINE$msSuffix", "#065F46", "#D1FAE5")
+            slot.lastStatus == "RLS_ACTIVE" -> Triple("RLS OK$msSuffix", "#065F46", "#D1FAE5")
+            slot.lastStatus == "SCHEMA_MISSING" -> Triple("SCHEMA TODO", "#92400E", "#FEF3C7")
+            slot.lastStatus == "KEY_INVALID" -> Triple("BAD KEY", "#B91C1C", "#FEE2E2")
+            slot.lastStatus == "OFFLINE" -> Triple("OFFLINE", "#B91C1C", "#FEE2E2")
+            slot.lastStatus == "ERROR" -> Triple("ERROR", "#B91C1C", "#FEE2E2")
+            else -> Triple("READY", "#1D4ED8", "#EFF6FF")
+        }
+    }
+
+    internal fun supabaseMenuSummary(context: android.content.Context): String {
+        val all = com.ozara.plus.supabase.OzaraSupabaseServerPool.getAllSlots(context)
+        val active = com.ozara.plus.supabase.OzaraSupabaseServerPool.getActiveSlot(context)
+        val readyCount = all.count { it.enabled && it.isConfigured() }
+        if (!active.isConfigured()) {
+            return "Not configured • Tap to add server slot"
+        }
+        val (badge, _, _) = supabaseStatusBadge(active)
+        val extra = if (readyCount > 1) " • $readyCount slots" else ""
+        return "${active.label}: $badge$extra"
+    }
+
     fun renderSupabaseServersPanel(
         activity: AdminStudioActivity,
         container: LinearLayout,
         snapshot: AdminDashboardSnapshot,
         scope: LifecycleCoroutineScope,
-        onRefresh: () -> Unit
+        onRefresh: () -> Unit,
+        autoProbe: Boolean = true
     ) {
+        OzaraSupabaseClient.init(activity)
+
+        fun rerender() {
+            if (activity.isFinishing || activity.isDestroyed) return
+            container.removeAllViews()
+            renderSupabaseServersPanel(activity, container, snapshot, scope, onRefresh, autoProbe = false)
+        }
+
         container.addView(
             AdminUiKit.sectionHeader(
                 activity,
-                "Supabase Servers",
-                "Connect & sync OZARA+ PostgreSQL mirror tables using AI Studio Secrets."
+                "Supabase Server Slots & Auto-Switch",
+                "Manage Primary, Backup, and extra server plots with automatic failover switching."
             )
         )
 
-        val configured = OzaraSupabaseClient.isConfigured()
+        val allSlots = com.ozara.plus.supabase.OzaraSupabaseServerPool.getAllSlots(activity)
+        val activeSlot = com.ozara.plus.supabase.OzaraSupabaseServerPool.getActiveSlot(activity)
+        val enabledConfiguredCount = allSlots.count { it.enabled && it.isConfigured() }
+        val autoSwitchOn = com.ozara.plus.supabase.OzaraSupabaseServerPool.isAutoSwitchEnabled(activity)
+
+        val activeHealthy = activeSlot.lastStatus in setOf("LIVE", "ONLINE", "RLS_ACTIVE")
+        val activeWarn = activeSlot.lastStatus in setOf("SCHEMA_MISSING", "UNCHECKED")
+        val activeTitleColor = when {
+            !activeSlot.isConfigured() -> "#D97706"
+            activeHealthy -> "#059669"
+            activeWarn -> "#D97706"
+            else -> "#DC2626"
+        }
+        val activeCheckedText = if (activeSlot.lastCheckedMs > 0L) {
+            " • Checked ${timeFmt.format(Date(activeSlot.lastCheckedMs))}"
+        } else ""
+
+        // 1. Active Server & Auto-Switch Controls
         val statusCard = AdminUiKit.whiteCard(activity, 14)
         val statusTitle = TextView(activity).apply {
-            text = if (configured) "Server: ${OzaraSupabaseClient.displayHost()}" else "Supabase Secrets Not Set"
+            text = if (activeSlot.isConfigured()) {
+                val (badgeLabel, _, _) = supabaseStatusBadge(activeSlot)
+                "Active: ${activeSlot.label} • $badgeLabel"
+            } else {
+                "No Active Supabase Server Configured"
+            }
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor(if (configured) "#059669" else "#D97706"))
+            setTextColor(Color.parseColor(activeTitleColor))
         }
         val statusBody = TextView(activity).apply {
-            text = if (configured) {
-                "Configured via BuildConfig (SUPABASE_URL & SUPABASE_ANON_KEY). Tap Ping to test live latency."
+            text = if (activeSlot.isConfigured()) {
+                val statusDetail = when (activeSlot.lastStatus) {
+                    "LIVE" -> "LIVE & Ready"
+                    "ONLINE" -> "Online"
+                    "RLS_ACTIVE" -> "Online (RLS enforcing auth)"
+                    "SCHEMA_MISSING" -> "Online (run SQL schema)"
+                    "KEY_INVALID" -> "Invalid publishable key (HTTP 401)"
+                    "OFFLINE" -> "Offline / unreachable"
+                    "ERROR" -> "Server error"
+                    else -> if (autoProbe && enabledConfiguredCount > 0) "Checking live status..." else "Not checked yet"
+                }
+                val latTxt = if (activeSlot.lastLatencyMs > 0L) " (${activeSlot.lastLatencyMs} ms)" else ""
+                "${activeSlot.displayHost()} • Key: ${activeSlot.maskedKey()}\n" +
+                    "Status: $statusDetail$latTxt$activeCheckedText • $enabledConfiguredCount ready slot(s)"
             } else {
-                "Add SUPABASE_URL and SUPABASE_ANON_KEY in AI Studio Secrets panel (never hardcode keys), then run supabase_schema.sql in your Supabase SQL Editor."
+                "Tap '+ Add Server Slot' below (or configure AI Studio Secrets) using your HTTPS Project URL and Publishable Key."
             }
             textSize = 12f
             setTextColor(Color.parseColor("#4B5563"))
-            setPadding(0, AdminUiKit.dp(activity, 4), 0, AdminUiKit.dp(activity, 10))
+            setPadding(0, AdminUiKit.dp(activity, 4), 0, AdminUiKit.dp(activity, 8))
         }
+
+        if (autoProbe && enabledConfiguredCount > 0) {
+            scope.launch {
+                val res = OzaraSupabaseClient.ping(activity)
+                if (res.switchedFrom != null) {
+                    OzaraUiUtils.showToast(activity, "Auto-switched: ${res.switchedFrom} → ${res.slotLabel}")
+                }
+                rerender()
+            }
+        }
+
+        val swAuto = SwitchCompat(activity).apply {
+            text = "Auto-Switch to next healthy slot on failure"
+            isChecked = autoSwitchOn
+            setTextColor(Color.parseColor("#111827"))
+            minHeight = AdminUiKit.dp(activity, 48)
+            setOnCheckedChangeListener { _, checked ->
+                com.ozara.plus.supabase.OzaraSupabaseServerPool.setAutoSwitchEnabled(activity, checked)
+                OzaraUiUtils.showToast(
+                    activity,
+                    if (checked) "Auto-Switch failover enabled" else "Auto-Switch disabled (manual only)"
+                )
+            }
+        }
+
         val countsText = TextView(activity).apply {
-            text = "Tap 'Check Tables' to fetch live Supabase row counts."
+            text = "Tap 'Check Tables' to verify live row counts on the active server."
             textSize = 12f
             setTextColor(Color.parseColor("#374151"))
-            setPadding(0, AdminUiKit.dp(activity, 6), 0, AdminUiKit.dp(activity, 6))
+            setPadding(0, AdminUiKit.dp(activity, 6), 0, AdminUiKit.dp(activity, 4))
+        }
+
+        val topScroll = android.widget.HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            setPadding(0, AdminUiKit.dp(activity, 4), 0, AdminUiKit.dp(activity, 4))
         }
         val row = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-        row.addView(AdminUiKit.chipButton(activity, "Ping Server", "#2563EB", "#FFFFFF") {
-            statusBody.text = "Pinging Supabase REST..."
+        row.addView(AdminUiKit.chipButton(activity, "Ping Active", "#2563EB", "#FFFFFF") {
+            statusBody.text = "Pinging active server..."
             scope.launch {
-                val res = OzaraSupabaseClient.ping()
-                statusBody.text = res.message
-                statusTitle.setTextColor(Color.parseColor(if (res.reachable) "#059669" else "#DC2626"))
+                val res = OzaraSupabaseClient.ping(activity)
+                if (res.switchedFrom != null) {
+                    OzaraUiUtils.showToast(activity, "Auto-switched: ${res.switchedFrom} → ${res.slotLabel}")
+                } else {
+                    OzaraUiUtils.showToast(activity, res.message)
+                }
+                rerender()
+            }
+        })
+        row.addView(AdminUiKit.chipButton(activity, "Auto-Select Fastest", "#059669", "#FFFFFF") {
+            statusBody.text = "Testing all enabled server slots..."
+            scope.launch {
+                val results = OzaraSupabaseClient.pingAllAndSelectFastest(activity)
+                val best = results.filter { it.reachable }.minByOrNull { it.latencyMs }
+                OzaraUiUtils.showToast(
+                    activity,
+                    if (best != null) "Fastest: ${best.slotLabel} (${best.latencyMs} ms)"
+                    else "No reachable Supabase slot found"
+                )
+                rerender()
             }
         })
         row.addView(AdminUiKit.chipButton(activity, "Check Tables", "#EFF6FF", "#1D4ED8", "#BFDBFE") {
             countsText.text = "Loading table counts..."
             scope.launch {
                 val tables = listOf(
+                    "profiles",
                     "ozara_users",
                     "ozara_channels",
                     "ozara_tv_channels",
@@ -437,35 +556,169 @@ internal object AdminAdvancedPanels {
                 )
                 val sb = StringBuilder()
                 tables.forEach { tbl ->
-                    val c = OzaraSupabaseClient.fetchTableCount(tbl)
+                    val c = OzaraSupabaseClient.fetchTableCount(tbl, activity)
                     sb.append("• $tbl: ${c.getOrElse { "ERR (${it.message})" }}\n")
                 }
                 countsText.text = sb.toString().trim()
             }
         })
+        topScroll.addView(row)
+
         statusCard.addView(statusTitle)
         statusCard.addView(statusBody)
-        statusCard.addView(row)
+        statusCard.addView(swAuto)
+        statusCard.addView(topScroll)
         statusCard.addView(AdminUiKit.divider(activity))
         statusCard.addView(countsText)
         container.addView(statusCard)
 
+        // 2. Server Slots ("Plots") List + Add Slot Button
+        container.addView(
+            AdminPanelRenderers.subLabel(
+                activity,
+                "SERVER SLOTS (${allSlots.size} / ${2 + com.ozara.plus.supabase.OzaraSupabaseServerPool.MAX_CUSTOM_SLOTS})"
+            )
+        )
+        container.addView(AdminUiKit.greenButton(activity, "+ Add Server Slot") {
+            showSupabaseSlotDialog(activity, existing = null, onSaved = { rerender() })
+        })
+
+        allSlots.forEach { slot ->
+            val isActive = slot.id == activeSlot.id && slot.isConfigured() && slot.enabled
+            val card = AdminUiKit.whiteCard(activity, 14)
+
+            val headerRow = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val titleCol = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            titleCol.addView(TextView(activity).apply {
+                text = slot.label + if (isActive) " ★ ACTIVE" else if (slot.isBuiltIn) " (Secrets)" else ""
+                textSize = 15f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor(if (isActive) "#059669" else "#111827"))
+            })
+            titleCol.addView(TextView(activity).apply {
+                text = if (slot.isConfigured()) {
+                    "${slot.displayHost()} • Key: ${slot.maskedKey()}"
+                } else {
+                    "Not configured — tap Edit to add URL & Publishable Key"
+                }
+                textSize = 12f
+                setTextColor(Color.parseColor("#4B5563"))
+                setPadding(0, AdminUiKit.dp(activity, 2), 0, 0)
+            })
+            val (badgeLabel, badgeTextColor, badgeBgColor) = supabaseStatusBadge(slot)
+            val badge = TextView(activity).apply {
+                text = badgeLabel
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor(badgeTextColor))
+                setPadding(AdminUiKit.dp(activity, 8), AdminUiKit.dp(activity, 4), AdminUiKit.dp(activity, 8), AdminUiKit.dp(activity, 4))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = AdminUiKit.dp(activity, 8).toFloat()
+                    setColor(Color.parseColor(badgeBgColor))
+                }
+            }
+            headerRow.addView(titleCol)
+            headerRow.addView(badge)
+            card.addView(headerRow)
+
+            if (slot.lastCheckedMs > 0L) {
+                card.addView(TextView(activity).apply {
+                    val latSuffix = if (slot.lastLatencyMs > 0L) " • ${slot.lastLatencyMs} ms" else ""
+                    text = "Last checked: ${timeFmt.format(Date(slot.lastCheckedMs))}$latSuffix"
+                    textSize = 11f
+                    setTextColor(Color.parseColor("#6B7280"))
+                    setPadding(0, AdminUiKit.dp(activity, 3), 0, 0)
+                })
+            }
+
+            if (slot.lastError.isNotBlank()) {
+                val isWarnOnly = slot.lastStatus == "SCHEMA_MISSING" || slot.lastStatus == "RLS_ACTIVE"
+                card.addView(TextView(activity).apply {
+                    text = if (isWarnOnly) slot.lastError else "Last error: ${slot.lastError}"
+                    textSize = 11f
+                    setTextColor(Color.parseColor(if (isWarnOnly) "#92400E" else "#DC2626"))
+                    setPadding(0, AdminUiKit.dp(activity, 3), 0, 0)
+                })
+            }
+
+            val actScroll = android.widget.HorizontalScrollView(activity).apply {
+                isHorizontalScrollBarEnabled = false
+                setPadding(0, AdminUiKit.dp(activity, 8), 0, 0)
+            }
+            val actRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+            if (!isActive && slot.enabled && slot.isConfigured()) {
+                actRow.addView(AdminUiKit.chipButton(activity, "Set Active", "#059669", "#FFFFFF") {
+                    com.ozara.plus.supabase.OzaraSupabaseServerPool.setActiveSlot(
+                        activity, slot.id, "Manual switch by admin", isAutomatic = false
+                    )
+                    OzaraUiUtils.showToast(activity, "Active server set to ${slot.label}")
+                    rerender()
+                })
+            }
+            if (slot.isConfigured()) {
+                actRow.addView(AdminUiKit.chipButton(activity, "Ping", "#EFF6FF", "#1D4ED8", "#BFDBFE") {
+                    scope.launch {
+                        val res = OzaraSupabaseClient.pingSlot(activity, slot)
+                        OzaraUiUtils.showToast(activity, "${slot.label}: ${res.message}")
+                        rerender()
+                    }
+                })
+            }
+            actRow.addView(AdminUiKit.chipButton(activity, "Edit", "#F3F4F6", "#111827", "#D1D5DB") {
+                showSupabaseSlotDialog(activity, existing = slot, onSaved = { rerender() })
+            })
+            actRow.addView(
+                AdminUiKit.chipButton(
+                    activity,
+                    if (slot.enabled) "Disable" else "Enable",
+                    if (slot.enabled) "#FEF3C7" else "#D1FAE5",
+                    if (slot.enabled) "#92400E" else "#065F46"
+                ) {
+                    com.ozara.plus.supabase.OzaraSupabaseServerPool.setSlotEnabled(activity, slot.id, !slot.enabled)
+                    rerender()
+                }
+            )
+            if (!slot.isBuiltIn) {
+                actRow.addView(AdminUiKit.chipButton(activity, "Delete", "#FEE2E2", "#B91C1C") {
+                    androidx.appcompat.app.AlertDialog.Builder(activity)
+                        .setTitle("Remove ${slot.label}?")
+                        .setMessage("This removes the saved server slot from Admin Studio.")
+                        .setPositiveButton("Delete") { _, _ ->
+                            com.ozara.plus.supabase.OzaraSupabaseServerPool.deleteCustomSlot(activity, slot.id)
+                            rerender()
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                })
+            }
+            actScroll.addView(actRow)
+            card.addView(actScroll)
+            container.addView(card)
+        }
+
+        // 3. Migration & Sync Card
         val syncCard = AdminUiKit.whiteCard(activity, 14)
         syncCard.addView(TextView(activity).apply {
-            text = "Sync Data to Supabase"
+            text = "Sync & Multi-Slot Migration"
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#111827"))
             setPadding(0, 0, 0, AdminUiKit.dp(activity, 8))
         })
         val syncOutput = TextView(activity).apply {
-            text = "Ready to mirror Firestore data to Supabase."
+            text = "Ready to mirror Firestore data to your active slot or migrate across all enabled slots."
             textSize = 12f
             setTextColor(Color.parseColor("#4B5563"))
             setPadding(0, AdminUiKit.dp(activity, 6), 0, 0)
         }
-        syncCard.addView(AdminUiKit.greenButton(activity, "Sync All Tables to Supabase") {
-            syncOutput.text = "Syncing..."
+        syncCard.addView(AdminUiKit.greenButton(activity, "Sync All Tables to Active Slot") {
+            syncOutput.text = "Syncing to ${activeSlot.label}..."
             scope.launch {
                 val results = AdminCloudRepository.syncAllToSupabase(activity, snapshot)
                 syncOutput.text = results.joinToString("\n") { "• $it" }
@@ -479,7 +732,24 @@ internal object AdminAdvancedPanels {
                 onRefresh()
             }
         })
+        val migRow = android.widget.HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+        }
         val btnRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+        btnRow.addView(AdminUiKit.chipButton(activity, "Migrate to ALL Slots", "#2563EB", "#FFFFFF") {
+            syncOutput.text = "Mirroring to all enabled slots..."
+            scope.launch {
+                val results = AdminCloudRepository.syncAllToAllEnabledSlots(activity, snapshot)
+                syncOutput.text = results.joinToString("\n")
+                AdminCloudRepository.logAdminAction(
+                    activity,
+                    "SUPABASE_MULTI_MIGRATE",
+                    "SERVER",
+                    "$enabledConfiguredCount slots",
+                    results.firstOrNull().orEmpty()
+                )
+            }
+        })
         btnRow.addView(AdminUiKit.chipButton(activity, "Sync Users", "#F3F4F6", "#111827", "#D1D5DB") {
             scope.launch {
                 val arr = JSONArray()
@@ -498,7 +768,7 @@ internal object AdminAdvancedPanels {
                         put("app_version", u.installedAppVersion)
                     })
                 }
-                val r = OzaraSupabaseClient.upsertRows("ozara_users", arr, onConflict = "uid")
+                val r = OzaraSupabaseClient.upsertRows("ozara_users", arr, onConflict = "uid", context = activity)
                 syncOutput.text = r.message
                 OzaraUiUtils.showToast(activity, r.message)
             }
@@ -517,14 +787,129 @@ internal object AdminAdvancedPanels {
                         put("enabled", LiveTvCatalog.isChannelEnabled(ch.id))
                     })
                 }
-                val r = OzaraSupabaseClient.upsertRows("ozara_tv_channels", arr, onConflict = "id")
+                val r = OzaraSupabaseClient.upsertRows("ozara_tv_channels", arr, onConflict = "id", context = activity)
                 syncOutput.text = r.message
                 OzaraUiUtils.showToast(activity, r.message)
             }
         })
-        syncCard.addView(btnRow)
+        migRow.addView(btnRow)
+        syncCard.addView(migRow)
         syncCard.addView(syncOutput)
         container.addView(syncCard)
+
+        // 4. Security Notice
+        val secCard = AdminUiKit.whiteCard(activity, 12)
+        secCard.addView(TextView(activity).apply {
+            text = "Key Safety"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#B91C1C"))
+        })
+        secCard.addView(TextView(activity).apply {
+            text = "Only enter your public Publishable Key (sb_publishable_... or anon JWT) here. Secret/service_role keys (sb_secret_...) are automatically blocked so they can never be exposed inside the APK."
+            textSize = 11f
+            setTextColor(Color.parseColor("#4B5563"))
+            setPadding(0, AdminUiKit.dp(activity, 2), 0, 0)
+        })
+        container.addView(secCard)
+
+        // 5. Switch / Failover History
+        val switchLog = com.ozara.plus.supabase.OzaraSupabaseServerPool.getSwitchLog(activity)
+        container.addView(AdminPanelRenderers.subLabel(activity, "FAILOVER & SWITCH HISTORY (${switchLog.size})"))
+        if (switchLog.isEmpty()) {
+            container.addView(AdminPanelRenderers.emptyCard(activity, "No server switches recorded yet."))
+        } else {
+            switchLog.take(10).forEach { ev ->
+                val c = AdminUiKit.whiteCard(activity, 12)
+                val kind = if (ev.isAutomatic) "AUTO-SWITCH" else "MANUAL"
+                val dt = if (ev.timestampMs > 0L) timeFmt.format(Date(ev.timestampMs)) else "Just now"
+                c.addView(TextView(activity).apply {
+                    text = "$kind • ${ev.fromLabel} → ${ev.toLabel}"
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.parseColor(if (ev.isAutomatic) "#D97706" else "#2563EB"))
+                })
+                c.addView(TextView(activity).apply {
+                    text = "${ev.reason}\n$dt"
+                    textSize = 11f
+                    setTextColor(Color.parseColor("#6B7280"))
+                })
+                container.addView(c)
+            }
+        }
+    }
+
+    private fun showSupabaseSlotDialog(
+        activity: AdminStudioActivity,
+        existing: com.ozara.plus.supabase.SupabaseServerSlot?,
+        onSaved: () -> Unit
+    ) {
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            val p = AdminUiKit.dp(activity, 18)
+            setPadding(p, p, p, AdminUiKit.dp(activity, 8))
+        }
+        val etLabel = AdminUiKit.lightInput(
+            activity,
+            "Slot Name (e.g. Migration EU, Backup 3)",
+            existing?.label.orEmpty()
+        )
+        val etUrl = AdminUiKit.lightInput(
+            activity,
+            "Project URL (https://xxxxx.supabase.co)",
+            existing?.url.orEmpty()
+        )
+        val etKey = AdminUiKit.lightInput(
+            activity,
+            "Publishable Key ONLY (sb_publishable_... / anon)",
+            existing?.publishableKey.orEmpty()
+        )
+        val swEnabled = SwitchCompat(activity).apply {
+            text = "Enable slot for Auto-Switch & Migration"
+            isChecked = existing?.enabled ?: true
+            setTextColor(Color.parseColor("#111827"))
+            minHeight = AdminUiKit.dp(activity, 48)
+        }
+        val hint = TextView(activity).apply {
+            text = "Secret keys (sb_secret_... / service_role) are blocked for security. Rotate any secret key you pasted into chat."
+            textSize = 11f
+            setTextColor(Color.parseColor("#B91C1C"))
+            setPadding(0, AdminUiKit.dp(activity, 4), 0, 0)
+        }
+        box.addView(etLabel)
+        box.addView(etUrl)
+        box.addView(etKey)
+        box.addView(swEnabled)
+        box.addView(hint)
+
+        val dlg = androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle(if (existing == null) "Add Supabase Server Slot" else "Edit ${existing.label}")
+            .setView(box)
+            .setPositiveButton("Save Slot", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dlg.setOnShowListener {
+            dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val res = com.ozara.plus.supabase.OzaraSupabaseServerPool.upsertCustomSlot(
+                    context = activity,
+                    existingId = existing?.id,
+                    label = etLabel.text?.toString().orEmpty(),
+                    url = etUrl.text?.toString().orEmpty(),
+                    publishableKey = etKey.text?.toString().orEmpty(),
+                    enabled = swEnabled.isChecked
+                )
+                res.onSuccess { saved ->
+                    OzaraUiUtils.showToast(activity, "Saved ${saved.label}")
+                    dlg.dismiss()
+                    onSaved()
+                }.onFailure { err ->
+                    OzaraUiUtils.showToast(activity, err.message ?: "Invalid server details")
+                }
+            }
+        }
+        dlg.show()
     }
 
     fun renderAuditMonitorPanel(
@@ -556,7 +941,7 @@ internal object AdminAdvancedPanels {
                 • Blocked/Suspended Link Hits: ${snapshot.linkEvents.size}
                 • Active Live Watch Rooms: ${snapshot.watchRooms.size}
                 • Statuses: ${snapshot.statuses.size} • Recent Msgs: ${snapshot.messages.size}
-                • Supabase Server: ${if (OzaraSupabaseClient.isConfigured()) OzaraSupabaseClient.displayHost() else "Not configured"}
+                • Supabase Server: ${supabaseMenuSummary(activity)} (${if (OzaraSupabaseClient.isConfigured()) OzaraSupabaseClient.displayHost() else "no slot set"})
             """.trimIndent()
             textSize = 13f
             setTextColor(Color.parseColor("#374151"))

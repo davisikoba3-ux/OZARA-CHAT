@@ -311,9 +311,15 @@ class ChatsFragment : Fragment() {
     }
 
     private fun showMyStatusOptions() {
-        val items = arrayOf("Add New Status", "View My Statuses", "Status Privacy (My Contacts)")
+        val items = arrayOf(
+            "Add New Status",
+            "View My Statuses",
+            "Delete Oldest Status",
+            "Clear All My Statuses",
+            "Status Privacy (My Contacts)"
+        )
         AlertDialog.Builder(requireContext(), R.style.OzaraAlertDialogTheme)
-            .setTitle("My Status")
+            .setTitle("My Status (Max ${OzaraRepository.MAX_ACTIVE_STATUSES_24H} in 24h)")
             .setItems(items) { _, which ->
                 when (which) {
                     0 -> startActivity(Intent(requireContext(), StatusCreatorActivity::class.java))
@@ -329,7 +335,25 @@ class ChatsFragment : Fragment() {
                             })
                         }
                     }
-                    2 -> OzaraUiUtils.showToast(requireContext(), "Status visible to OZARA+ contacts")
+                    2 -> viewLifecycleOwner.lifecycleScope.launch {
+                        val removed = OzaraRepository.deleteMyOldestStatus(requireContext())
+                        OzaraUiUtils.showToast(
+                            requireContext(),
+                            if (removed) "Oldest status deleted" else "No active status to delete"
+                        )
+                    }
+                    3 -> AlertDialog.Builder(requireContext(), R.style.OzaraAlertDialogTheme)
+                        .setTitle("Clear All My Statuses")
+                        .setMessage("Remove all your active 24h status updates now?")
+                        .setPositiveButton("Clear All") { _, _ ->
+                            viewLifecycleOwner.lifecycleScope.launch {
+                                val count = OzaraRepository.clearAllMyStatuses(requireContext())
+                                OzaraUiUtils.showToast(requireContext(), "Removed $count status update(s)")
+                            }
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                    4 -> OzaraUiUtils.showToast(requireContext(), "Status visible to OZARA+ contacts")
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -447,6 +471,21 @@ class ChatsFragment : Fragment() {
                 }
             }
             .show()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        marqueeHandler.removeCallbacks(marqueeStepRunnable)
+        marqueeHandler.removeCallbacks(resumeAutoScrollRunnable)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isAutoScrollActive && _binding != null) {
+            isUserInteractingWithRail = false
+            marqueeHandler.removeCallbacks(marqueeStepRunnable)
+            marqueeHandler.postDelayed(marqueeStepRunnable, 900L)
+        }
     }
 
     override fun onDestroyView() {

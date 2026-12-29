@@ -42,8 +42,8 @@ class OzaraStatusRingView @JvmOverloads constructor(
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        strokeWidth = 4.5f * dp
-        color = Color.parseColor("#667B2DFF")
+        strokeWidth = 5f * dp
+        color = Color.parseColor("#807B2DFF")
         maskFilter = BlurMaskFilter(3.5f * dp, BlurMaskFilter.Blur.NORMAL)
     }
 
@@ -55,10 +55,11 @@ class OzaraStatusRingView @JvmOverloads constructor(
     }
 
     private val gradientColors = intArrayOf(
-        Color.parseColor("#2A68FF"),
         Color.parseColor("#7B2DFF"),
+        Color.parseColor("#9C4DFF"),
         Color.parseColor("#FF3B8A"),
-        Color.parseColor("#2A68FF")
+        Color.parseColor("#2A68FF"),
+        Color.parseColor("#7B2DFF")
     )
 
     init {
@@ -108,7 +109,7 @@ class OzaraStatusRingView @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         val cx = w / 2f
         val cy = h / 2f
-        unseenPaint.shader = SweepGradient(cx, cy, gradientColors, floatArrayOf(0f, 0.36f, 0.72f, 1f))
+        unseenPaint.shader = SweepGradient(cx, cy, gradientColors, floatArrayOf(0f, 0.25f, 0.5f, 0.78f, 1f))
         val pad = 3.5f * dp
         rect.set(pad, pad, w - pad, h - pad)
         val gPad = 3.0f * dp

@@ -24,6 +24,8 @@ import com.ozara.plus.activities.SettingsActivity
 import com.ozara.plus.activities.SignupActivity
 import com.ozara.plus.activities.SplashActivity
 import com.ozara.plus.audio.OzaraGlobalAudioManager
+import com.ozara.plus.database.AccountEntity
+import com.ozara.plus.database.OzaraDatabase
 import com.ozara.plus.database.StatusEntity
 import com.ozara.plus.firebase.OzaraCountryControl
 import com.ozara.plus.notifications.OzaraNotificationManager
@@ -35,6 +37,8 @@ import com.ozara.plus.utils.AppLockManager
 import com.ozara.plus.utils.ChatWallpaperStore
 import com.ozara.plus.utils.OzaraAppUpdateManager
 import com.ozara.plus.utils.OzaraNumberManager
+import com.ozara.plus.utils.OzaraRepository
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -339,5 +343,102 @@ class StartupAndAndroid7Test {
             hostName = "Davis",
             title = "Live Q&A"
         )
+    }
+
+    @Test
+    fun purpleStatusRingsAndStatusUploadControlsEnforcedCleanly() {
+        val app = RuntimeEnvironment.getApplication()
+
+        // Signature purple status ring drawable exists for Updates & status items
+        assertNotNull(ContextCompat.getDrawable(app, R.drawable.bg_status_ring_purple_3dp))
+
+        // Active status quota & cooldown controls prevent unlimited status spam
+        app.getSharedPreferences("ozara_v5_account_prefs", android.content.Context.MODE_PRIVATE)
+            .edit().putString("active_uid", "test_quota_user").commit()
+        val testUid = com.ozara.plus.auth.AccountManager.getActiveUid(app) ?: "test_quota_user"
+        app.getSharedPreferences("ozara_status_control_prefs", android.content.Context.MODE_PRIVATE)
+            .edit().clear().commit()
+
+        runBlocking {
+            val db = OzaraDatabase.getInstance(app)
+            OzaraRepository.clearAllMyStatuses(app)
+            db.accountDao().upsert(
+                AccountEntity(
+                    uid = testUid,
+                    username = "davis_test",
+                    displayName = "Davis Test"
+                )
+            )
+            // Under cap & no cooldown -> allowed
+            val initialQuota = OzaraRepository.checkStatusUploadQuota(app, "Hello", "TEXT", false)
+            assertTrue(initialQuota.blockReason, initialQuota.allowed)
+
+            // Cooldown blocks rapid flick/repeat uploads
+            app.getSharedPreferences("ozara_status_control_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().putLong("last_status_post_ms", System.currentTimeMillis()).commit()
+            val cooldownQuota = OzaraRepository.checkStatusUploadQuota(app, "Hello 2", "TEXT", false)
+            assertFalse(cooldownQuota.allowed)
+            assertTrue(cooldownQuota.cooldownRemainingSec >= 1)
+
+            // Reaching MAX_ACTIVE_STATUSES_24H (10) blocks upload cleanly & deleteMyOldestStatus frees a slot
+            app.getSharedPreferences("ozara_status_control_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().putLong("last_status_post_ms", 0L).commit()
+            val now = System.currentTimeMillis()
+            for (i in 1..OzaraRepository.MAX_ACTIVE_STATUSES_24H) {
+                db.statusDao().upsert(
+                    StatusEntity(
+                        id = "cap_st_$i",
+                        userId = testUid,
+                        username = "Davis Test",
+                        caption = "Status $i",
+                        createdAtMs = now + i,
+                        expiresAtMs = now + 86_400_000L
+                    )
+                )
+            }
+            val fullQuota = OzaraRepository.checkStatusUploadQuota(app, "Overflow", "TEXT", false)
+            assertFalse(fullQuota.allowed)
+            assertEquals(OzaraRepository.MAX_ACTIVE_STATUSES_24H, fullQuota.activeCount)
+
+            assertTrue(OzaraRepository.deleteMyOldestStatus(app))
+            val freedQuota = OzaraRepository.checkStatusUploadQuota(app, "After Delete", "TEXT", false)
+            assertTrue(freedQuota.allowed)
+            assertEquals(OzaraRepository.MAX_ACTIVE_STATUSES_24H - 1, freedQuota.activeCount)
+        }
+    }
+
+    @Test
+    fun notificationDeduplicationPreventsRepeatAndJoinAlerts() {
+        val app = RuntimeEnvironment.getApplication()
+        val uid = "dedup_test_uid_${System.currentTimeMillis()}"
+        app.getSharedPreferences("ozara_notif_seen_v1_${uid.take(28)}", android.content.Context.MODE_PRIVATE)
+            .edit().clear().commit()
+
+        // First notification for a live room succeeds; repeat snapshots/joins are suppressed
+        assertTrue(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "live", "room_alpha"))
+        assertFalse(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "live", "room_alpha"))
+
+        // Baseline bulk-recording prevents old active live streams from notifying later
+        com.ozara.plus.firebase.NotificationDedupStore.markAllSeen(
+            app,
+            uid,
+            "live",
+            listOf("room_baseline_1", "room_baseline_2")
+        )
+        assertFalse(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "live", "room_baseline_1"))
+        assertTrue(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "live", "room_fresh_new"))
+
+        // Separate buckets stay isolated
+        assertTrue(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "status", "room_alpha"))
+        assertFalse(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "status", "room_alpha"))
+
+        // Blank UID or ID is rejected safely
+        assertFalse(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, "", "live", "room_x"))
+        assertFalse(com.ozara.plus.firebase.NotificationDedupStore.markIfNew(app, uid, "live", ""))
+
+        // Unauthenticated admin check must fail safely
+        runBlocking {
+            assertFalse(OzaraCountryControl.verifyIsAdmin(app))
+        }
     }
 }

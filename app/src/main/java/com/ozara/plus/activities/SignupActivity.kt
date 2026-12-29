@@ -84,56 +84,56 @@ class SignupActivity : AppCompatActivity() {
 
     private val introSlides = listOf(
         XIntroSlide(
-            badgeText = "01 · CHATS, VIDEOS & APPS",
+            badgeText = "01 · CHATS & SHARING",
             iconRes = R.drawable.ic_chat_24,
-            cardHeader = "Instant Chats & Sharing",
-            cardSub = "Direct Chats • Channels • Videos • APKs",
+            cardHeader = "Instant Chats & Channels",
+            cardSub = "Direct • Groups • Videos • APKs",
             liveTag = "FAST",
-            chipOne = "HD Video & Apps",
-            chipTwo = "Create Channels",
+            chipOne = "• HD Video & Apps",
+            chipTwo = "• Create Channels",
             accentHex = "#FF2A68FF",
             title = "Message, share videos, apps, and channels.",
-            subtitle = "Private 1-on-1 chats, public channels, video sharing, and direct app (.apk) transfers — built purely for real people.",
-            footnote = "Zero AI bots · Red monochrome popups on every alert"
+            subtitle = "Private 1-on-1 chats, public channels, video sharing, and direct app (.apk) transfers in one organized place.",
+            footnote = "Clean messaging · Instant popup notifications"
         ),
         XIntroSlide(
-            badgeText = "02 · GO LIVE (WEBRTC)",
+            badgeText = "02 · GO LIVE",
             iconRes = R.drawable.ic_videocam_24,
             cardHeader = "OZARA+ Live Stage",
-            cardSub = "Real-Time Video • Live Chat • Hearts",
+            cardSub = "WebRTC Video • Comments • Hearts",
             liveTag = "● LIVE",
-            chipOne = "Live Comments",
-            chipTwo = "Heart Bursts ♥",
+            chipOne = "• Live Comments",
+            chipTwo = "• Heart Reactions",
             accentHex = "#FFE53935",
             title = "Go Live in one tap and interact in real time.",
-            subtitle = "Broadcast crystal-clear WebRTC video straight from your camera while friends watch, send reactions, and chat live.",
-            footnote = "Instant popup alerts whenever a friend goes live"
+            subtitle = "Stream from your camera while friends join, watch live, send hearts, and chat together.",
+            footnote = "One alert when a stream starts · No join spam"
         ),
         XIntroSlide(
             badgeText = "03 · VOICE & VIDEO CALLS",
             iconRes = R.drawable.ic_call_24,
             cardHeader = "HD WebRTC Calling",
-            cardSub = "1-Tap Answer • Lockscreen Ringing",
+            cardSub = "1-Tap Answer • Speaker & Camera",
             liveTag = "HD CALL",
-            chipOne = "Instant Answer",
-            chipTwo = "Red Ring Alerts",
+            chipOne = "• Instant Answer",
+            chipTwo = "• Incoming Alerts",
             accentHex = "#FF25D366",
-            title = "Crystal-clear calls that answer immediately.",
-            subtitle = "Ring and answer right from notifications or lockscreen with clean WebRTC audio, video toggle, and speaker controls.",
-            footnote = "Virtual OZARA+ Number · Reliable call signaling"
+            title = "Crystal-clear calls that connect smoothly.",
+            subtitle = "Answer voice or video calls directly from notifications with reliable signaling and clean audio routing.",
+            footnote = "Built-in OZARA+ virtual number for direct calls"
         ),
         XIntroSlide(
-            badgeText = "04 · SCROLLING STATUS",
+            badgeText = "04 · STATUS UPDATES",
             iconRes = R.drawable.ic_tv_24,
-            cardHeader = "All-Status Carousel",
-            cardSub = "Auto-Scroll Left • 24h Updates • Music",
+            cardHeader = "24-Hour Status Rail",
+            cardSub = "Auto-Scroll • Photos • Videos • Music",
             liveTag = "24H",
-            chipOne = "Live Status Rail",
-            chipTwo = "Local Backup",
-            accentHex = "#FFD32F2F",
+            chipOne = "• Smooth Scroll Rail",
+            chipTwo = "• Music & Captions",
+            accentHex = "#FF7B2DFF",
             title = "Watch every active status flow seamlessly.",
-            subtitle = "Every friend's status update stays visible across the smooth scrolling rail with music clips and red alert notifications.",
-            footnote = "100% Human Network · Permanent on-device history"
+            subtitle = "See active updates from friends in a smooth scrolling rail with purple rings and controlled 24-hour uploads.",
+            footnote = "Fast local archive · Works smoothly on every device"
         )
     )
 
@@ -360,10 +360,11 @@ class SignupActivity : AppCompatActivity() {
             dot.layoutParams = lp
             dot.setBackgroundResource(if (active) R.drawable.bg_white_button_28 else R.drawable.bg_x_card_20)
         }
+        binding.tvWelcomeBrand.text = "${page + 1} / ${introSlides.size}"
         binding.btnIntroNext.text = if (page < introSlides.lastIndex) {
-            "${page + 1} / ${introSlides.size}  →"
+            "Next →"
         } else {
-            "Start  →"
+            "Start →"
         }
     }
 
@@ -509,7 +510,6 @@ class SignupActivity : AppCompatActivity() {
         binding.tvEmailError.visibility = View.GONE
 
         val black = ContextCompat.getColor(this, R.color.ozara_black)
-        val white = ContextCompat.getColor(this, R.color.ozara_white)
         val muted = ContextCompat.getColor(this, R.color.ozara_x_muted)
 
         binding.chipAuthSignUp.setBackgroundResource(
@@ -527,7 +527,6 @@ class SignupActivity : AppCompatActivity() {
         binding.tvEmailHeadline.text = if (createMode) "Create your account" else "Sign in to OZARA+"
         binding.tvEmailContinueLabel.text = if (createMode) "Create Account" else "Sign In"
         binding.tvForgotPassword.visibility = if (createMode) View.GONE else View.VISIBLE
-        if (!createMode) white // keep color ref clean
     }
 
     private fun submitEmailOrUsername() {

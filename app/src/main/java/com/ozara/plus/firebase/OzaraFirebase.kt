@@ -139,7 +139,7 @@ object OzaraFirebase {
                 projectId = pid,
                 databaseId = dbId,
                 uid = null,
-                summary = "Project: $pid • Not signed in with Google yet"
+                summary = "Project: $pid • Not signed in yet"
             )
         }
         val db = firestore(context)

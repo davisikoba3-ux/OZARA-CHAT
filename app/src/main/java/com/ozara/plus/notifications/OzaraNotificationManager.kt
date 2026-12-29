@@ -876,8 +876,9 @@ object OzaraNotificationManager {
         val cleanTitle = title.ifBlank { "Live Stream" }
         val notifId = ("live_$roomId").hashCode()
         val watchIntent = Intent(context, com.ozara.plus.activities.LiveBroadcastActivity::class.java).apply {
-            putExtra("extra_room_id", roomId)
-            putExtra("extra_is_host", false)
+            putExtra(com.ozara.plus.activities.LiveBroadcastActivity.EXTRA_ROOM_ID, roomId)
+            putExtra(com.ozara.plus.activities.LiveBroadcastActivity.EXTRA_IS_HOST, false)
+            putExtra(com.ozara.plus.activities.LiveBroadcastActivity.EXTRA_LIVE_TITLE, cleanTitle)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pi = PendingIntent.getActivity(

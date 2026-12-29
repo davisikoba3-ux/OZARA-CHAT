@@ -1,9 +1,11 @@
 package com.ozara.plus.activities
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -55,6 +57,10 @@ class LiveBroadcastActivity : AppCompatActivity() {
     private var muted = false
     private var elapsedSec = 0
     private var roomEndedHandled = false
+    private var audioManager: AudioManager? = null
+    private var prevAudioMode: Int = AudioManager.MODE_NORMAL
+    private var prevSpeakerphoneOn: Boolean = false
+    private var audioConfigured = false
 
     private val commentsList = mutableListOf<LiveCommentItem>()
     private val seenCommentIds = HashSet<String>()
@@ -82,7 +88,9 @@ class LiveBroadcastActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         isHost = intent.getBooleanExtra(EXTRA_IS_HOST, false)
-        liveTitle = intent.getStringExtra(EXTRA_LIVE_TITLE).orEmpty().ifBlank { "OZARA+ Live Stream" }
+        liveTitle = intent.getStringExtra(EXTRA_LIVE_TITLE).orEmpty().trim()
+            .ifBlank { "OZARA+ Live Stream" }
+            .take(140)
         roomId = intent.getStringExtra(EXTRA_ROOM_ID).orEmpty()
             .ifBlank { "live_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}" }
 
@@ -176,6 +184,17 @@ class LiveBroadcastActivity : AppCompatActivity() {
                 }
                 startHostTimer()
             } else {
+                val roomSnap = runCatching { roomRef.get().await() }.getOrNull()
+                if (roomSnap == null || !roomSnap.exists() || roomSnap.getString("status") == "ENDED") {
+                    OzaraUiUtils.showToast(this@LiveBroadcastActivity, "This live broadcast has ended")
+                    OzaraMotion.finishActivityIos(this@LiveBroadcastActivity)
+                    return@launch
+                }
+                if (roomSnap.getString("hostId") == myUid) {
+                    OzaraUiUtils.showToast(this@LiveBroadcastActivity, "You are the host of this broadcast")
+                    OzaraMotion.finishActivityIos(this@LiveBroadcastActivity)
+                    return@launch
+                }
                 runCatching {
                     roomRef.update(
                         mapOf(
@@ -185,6 +204,8 @@ class LiveBroadcastActivity : AppCompatActivity() {
                     ).await()
                 }
             }
+
+            configureAudioRouting()
 
             val mgr = OzaraLiveWebRtcManager(
                 context = this@LiveBroadcastActivity,
@@ -215,7 +236,15 @@ class LiveBroadcastActivity : AppCompatActivity() {
             mgr.start()
 
             roomReg = roomRef.addSnapshotListener { snap, err ->
-                if (err != null || snap == null || !snap.exists()) return@addSnapshotListener
+                if (err != null || snap == null) return@addSnapshotListener
+                if (!snap.exists()) {
+                    if (!isHost && !roomEndedHandled) {
+                        roomEndedHandled = true
+                        OzaraUiUtils.showToast(this@LiveBroadcastActivity, "Live broadcast ended")
+                        OzaraMotion.finishActivityIos(this@LiveBroadcastActivity)
+                    }
+                    return@addSnapshotListener
+                }
                 val title = snap.getString("title").orEmpty()
                 val hostName = snap.getString("hostName").orEmpty()
                 val status = snap.getString("status").orEmpty()
@@ -272,7 +301,7 @@ class LiveBroadcastActivity : AppCompatActivity() {
     }
 
     private fun sendLiveComment(type: String, rawText: String) {
-        val text = rawText.trim()
+        val text = rawText.trim().take(500)
         if (type == "TEXT" && text.isBlank()) return
         if (type == "TEXT") binding.etLiveComment.setText("")
 
@@ -350,6 +379,30 @@ class LiveBroadcastActivity : AppCompatActivity() {
         OzaraMotion.finishActivityIos(this)
     }
 
+    private fun configureAudioRouting() {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        audioManager = am
+        if (!audioConfigured) {
+            prevAudioMode = am.mode
+            prevSpeakerphoneOn = am.isSpeakerphoneOn
+            audioConfigured = true
+        }
+        runCatching {
+            am.mode = AudioManager.MODE_IN_COMMUNICATION
+            am.isSpeakerphoneOn = true
+        }
+    }
+
+    private fun restoreAudioRouting() {
+        val am = audioManager ?: return
+        if (!audioConfigured) return
+        runCatching {
+            am.isSpeakerphoneOn = prevSpeakerphoneOn
+            am.mode = prevAudioMode
+        }
+        audioConfigured = false
+    }
+
     override fun onDestroy() {
         if (OzaraAppState.currentLiveRoomId == roomId) {
             OzaraAppState.currentLiveRoomId = null
@@ -363,6 +416,7 @@ class LiveBroadcastActivity : AppCompatActivity() {
                     .update(mapOf("status" to "ENDED", "updatedAt" to FieldValue.serverTimestamp()))
             }
         }
+        restoreAudioRouting()
         liveManager?.dispose()
         liveManager = null
         super.onDestroy()

@@ -16,7 +16,7 @@
         android:paddingTop="16dp"
         android:paddingBottom="18dp">
 
-        <!-- Minimal X Header: Centered Logo + Subtle Slide Next / Counter -->
+        <!-- Clean Minimal Top Bar: Centered Logo + Skip/Next -->
         <FrameLayout
             android:id="@+id/welcomeTopBar"
             android:layout_width="match_parent"
@@ -25,25 +25,25 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
-            <ImageView
-                android:id="@+id/imgWelcomeHeroLogo"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_ozara_o_plus_logo" />
-
             <TextView
                 android:id="@+id/tvWelcomeBrand"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start|center_vertical"
                 android:fontFamily="@font/roboto"
-                android:letterSpacing="0.1"
-                android:text="OZARA+"
+                android:letterSpacing="0.08"
+                android:text="1 / 4"
                 android:textColor="@color/ozara_x_muted"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/imgWelcomeHeroLogo"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_ozara_o_plus_logo" />
 
             <TextView
                 android:id="@+id/btnIntroNext"
@@ -57,7 +57,7 @@
                 android:gravity="center"
                 android:minWidth="48dp"
                 android:paddingHorizontal="10dp"
-                android:text="1 / 4  →"
+                android:text="Next →"
                 android:textColor="@color/ozara_white"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -68,8 +68,8 @@
             android:id="@+id/vpXIntro"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
             android:clipToPadding="false"
             android:overScrollMode="never"
             app:layout_constraintBottom_toTopOf="@id/introDotsRow"
@@ -77,15 +77,16 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/welcomeTopBar" />
 
-        <!-- Minimal Monochrome Page Indicators -->
+        <!-- Centered Minimal Page Indicators -->
         <LinearLayout
             android:id="@+id/introDotsRow"
             android:layout_width="wrap_content"
             android:layout_height="20dp"
-            android:layout_marginBottom="18dp"
-            android:gravity="center_vertical|start"
+            android:layout_marginBottom="20dp"
+            android:gravity="center"
             android:orientation="horizontal"
             app:layout_constraintBottom_toTopOf="@id/btnWelcomeGoogle"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
             <View
@@ -208,7 +209,7 @@
             android:clickable="true"
             android:focusable="true"
             android:foreground="@drawable/bg_ripple_blue"
-            app:layout_constraintBottom_toTopOf="@id/tvWelcomeTerms"
+            app:layout_constraintBottom_toTopOf="@id/btnWelcomeLogIn"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
@@ -224,23 +225,6 @@
         </FrameLayout>
 
         <TextView
-            android:id="@+id/tvWelcomeTerms"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:fontFamily="@font/roboto"
-            android:gravity="start|center_vertical"
-            android:minHeight="@dimen/_48dp"
-            android:text="By signing up, you agree to the Terms of Service and Privacy Policy."
-            android:textColor="@color/ozara_x_muted"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toTopOf="@id/btnWelcomeLogIn"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
             android:id="@+id/btnWelcomeLogIn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -248,13 +232,30 @@
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="@font/roboto"
-            android:gravity="start|center_vertical"
+            android:gravity="center"
             android:minHeight="@dimen/_48dp"
-            android:paddingEnd="12dp"
+            android:paddingHorizontal="12dp"
             android:text="Have an account already? Log in"
             android:textColor="@color/ozara_x_muted"
             android:textSize="14sp"
+            app:layout_constraintBottom_toTopOf="@id/tvWelcomeTerms"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/tvWelcomeTerms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="By signing up, you agree to the Terms of Service and Privacy Policy."
+            android:textColor="@color/ozara_x_muted"
+            android:textSize="11sp"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -296,13 +297,24 @@
                     android:layout_gravity="center"
                     android:contentDescription="@string/app_name"
                     android:src="@drawable/ic_ozara_o_plus_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:fontFamily="@font/roboto"
+                    android:letterSpacing="0.06"
+                    android:text="STEP 1 OF 2"
+                    android:textColor="@color/ozara_x_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </FrameLayout>
 
             <TextView
                 android:id="@+id/tvEmailHeadline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="24dp"
                 android:fontFamily="@font/roboto"
                 android:letterSpacing="-0.02"
                 android:text="Create your account"
@@ -313,23 +325,25 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_6dp"
+                android:layout_marginTop="6dp"
                 android:fontFamily="@font/roboto"
-                android:text="Use your email and password — no phone OTP required."
+                android:text="Sign in or sign up with your email and password."
                 android:textColor="@color/ozara_x_muted"
                 android:textSize="14sp" />
 
+            <!-- Organized Segmented Control -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_48dp"
-                android:layout_marginTop="20dp"
-                android:orientation="horizontal">
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_x_card_20"
+                android:orientation="horizontal"
+                android:padding="4dp">
 
                 <TextView
                     android:id="@+id/chipAuthSignUp"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="@dimen/_8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_x_chip_selected"
                     android:clickable="true"
@@ -536,12 +550,23 @@
                     android:layout_gravity="center"
                     android:contentDescription="@string/app_name"
                     android:src="@drawable/ic_ozara_o_plus_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:fontFamily="@font/roboto"
+                    android:letterSpacing="0.06"
+                    android:text="STEP 2 OF 2"
+                    android:textColor="@color/ozara_x_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </FrameLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:fontFamily="@font/roboto"
                 android:gravity="start"
                 android:letterSpacing="-0.02"
@@ -592,11 +617,22 @@
                 android:textColor="@color/ozara_x_muted"
                 android:textSize="13sp" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="8dp"
+                android:fontFamily="@font/roboto"
+                android:letterSpacing="0.06"
+                android:text="PROFILE DETAILS"
+                android:textColor="@color/ozara_x_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
             <!-- Name -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
-                android:layout_marginTop="20dp"
                 android:background="@drawable/bg_x_input_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -663,12 +699,23 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:fontFamily="@font/roboto"
+                android:letterSpacing="0.06"
+                android:text="REGION &amp; LANGUAGE"
+                android:textColor="@color/ozara_x_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
             <!-- Country Picker Row -->
             <LinearLayout
                 android:id="@+id/rowCountryPicker"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
-                android:layout_marginTop="@dimen/_12dp"
                 android:background="@drawable/bg_x_input_box"
                 android:clickable="true"
                 android:focusable="true"
@@ -721,17 +768,17 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/_8dp"
+                    android:layout_marginBottom="8dp"
                     android:fontFamily="@font/roboto"
-                    android:text="Language"
+                    android:text="App language"
                     android:textColor="@color/ozara_x_muted"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

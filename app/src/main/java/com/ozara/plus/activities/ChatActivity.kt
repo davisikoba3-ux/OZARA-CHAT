@@ -66,6 +66,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -1011,6 +1012,9 @@ class ChatActivity : AppCompatActivity() {
                     binding.icHeaderSecret.visibility = View.GONE
                 }
                 binding.icHeaderTimer.visibility = if (thread.disappearingSeconds > 0) View.VISIBLE else View.GONE
+                val showCalls = !thread.isChannel
+                binding.btnVoiceCall.visibility = if (showCalls) View.VISIBLE else View.GONE
+                binding.btnVideoCall.visibility = if (showCalls) View.VISIBLE else View.GONE
                 binding.tvPeerName.text = thread.peerName
                 OzaraUiUtils.bindBlueTick(binding.ivHeaderVerified, thread.isPeerVerified)
                 binding.tvPeerStatus.text = when {
@@ -2766,6 +2770,52 @@ class ChatActivity : AppCompatActivity() {
 
     private fun launchCall(callType: String) {
         val thread = currentThread ?: return
+        if (thread.isChannel) {
+            OzaraUiUtils.showToast(this, "Calls are not available in channels")
+            return
+        }
+        if (thread.isGroup || thread.peerUid.startsWith("group_") || thread.peerUid.isBlank()) {
+            lifecycleScope.launch {
+                val fs = com.ozara.plus.firebase.OzaraFirebase.firestore(this@ChatActivity)
+                val snap = runCatching { fs.collection("chats").document(chatId).get().await() }.getOrNull()
+                val members = (snap?.get("memberUids") as? List<*>)
+                    ?.mapNotNull { it?.toString()?.trim() }
+                    ?.filter { it.isNotBlank() && it != myUid }
+                    ?.distinct()
+                    .orEmpty()
+                if (members.isEmpty()) {
+                    OzaraUiUtils.showToast(this@ChatActivity, "No members available to call in this group")
+                    return@launch
+                }
+                val profiles = snap?.get("memberProfiles") as? Map<*, *>
+                val dirDao = OzaraDatabase.getInstance(this@ChatActivity).directoryDao()
+                val labels = members.map { uid ->
+                    val dirName = dirDao.findByUid(uid)?.displayName.orEmpty()
+                    val profName = (profiles?.get(uid) as? Map<*, *>)?.get("name")?.toString().orEmpty()
+                    dirName.ifBlank { profName }.ifBlank { "Member" }
+                }
+                if (members.size == 1) {
+                    OzaraMotion.openActivityIos(this@ChatActivity, Intent(this@ChatActivity, CallActivity::class.java).apply {
+                        putExtra(CallActivity.EXTRA_PEER_UID, members[0])
+                        putExtra(CallActivity.EXTRA_PEER_NAME, labels[0])
+                        putExtra(CallActivity.EXTRA_CALL_TYPE, callType)
+                    })
+                } else {
+                    AlertDialog.Builder(this@ChatActivity, R.style.OzaraAlertDialogTheme)
+                        .setTitle(if (callType == "VIDEO") "Video call member" else "Voice call member")
+                        .setItems(labels.toTypedArray()) { _, idx ->
+                            OzaraMotion.openActivityIos(this@ChatActivity, Intent(this@ChatActivity, CallActivity::class.java).apply {
+                                putExtra(CallActivity.EXTRA_PEER_UID, members[idx])
+                                putExtra(CallActivity.EXTRA_PEER_NAME, labels[idx])
+                                putExtra(CallActivity.EXTRA_CALL_TYPE, callType)
+                            })
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
+            }
+            return
+        }
         OzaraMotion.openActivityIos(this, Intent(this, CallActivity::class.java).apply {
             putExtra(CallActivity.EXTRA_PEER_UID, thread.peerUid)
             putExtra(CallActivity.EXTRA_PEER_NAME, thread.peerName)

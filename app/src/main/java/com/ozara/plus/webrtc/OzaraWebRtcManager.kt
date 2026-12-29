@@ -238,7 +238,8 @@ class OzaraWebRtcManager(
         val vSource = pf.createVideoSource(capturer.isScreencast)
         val texHelper = SurfaceTextureHelper.create("OzaraCaptureThread", egl.eglBaseContext)
         capturer.initialize(texHelper, appContext, vSource.capturerObserver)
-        runCatching { capturer.startCapture(720, 1280, 30) }
+        val (capW, capH, capFps) = pickBestCaptureFormat(enumerator, deviceName)
+        runCatching { capturer.startCapture(capW, capH, capFps) }
 
         val vTrack = pf.createVideoTrack("ozara_video_0", vSource).apply {
             setEnabled(true)
@@ -249,6 +250,20 @@ class OzaraWebRtcManager(
         videoSource = vSource
         videoTrack = vTrack
         pc.addTrack(vTrack, listOf("ozara_stream"))
+    }
+
+    private fun pickBestCaptureFormat(enumerator: Camera2Enumerator, deviceName: String): Triple<Int, Int, Int> {
+        val formats = runCatching { enumerator.getSupportedFormats(deviceName) }.getOrNull().orEmpty()
+        val chosen = formats
+            .filter { it.width in 320..1280 && it.height in 240..1280 }
+            .maxByOrNull { it.width * it.height }
+            ?: formats.minByOrNull { it.width * it.height }
+        return if (chosen != null) {
+            val fps = (chosen.framerate?.max ?: 30).coerceIn(15, 30)
+            Triple(chosen.width, chosen.height, fps)
+        } else {
+            Triple(640, 480, 30)
+        }
     }
 
     fun startOutgoingCall(

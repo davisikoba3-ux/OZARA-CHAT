@@ -207,6 +207,10 @@ object OzaraCountryControl {
 
     suspend fun verifyIsAdmin(context: Context): Boolean = withContext(Dispatchers.IO) {
         val user = runCatching { Firebase.auth.currentUser }.getOrNull() ?: return@withContext false
+        if (!isBossAdminEmail(user.email)) return@withContext false
+        if (!user.isEmailVerified) {
+            runCatching { user.reload().await() }
+        }
         isBossAdminEmail(user.email) && user.isEmailVerified
     }
 }

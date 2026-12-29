@@ -795,96 +795,122 @@ object AdminCloudRepository {
         OzaraSupabaseClient.mirrorSingleAuditLog(logId, action, targetType, targetId, details, email)
     }
 
+    private fun buildSupabasePayloads(snapshot: AdminDashboardSnapshot): List<Triple<String, JSONArray, String>> {
+        val usersArr = JSONArray()
+        snapshot.users.forEach { u ->
+            usersArr.put(JSONObject().apply {
+                put("uid", u.uid)
+                put("username", u.username)
+                put("display_name", u.displayName)
+                put("email", u.email)
+                put("ozara_number", u.ozaraNumberFormatted)
+                put("country_code", u.countryCode)
+                put("is_verified", u.isVerified)
+                put("is_suspended", u.isSuspended)
+                put("is_banned", u.isBanned)
+                put("suspended_reason", u.suspendedReason)
+                put("app_version", u.installedAppVersion)
+            })
+        }
+
+        val chArr = JSONArray()
+        snapshot.groups.forEach { g ->
+            chArr.put(JSONObject().apply {
+                put("chat_id", g.chatId)
+                put("title", g.title)
+                put("chat_type", g.chatType)
+                put("member_count", g.memberCount)
+                put("is_public", true)
+                put("is_verified", g.isVerified)
+                put("is_suspended", g.isSuspended)
+                put("is_blocked", g.isBlocked)
+            })
+        }
+
+        val tvArr = JSONArray()
+        LiveTvCatalog.allAvailableChannels().forEach { ch ->
+            tvArr.put(JSONObject().apply {
+                put("id", ch.id)
+                put("name", ch.name)
+                put("stream_uri", ch.streamUri)
+                put("category", ch.category.name)
+                put("country", ch.country)
+                put("logo_url", ch.logoUrl)
+                put("enabled", LiveTvCatalog.isChannelEnabled(ch.id))
+            })
+        }
+
+        val linkArr = JSONArray()
+        snapshot.linkRules.forEach { r ->
+            linkArr.put(JSONObject().apply {
+                put("id", r.id)
+                put("pattern", r.pattern)
+                put("host", r.host)
+                put("status", r.status.name)
+                put("reason", r.reason)
+                put("hit_count", r.hitCount)
+            })
+        }
+
+        val annArr = JSONArray()
+        snapshot.announcements.forEach { a ->
+            annArr.put(JSONObject().apply {
+                put("id", a.id)
+                put("title", a.title)
+                put("body", a.body)
+                put("target_country", a.targetCountry)
+            })
+        }
+
+        val audArr = JSONArray()
+        snapshot.auditLogs.forEach { l ->
+            audArr.put(JSONObject().apply {
+                put("id", l.id)
+                put("action", l.action)
+                put("target_type", l.targetType)
+                put("target_id", l.targetId)
+                put("details", l.details)
+                put("admin_email", l.adminEmail)
+            })
+        }
+
+        return listOf(
+            Triple("ozara_users", usersArr, "uid"),
+            Triple("ozara_channels", chArr, "chat_id"),
+            Triple("ozara_tv_channels", tvArr, "id"),
+            Triple("ozara_blocked_links", linkArr, "id"),
+            Triple("ozara_announcements", annArr, "id"),
+            Triple("ozara_admin_audit_logs", audArr, "id")
+        )
+    }
+
     suspend fun syncAllToSupabase(context: Context, snapshot: AdminDashboardSnapshot): List<String> =
         withContext(Dispatchers.IO) {
-            if (!OzaraSupabaseClient.isConfigured()) {
-                return@withContext listOf("Add SUPABASE_URL and SUPABASE_ANON_KEY in AI Studio Secrets first.")
+            OzaraSupabaseClient.init(context)
+            val enabledSlots = com.ozara.plus.supabase.OzaraSupabaseServerPool.getConfiguredEnabledSlots(context)
+            if (enabledSlots.isEmpty()) {
+                return@withContext listOf("Add a Supabase server slot below (or set SUPABASE_URL & SUPABASE_ANON_KEY in AI Studio Secrets).")
             }
+            buildSupabasePayloads(snapshot).map { (table, arr, pk) ->
+                OzaraSupabaseClient.upsertRows(table, arr, pk, context).message
+            }
+        }
+
+    suspend fun syncAllToAllEnabledSlots(context: Context, snapshot: AdminDashboardSnapshot): List<String> =
+        withContext(Dispatchers.IO) {
+            OzaraSupabaseClient.init(context)
+            val slots = com.ozara.plus.supabase.OzaraSupabaseServerPool.getConfiguredEnabledSlots(context)
+            if (slots.isEmpty()) {
+                return@withContext listOf("No enabled Supabase slots configured yet.")
+            }
+            val payloads = buildSupabasePayloads(snapshot)
             val out = mutableListOf<String>()
-
-            val usersArr = JSONArray()
-            snapshot.users.forEach { u ->
-                usersArr.put(JSONObject().apply {
-                    put("uid", u.uid)
-                    put("username", u.username)
-                    put("display_name", u.displayName)
-                    put("email", u.email)
-                    put("ozara_number", u.ozaraNumberFormatted)
-                    put("country_code", u.countryCode)
-                    put("is_verified", u.isVerified)
-                    put("is_suspended", u.isSuspended)
-                    put("is_banned", u.isBanned)
-                    put("suspended_reason", u.suspendedReason)
-                    put("app_version", u.installedAppVersion)
-                })
+            slots.forEach { slot ->
+                out.add("— ${slot.label} (${slot.displayHost()}) —")
+                payloads.forEach { (table, arr, pk) ->
+                    out.add(OzaraSupabaseClient.upsertRowsToSlot(slot, table, arr, pk, context).message)
+                }
             }
-            out.add(OzaraSupabaseClient.upsertRows("ozara_users", usersArr, "uid").message)
-
-            val chArr = JSONArray()
-            snapshot.groups.forEach { g ->
-                chArr.put(JSONObject().apply {
-                    put("chat_id", g.chatId)
-                    put("title", g.title)
-                    put("chat_type", g.chatType)
-                    put("member_count", g.memberCount)
-                    put("is_public", true)
-                    put("is_verified", g.isVerified)
-                    put("is_suspended", g.isSuspended)
-                    put("is_blocked", g.isBlocked)
-                })
-            }
-            out.add(OzaraSupabaseClient.upsertRows("ozara_channels", chArr, "chat_id").message)
-
-            val tvArr = JSONArray()
-            LiveTvCatalog.allAvailableChannels().forEach { ch ->
-                tvArr.put(JSONObject().apply {
-                    put("id", ch.id)
-                    put("name", ch.name)
-                    put("stream_uri", ch.streamUri)
-                    put("category", ch.category.name)
-                    put("country", ch.country)
-                    put("logo_url", ch.logoUrl)
-                    put("enabled", LiveTvCatalog.isChannelEnabled(ch.id))
-                })
-            }
-            out.add(OzaraSupabaseClient.upsertRows("ozara_tv_channels", tvArr, "id").message)
-
-            val linkArr = JSONArray()
-            snapshot.linkRules.forEach { r ->
-                linkArr.put(JSONObject().apply {
-                    put("id", r.id)
-                    put("pattern", r.pattern)
-                    put("host", r.host)
-                    put("status", r.status.name)
-                    put("reason", r.reason)
-                    put("hit_count", r.hitCount)
-                })
-            }
-            out.add(OzaraSupabaseClient.upsertRows("ozara_blocked_links", linkArr, "id").message)
-
-            val annArr = JSONArray()
-            snapshot.announcements.forEach { a ->
-                annArr.put(JSONObject().apply {
-                    put("id", a.id)
-                    put("title", a.title)
-                    put("body", a.body)
-                    put("target_country", a.targetCountry)
-                })
-            }
-            out.add(OzaraSupabaseClient.upsertRows("ozara_announcements", annArr, "id").message)
-
-            val audArr = JSONArray()
-            snapshot.auditLogs.forEach { l ->
-                audArr.put(JSONObject().apply {
-                    put("id", l.id)
-                    put("action", l.action)
-                    put("target_type", l.targetType)
-                    put("target_id", l.targetId)
-                    put("details", l.details)
-                    put("admin_email", l.adminEmail)
-                })
-            }
-            out.add(OzaraSupabaseClient.upsertRows("ozara_admin_audit_logs", audArr, "id").message)
             out
         }
 }

@@ -1119,7 +1119,9 @@ object MainSheetsHelper {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
             setOnClickListener {
-                val title = etLiveTitle.text?.toString().orEmpty().trim().ifBlank { "OZARA+ Live Stream" }
+                val title = etLiveTitle.text?.toString().orEmpty().trim()
+                    .ifBlank { "OZARA+ Live Stream" }
+                    .take(140)
                 sheet.dismiss()
                 OzaraMotion.openActivityIos(
                     activity,

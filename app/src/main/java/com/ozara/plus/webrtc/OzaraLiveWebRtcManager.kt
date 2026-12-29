@@ -33,6 +33,7 @@ import org.webrtc.SurfaceTextureHelper
 import org.webrtc.SurfaceViewRenderer
 import org.webrtc.VideoSource
 import org.webrtc.VideoTrack
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -63,7 +64,7 @@ class OzaraLiveWebRtcManager(
     // Broadcaster: one PeerConnection per viewerUid
     private val hostPeerConnections = ConcurrentHashMap<String, PeerConnection>()
     private val hostRemoteDescApplied = ConcurrentHashMap<String, Boolean>()
-    private val hostAnsweredViewers = ConcurrentHashMap<String, Boolean>()
+    private val hostSessionKeys = ConcurrentHashMap<String, String>()
     private val hostPendingCands = ConcurrentHashMap<String, MutableList<IceCandidate>>()
     private val hostCandRegs = ConcurrentHashMap<String, ListenerRegistration>()
     private var viewersReg: ListenerRegistration? = null
@@ -75,6 +76,8 @@ class OzaraLiveWebRtcManager(
     private val viewerPendingCands = mutableListOf<IceCandidate>()
     private var viewerRemoteDescApplied = false
     private var viewerRemoteVideoTrack: VideoTrack? = null
+    private var viewerRemoteAudioTrack: AudioTrack? = null
+    private var viewerSessionId: String = ""
 
     @Volatile
     private var rendererInitialized = false
@@ -148,7 +151,8 @@ class OzaraLiveWebRtcManager(
                 val vSrc = pf.createVideoSource(capturer.isScreencast)
                 val texHelper = SurfaceTextureHelper.create("OzaraLiveCapture", egl.eglBaseContext)
                 capturer.initialize(texHelper, appContext, vSrc.capturerObserver)
-                runCatching { capturer.startCapture(720, 1280, 30) }
+                val (capW, capH, capFps) = pickBestCaptureFormat(enumerator, dev)
+                runCatching { capturer.startCapture(capW, capH, capFps) }
                 val vTrack = pf.createVideoTrack("ozara_live_video", vSrc).apply {
                     setEnabled(true)
                     surfaceRenderer?.let { addSink(it) }
@@ -171,10 +175,11 @@ class OzaraLiveWebRtcManager(
                 when (change.type) {
                     DocumentChange.Type.ADDED, DocumentChange.Type.MODIFIED -> {
                         val offerSdp = doc.getString("offerSdp").orEmpty()
-                        val answerSdp = doc.getString("answerSdp").orEmpty()
-                        if (offerSdp.isNotBlank() && answerSdp.isBlank() && hostAnsweredViewers[vUid] != true) {
-                            hostAnsweredViewers[vUid] = true
-                            createHostPeerForViewer(vUid, offerSdp)
+                        if (offerSdp.isBlank()) continue
+                        val sessionId = doc.getString("sessionId").orEmpty()
+                        val offerKey = "$sessionId|${offerSdp.hashCode()}"
+                        if (hostSessionKeys[vUid] != offerKey) {
+                            createHostPeerForViewer(vUid, offerSdp, sessionId, offerKey)
                         }
                     }
                     DocumentChange.Type.REMOVED -> {
@@ -186,10 +191,15 @@ class OzaraLiveWebRtcManager(
         }
     }
 
-    private fun createHostPeerForViewer(viewerUid: String, offerSdp: String) {
+    private fun createHostPeerForViewer(
+        viewerUid: String,
+        offerSdp: String,
+        sessionId: String,
+        offerKey: String
+    ) {
         val pf = factory ?: return
         cleanupHostViewerPeer(viewerUid)
-        hostAnsweredViewers[viewerUid] = true
+        hostSessionKeys[viewerUid] = offerKey
 
         val viewerDocRef = fs.collection("liveBroadcasts").document(roomId)
             .collection("viewers").document(viewerUid)
@@ -208,15 +218,15 @@ class OzaraLiveWebRtcManager(
                 val c = cand ?: return
                 scope.launch {
                     runCatching {
-                        candsCol.add(
-                            mapOf(
-                                "senderId" to myUid,
-                                "sdpMid" to (c.sdpMid ?: ""),
-                                "sdpMLineIndex" to c.sdpMLineIndex,
-                                "candidate" to c.sdp,
-                                "createdAt" to FieldValue.serverTimestamp()
-                            )
-                        ).await()
+                        val payload = hashMapOf<String, Any>(
+                            "senderId" to myUid,
+                            "sdpMid" to (c.sdpMid ?: ""),
+                            "sdpMLineIndex" to c.sdpMLineIndex,
+                            "candidate" to c.sdp,
+                            "createdAt" to FieldValue.serverTimestamp()
+                        )
+                        if (sessionId.isNotBlank()) payload["sessionId"] = sessionId
+                        candsCol.add(payload).await()
                     }
                 }
             }
@@ -229,17 +239,17 @@ class OzaraLiveWebRtcManager(
         }) ?: return
 
         hostPeerConnections[viewerUid] = pc
-        audioTrack?.let { pc.addTrack(it, listOf("ozara_live")) }
-        videoTrack?.let { pc.addTrack(it, listOf("ozara_live")) }
         onViewerPeerCountChanged(hostPeerConnections.size)
 
         hostCandRegs[viewerUid] = candsCol.addSnapshotListener { snap, err ->
-            if (err != null || snap == null) return@addSnapshotListener
+            if (err != null || snap == null || disposed.get()) return@addSnapshotListener
             for (ch in snap.documentChanges) {
                 if (ch.type != DocumentChange.Type.ADDED) continue
                 val d = ch.document
                 val sender = d.getString("senderId").orEmpty()
                 if (sender == myUid || sender.isBlank()) continue
+                val candSession = d.getString("sessionId").orEmpty()
+                if (sessionId.isNotBlank() && candSession.isNotBlank() && candSession != sessionId) continue
                 val candStr = d.getString("candidate").orEmpty()
                 if (candStr.isBlank()) continue
                 val ice = IceCandidate(
@@ -258,8 +268,41 @@ class OzaraLiveWebRtcManager(
         val offer = SessionDescription(SessionDescription.Type.OFFER, offerSdp)
         pc.setRemoteDescription(object : SdpAdapter() {
             override fun onSetSuccess() {
+                if (disposed.get()) return
                 hostRemoteDescApplied[viewerUid] = true
                 hostPendingCands.remove(viewerUid)?.forEach { pc.addIceCandidate(it) }
+
+                var boundAudio = false
+                var boundVideo = false
+                for (transceiver in pc.transceivers) {
+                    if (transceiver.isStopped) continue
+                    when (transceiver.mediaType) {
+                        MediaStreamTrack.MediaType.MEDIA_TYPE_AUDIO -> {
+                            if (!boundAudio) {
+                                runCatching { transceiver.direction = RtpTransceiver.RtpTransceiverDirection.SEND_ONLY }
+                                audioTrack?.let { tr ->
+                                    runCatching { transceiver.sender.setTrack(tr, false) }
+                                    runCatching { transceiver.sender.setStreams(listOf("ozara_live")) }
+                                    boundAudio = true
+                                }
+                            }
+                        }
+                        MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO -> {
+                            if (!boundVideo) {
+                                runCatching { transceiver.direction = RtpTransceiver.RtpTransceiverDirection.SEND_ONLY }
+                                videoTrack?.let { tr ->
+                                    runCatching { transceiver.sender.setTrack(tr, false) }
+                                    runCatching { transceiver.sender.setStreams(listOf("ozara_live")) }
+                                    boundVideo = true
+                                }
+                            }
+                        }
+                        else -> Unit
+                    }
+                }
+                if (!boundAudio) audioTrack?.let { pc.addTrack(it, listOf("ozara_live")) }
+                if (!boundVideo) videoTrack?.let { pc.addTrack(it, listOf("ozara_live")) }
+
                 pc.createAnswer(object : SdpAdapter() {
                     override fun onCreateSuccess(sdp: SessionDescription?) {
                         val ans = sdp ?: return
@@ -267,19 +310,29 @@ class OzaraLiveWebRtcManager(
                             override fun onSetSuccess() {
                                 scope.launch {
                                     runCatching {
-                                        viewerDocRef.update(
-                                            mapOf(
-                                                "answerSdp" to ans.description,
-                                                "status" to "CONNECTED",
-                                                "updatedAt" to FieldValue.serverTimestamp()
-                                            )
-                                        ).await()
+                                        val update = hashMapOf<String, Any>(
+                                            "answerSdp" to ans.description,
+                                            "status" to "CONNECTED",
+                                            "updatedAt" to FieldValue.serverTimestamp()
+                                        )
+                                        if (sessionId.isNotBlank()) update["sessionId"] = sessionId
+                                        viewerDocRef.update(update).await()
                                     }
                                 }
                             }
+                            override fun onSetFailure(err: String?) {
+                                hostSessionKeys.remove(viewerUid)
+                            }
                         }, ans)
                     }
+                    override fun onCreateFailure(err: String?) {
+                        hostSessionKeys.remove(viewerUid)
+                    }
                 }, MediaConstraints())
+            }
+
+            override fun onSetFailure(err: String?) {
+                hostSessionKeys.remove(viewerUid)
             }
         }, offer)
     }
@@ -287,7 +340,7 @@ class OzaraLiveWebRtcManager(
     private fun cleanupHostViewerPeer(viewerUid: String) {
         hostCandRegs.remove(viewerUid)?.remove()
         hostRemoteDescApplied.remove(viewerUid)
-        hostAnsweredViewers.remove(viewerUid)
+        hostSessionKeys.remove(viewerUid)
         hostPendingCands.remove(viewerUid)
         hostPeerConnections.remove(viewerUid)?.let { pc ->
             runCatching { pc.close() }
@@ -297,7 +350,12 @@ class OzaraLiveWebRtcManager(
 
     private fun startViewerWatch() {
         val pf = factory ?: return
+        val sessionId = UUID.randomUUID().toString()
+        viewerSessionId = sessionId
+        viewerRemoteDescApplied = false
+        synchronized(viewerPendingCands) { viewerPendingCands.clear() }
         onStatusText("Connecting to live stream...")
+
         val viewerDocRef = fs.collection("liveBroadcasts").document(roomId)
             .collection("viewers").document(myUid)
         val candsCol = viewerDocRef.collection("candidates")
@@ -308,6 +366,7 @@ class OzaraLiveWebRtcManager(
                 when (s) {
                     PeerConnection.IceConnectionState.CONNECTED,
                     PeerConnection.IceConnectionState.COMPLETED -> onStatusText("LIVE")
+                    PeerConnection.IceConnectionState.DISCONNECTED,
                     PeerConnection.IceConnectionState.FAILED -> onStatusText("Reconnecting...")
                     else -> Unit
                 }
@@ -321,6 +380,7 @@ class OzaraLiveWebRtcManager(
                         candsCol.add(
                             mapOf(
                                 "senderId" to myUid,
+                                "sessionId" to sessionId,
                                 "sdpMid" to (c.sdpMid ?: ""),
                                 "sdpMLineIndex" to c.sdpMLineIndex,
                                 "candidate" to c.sdp,
@@ -332,6 +392,7 @@ class OzaraLiveWebRtcManager(
             }
             override fun onIceCandidatesRemoved(p0: Array<out IceCandidate>?) = Unit
             override fun onAddStream(stream: MediaStream?) {
+                stream?.audioTracks?.firstOrNull()?.let { it.setEnabled(true); viewerRemoteAudioTrack = it }
                 val track = stream?.videoTracks?.firstOrNull() ?: return
                 attachViewerVideoTrack(track)
             }
@@ -340,13 +401,26 @@ class OzaraLiveWebRtcManager(
             override fun onRenegotiationNeeded() = Unit
             override fun onAddTrack(receiver: RtpReceiver?, streams: Array<out MediaStream>?) {
                 val track = receiver?.track()
-                if (track is VideoTrack) attachViewerVideoTrack(track)
+                if (track is AudioTrack) {
+                    track.setEnabled(true)
+                    viewerRemoteAudioTrack = track
+                } else if (track is VideoTrack) {
+                    attachViewerVideoTrack(track)
+                }
             }
             override fun onTrack(transceiver: RtpTransceiver?) {
                 val track = transceiver?.receiver?.track()
-                if (track is VideoTrack) attachViewerVideoTrack(track)
+                if (track is AudioTrack) {
+                    track.setEnabled(true)
+                    viewerRemoteAudioTrack = track
+                } else if (track is VideoTrack) {
+                    attachViewerVideoTrack(track)
+                }
             }
-        }) ?: return
+        }) ?: run {
+            onStatusText("Could not initialize live video")
+            return
+        }
         viewerPc = pc
 
         pc.addTransceiver(
@@ -359,7 +433,8 @@ class OzaraLiveWebRtcManager(
         )
 
         viewerDocReg = viewerDocRef.addSnapshotListener { snap, err ->
-            if (err != null || snap == null || !snap.exists()) return@addSnapshotListener
+            if (err != null || snap == null || !snap.exists() || disposed.get()) return@addSnapshotListener
+            if (snap.getString("sessionId").orEmpty() != sessionId) return@addSnapshotListener
             val ans = snap.getString("answerSdp").orEmpty()
             if (ans.isNotBlank() && !viewerRemoteDescApplied) {
                 val answer = SessionDescription(SessionDescription.Type.ANSWER, ans)
@@ -371,17 +446,21 @@ class OzaraLiveWebRtcManager(
                             viewerPendingCands.clear()
                         }
                     }
+                    override fun onSetFailure(err: String?) {
+                        onStatusText("Stream sync error: ${err.orEmpty().take(40)}")
+                    }
                 }, answer)
             }
         }
 
         viewerCandReg = candsCol.addSnapshotListener { snap, err ->
-            if (err != null || snap == null) return@addSnapshotListener
+            if (err != null || snap == null || disposed.get()) return@addSnapshotListener
             for (ch in snap.documentChanges) {
                 if (ch.type != DocumentChange.Type.ADDED) continue
                 val d = ch.document
                 val sender = d.getString("senderId").orEmpty()
                 if (sender == myUid || sender.isBlank()) continue
+                if (d.getString("sessionId").orEmpty() != sessionId) continue
                 val candStr = d.getString("candidate").orEmpty()
                 if (candStr.isBlank()) continue
                 val ice = IceCandidate(
@@ -406,11 +485,12 @@ class OzaraLiveWebRtcManager(
                 pc.setLocalDescription(object : SdpAdapter() {
                     override fun onSetSuccess() {
                         scope.launch {
-                            runCatching {
+                            val writeRes = runCatching {
                                 viewerDocRef.set(
                                     mapOf(
                                         "viewerId" to myUid,
                                         "viewerName" to myName,
+                                        "sessionId" to sessionId,
                                         "offerSdp" to offer.description,
                                         "answerSdp" to "",
                                         "status" to "JOINING",
@@ -419,11 +499,34 @@ class OzaraLiveWebRtcManager(
                                     )
                                 ).await()
                             }
+                            if (writeRes.isFailure) {
+                                onStatusText("Unable to join broadcast room")
+                            }
                         }
+                    }
+                    override fun onSetFailure(err: String?) {
+                        onStatusText("Offer setup failed")
                     }
                 }, offer)
             }
+            override fun onCreateFailure(err: String?) {
+                onStatusText("Offer creation failed")
+            }
         }, constraints)
+    }
+
+    private fun pickBestCaptureFormat(enumerator: Camera2Enumerator, deviceName: String): Triple<Int, Int, Int> {
+        val formats = runCatching { enumerator.getSupportedFormats(deviceName) }.getOrNull().orEmpty()
+        val chosen = formats
+            .filter { it.width in 320..1280 && it.height in 240..1280 }
+            .maxByOrNull { it.width * it.height }
+            ?: formats.minByOrNull { it.width * it.height }
+        return if (chosen != null) {
+            val fps = (chosen.framerate?.max ?: 30).coerceIn(15, 30)
+            Triple(chosen.width, chosen.height, fps)
+        } else {
+            Triple(640, 480, 30)
+        }
     }
 
     private fun attachViewerVideoTrack(track: VideoTrack) {

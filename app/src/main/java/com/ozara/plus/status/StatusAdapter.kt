@@ -28,7 +28,7 @@ class StatusAdapter(
             }
             b.tvStatusTime.text = "$typeTag${OzaraFormatters.formatDateChip(item.createdAtMs)}, ${OzaraFormatters.formatTime(item.createdAtMs)}$musicSuffix"
             b.statusRing.setBackgroundResource(
-                if (item.isViewed) R.drawable.bg_status_ring_light_grey else R.drawable.bg_status_ring_green_3dp
+                if (item.isViewed) R.drawable.bg_status_ring_light_grey else R.drawable.bg_status_ring_purple_3dp
             )
             b.tvPendingTag.visibility = View.GONE
 

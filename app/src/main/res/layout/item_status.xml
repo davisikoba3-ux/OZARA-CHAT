@@ -23,7 +23,7 @@
                 android:id="@+id/statusRing"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/bg_status_ring_green_3dp" />
+                android:background="@drawable/bg_status_ring_purple_3dp" />
 
             <TextView
                 android:id="@+id/tvStatusInitial"

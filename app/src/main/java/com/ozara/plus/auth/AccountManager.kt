@@ -449,7 +449,7 @@ object AccountManager {
             code == "ERROR_OPERATION_NOT_ALLOWED" ||
                 msg.contains("operation is not allowed", ignoreCase = true) ||
                 msg.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) ->
-                "Email/Password sign-in is disabled in Firebase Console. Enable it under Authentication → Sign-in method."
+                "Email/Password sign-in is disabled in Firebase Console (project gen-lang-client-0840040859). Open Authentication → Sign-in method → Email/Password → Enable, or tap Continue with Google."
             code == "ERROR_WEAK_PASSWORD" ||
                 msg.contains("weak password", ignoreCase = true) ->
                 "Password is too weak. Use at least 6 characters with letters and numbers."
@@ -662,7 +662,7 @@ object AccountManager {
         avatarPathOrUrl: String?
     ): Result<AccountEntity> = withContext(Dispatchers.IO) {
         val firebaseUser = runCatching { Firebase.auth.currentUser }.getOrNull()
-            ?: return@withContext Result.failure(IllegalStateException("Please sign in with Google first"))
+            ?: return@withContext Result.failure(IllegalStateException("Please sign in first"))
         val cleanName = displayName.trim()
         if (cleanName.length !in 3..25) {
             return@withContext Result.failure(IllegalArgumentException("Name must be 3–25 characters"))
@@ -738,13 +738,13 @@ object AccountManager {
             "readReceipts" to current.readReceipts,
             "isProfileComplete" to true,
             "isOnline" to true,
-            "isBanned" to false,
             "installedAppVersion" to com.example.BuildConfig.VERSION_NAME,
             "versionCode" to com.example.BuildConfig.VERSION_CODE,
             "lastSeen" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
-        if (existingUserSnap == null || !existingUserSnap.exists() || existingUserSnap.getTimestamp("createdAt") == null) {
+        if (existingUserSnap == null || !existingUserSnap.exists()) {
+            userDoc["isBanned"] = false
             userDoc["createdAt"] = FieldValue.serverTimestamp()
         }
 
@@ -763,14 +763,14 @@ object AccountManager {
             "countryCode" to assigned.countryCode,
             "numberFindPrivacy" to current.numberFindPrivacy,
             "showNumberInGroups" to current.showNumberInGroups,
-            "accountStatus" to "ACTIVE",
             "online" to true,
             "isOnline" to true,
             "lastSeenText" to "Online",
             "lastSeen" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
-        if (existingDirSnap == null || !existingDirSnap.exists() || existingDirSnap.getTimestamp("createdAt") == null) {
+        if (existingDirSnap == null || !existingDirSnap.exists()) {
+            directoryDoc["accountStatus"] = "ACTIVE"
             directoryDoc["createdAt"] = FieldValue.serverTimestamp()
         }
 
@@ -928,7 +928,7 @@ object AccountManager {
                 "appVersion" to com.example.BuildConfig.VERSION_NAME,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (fcmSnap == null || !fcmSnap.exists() || fcmSnap.getTimestamp("createdAt") == null) {
+            if (fcmSnap == null || !fcmSnap.exists()) {
                 payload["createdAt"] = FieldValue.serverTimestamp()
             }
             fcmRef.set(payload, SetOptions.merge()).await()

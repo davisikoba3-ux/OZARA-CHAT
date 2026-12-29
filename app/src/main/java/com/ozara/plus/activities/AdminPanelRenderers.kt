@@ -210,7 +210,7 @@ internal object AdminPanelRenderers {
                 AdminSection.BROADCAST_PUSH -> "${snapshot.announcements.size} active broadcasts"
                 AdminSection.APP_UPDATE -> snapshot.appUpdateConfig?.versionName?.takeIf { it.isNotBlank() }?.let { "Latest: v$it" } ?: "No update published"
                 AdminSection.ADD_CONTENT -> "Publish official status or alert"
-                AdminSection.SUPABASE_SERVERS -> if (com.ozara.plus.supabase.OzaraSupabaseClient.isConfigured()) "Connected host configured" else "Add Secrets to connect"
+                AdminSection.SUPABASE_SERVERS -> AdminAdvancedPanels.supabaseMenuSummary(activity)
                 AdminSection.AUDIT_MONITOR -> "${snapshot.auditLogs.size} admin action(s) logged"
             }
 

@@ -55,11 +55,16 @@ class AdminStudioActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.ozara.plus.supabase.OzaraSupabaseClient.init(this)
         binding = ActivityAdminStudioBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.tvAdminHeaderSub.text = "Verifying admin session..."
         binding.adminHomeContainer.visibility = View.GONE
         binding.adminDetailContainer.visibility = View.GONE
+        binding.pbAdminSync.visibility = View.VISIBLE
+        binding.tvAdminSyncStatus.text = "Syncing Admin Dashboard..."
+        binding.tvAdminSyncStatus.visibility = View.VISIBLE
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -77,16 +82,20 @@ class AdminStudioActivity : AppCompatActivity() {
             return
         }
 
+        binding.tvAdminHeaderSub.text = "Logged in as ${currentUser.email}"
+        setupControls()
+
         lifecycleScope.launch {
             val isAdmin = OzaraCountryControl.verifyIsAdmin(this@AdminStudioActivity)
             if (!isAdmin) {
+                binding.pbAdminSync.visibility = View.GONE
                 showEmailVerificationRequiredDialog()
                 return@launch
             }
-            binding.tvAdminHeaderSub.text = "Logged in as ${currentUser.email}"
-            setupControls()
             LiveTvCatalog.loadLocal(this@AdminStudioActivity)
-            val localSnap = AdminCloudRepository.loadLocalSnapshot(this@AdminStudioActivity)
+            val localSnap = withContext(Dispatchers.IO) {
+                AdminCloudRepository.loadLocalSnapshot(this@AdminStudioActivity)
+            }
             applySnapshot(localSnap, isLoading = true)
             loadDashboardData()
         }
@@ -153,6 +162,19 @@ class AdminStudioActivity : AppCompatActivity() {
             }
             binding.pbAdminSync.visibility = View.GONE
             applySnapshot(snap, isLoading = false)
+            if (com.ozara.plus.supabase.OzaraSupabaseServerPool.getConfiguredEnabledSlots(this@AdminStudioActivity).isNotEmpty()) {
+                lifecycleScope.launch {
+                    com.ozara.plus.supabase.OzaraSupabaseClient.ping(this@AdminStudioActivity)
+                    if (!isFinishing && !isDestroyed && activeSection == null) {
+                        val currentSnap = latestSnapshot ?: return@launch
+                        AdminPanelRenderers.renderMenuRows(
+                            activity = this@AdminStudioActivity,
+                            container = binding.adminMenuListCard,
+                            snapshot = currentSnap
+                        ) { section -> openSection(section) }
+                    }
+                }
+            }
         }
     }
 

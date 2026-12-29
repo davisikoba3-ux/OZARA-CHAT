@@ -113,7 +113,14 @@ class UpdatesFragment : Fragment() {
             if (firstMine == null) {
                 showAddStatusChooser()
             } else {
-                val opts = arrayOf("View My Status (${latestMyStatuses.size})", "Add Photo Status", "Add Video Status", "Add Text Status")
+                val opts = arrayOf(
+                    "View My Status (${latestMyStatuses.size}/${OzaraRepository.MAX_ACTIVE_STATUSES_24H})",
+                    "Add Photo Status",
+                    "Add Video Status",
+                    "Add Text Status",
+                    "Delete Oldest Status",
+                    "Clear All My Statuses"
+                )
                 androidx.appcompat.app.AlertDialog.Builder(requireContext(), com.example.R.style.OzaraAlertDialogTheme)
                     .setTitle("My Status")
                     .setItems(opts) { _, which ->
@@ -122,6 +129,24 @@ class UpdatesFragment : Fragment() {
                             1 -> launchCreator("IMAGE")
                             2 -> launchCreator("VIDEO")
                             3 -> launchCreator("TEXT")
+                            4 -> viewLifecycleOwner.lifecycleScope.launch {
+                                val removed = OzaraRepository.deleteMyOldestStatus(requireContext())
+                                OzaraUiUtils.showToast(
+                                    requireContext(),
+                                    if (removed) "Oldest status deleted" else "No active status"
+                                )
+                            }
+                            5 -> androidx.appcompat.app.AlertDialog.Builder(requireContext(), com.example.R.style.OzaraAlertDialogTheme)
+                                .setTitle("Clear All My Statuses")
+                                .setMessage("Remove all ${latestMyStatuses.size} active status updates?")
+                                .setPositiveButton("Clear All") { _, _ ->
+                                    viewLifecycleOwner.lifecycleScope.launch {
+                                        val count = OzaraRepository.clearAllMyStatuses(requireContext())
+                                        OzaraUiUtils.showToast(requireContext(), "Cleared $count status update(s)")
+                                    }
+                                }
+                                .setNegativeButton("Cancel", null)
+                                .show()
                         }
                     }
                     .show()
@@ -179,7 +204,7 @@ class UpdatesFragment : Fragment() {
                     "${myStatuses.size} active update${if (myStatuses.size == 1) "" else "s"} • $latestTime"
                 }
                 binding.myStatusRing.setBackgroundResource(
-                    if (myStatuses.isNotEmpty()) com.example.R.drawable.bg_status_ring_green_3dp
+                    if (myStatuses.isNotEmpty()) com.example.R.drawable.bg_status_ring_purple_3dp
                     else com.example.R.drawable.bg_status_ring_light_grey
                 )
 

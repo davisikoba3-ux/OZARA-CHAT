@@ -364,6 +364,7 @@ class CallActivity : AppCompatActivity() {
     }
 
     private fun handleCallFailed(message: String) {
+        if (recorded || isFinishing || isDestroyed) return
         OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
         timeoutJob?.cancel()
         timerJob?.cancel()

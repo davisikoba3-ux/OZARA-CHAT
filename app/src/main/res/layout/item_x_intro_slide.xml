@@ -6,16 +6,16 @@
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:paddingHorizontal="2dp"
-    android:paddingVertical="4dp">
+    android:paddingVertical="8dp">
 
-    <!-- Elevated Obsidian Feature Showcase Card -->
+    <!-- Clean Single Feature Preview Card -->
     <LinearLayout
         android:id="@+id/introShowcaseCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_x_card_20"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -25,14 +25,14 @@
 
             <FrameLayout
                 android:id="@+id/introHeroIconBg"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_circle_blue_20">
 
                 <ImageView
                     android:id="@+id/imgIntroHeroIcon"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chat_24"
@@ -51,9 +51,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/roboto"
-                    android:text="OZARA+ Messaging"
+                    android:text="Instant Chats &amp; Sharing"
                     android:textColor="@color/ozara_white"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -61,8 +61,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
                     android:fontFamily="@font/roboto"
-                    android:text="Videos • Apps • Channels • Encrypted"
+                    android:maxLines="1"
+                    android:text="Chats • Channels • Videos • APKs"
                     android:textColor="@color/ozara_x_muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -71,20 +73,27 @@
                 android:id="@+id/tvIntroLiveTag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_x_chip_unselected"
+                android:background="@drawable/bg_x_input_box"
                 android:fontFamily="@font/roboto"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="READY"
+                android:paddingVertical="5dp"
+                android:text="FAST"
                 android:textColor="@color/ozara_white"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="14dp"
+            android:background="@color/ozara_x_border" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -93,14 +102,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_x_input_box"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="8dp"
-                android:text="HD Video &amp; Apps"
+                android:gravity="start"
+                android:maxLines="1"
+                android:text="• HD Video &amp; Apps"
                 android:textColor="@color/ozara_white"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -108,92 +116,85 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_x_input_box"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="8dp"
-                android:text="Red Popup Alerts"
-                android:textColor="@color/ozara_white"
-                android:textSize="11sp"
+                android:gravity="end"
+                android:maxLines="1"
+                android:text="• Create Channels"
+                android:textColor="@color/ozara_white_60"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Numbered Category Pill -->
+    <!-- Crisp Eyebrow Category Label (No heavy box) -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_x_chip_unselected"
+        android:layout_marginTop="28dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="6dp">
+        android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/imgIntroBadgeIcon"
             android:layout_width="14dp"
             android:layout_height="14dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="8dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_chat_24"
-            app:tint="@color/ozara_white" />
+            app:tint="@color/ozara_x_muted" />
 
         <TextView
             android:id="@+id/tvIntroBadgeLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/roboto"
-            android:letterSpacing="0.08"
+            android:letterSpacing="0.1"
             android:text="01 · MESSAGING"
-            android:textColor="@color/ozara_white"
+            android:textColor="@color/ozara_x_muted"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Editorial Display Headline -->
+    <!-- Bold Editorial Headline -->
     <TextView
         android:id="@+id/tvIntroTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:fontFamily="@font/roboto"
         android:letterSpacing="-0.02"
-        android:lineSpacingMultiplier="1.08"
-        android:text="Chat, Share Videos &amp; Apps Instantly."
+        android:lineSpacingMultiplier="1.1"
+        android:text="Message, share videos, apps, and channels."
         android:textColor="@color/ozara_white"
-        android:textSize="26sp"
+        android:textSize="28sp"
         android:textStyle="bold" />
 
-    <!-- Supporting Description -->
+    <!-- Clean Supporting Copy -->
     <TextView
         android:id="@+id/tvIntroSubtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:fontFamily="@font/roboto"
-        android:lineSpacingMultiplier="1.35"
-        android:text="Send private messages, create channels, share videos and APK apps, and get red monochrome popups everywhere."
+        android:lineSpacingMultiplier="1.38"
+        android:text="Private chats, public channels, video sharing, and direct app (.apk) transfers in one fast messenger."
         android:textColor="@color/ozara_x_muted"
-        android:textSize="14sp" />
+        android:textSize="15sp" />
 
-    <!-- Highlight Pill -->
+    <!-- Lightweight Inline Footnote (no extra card box) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="@drawable/bg_x_card_20"
+        android:layout_marginTop="18dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp">
+        android:orientation="horizontal">
 
         <View
             android:id="@+id/introFootnoteDot"
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_marginEnd="10dp"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/bg_dot_white_8"
             android:backgroundTint="#FFE53935" />
 
@@ -203,8 +204,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="@font/roboto"
-            android:text="Zero AI noise · Direct human chats · Full offline archive"
-            android:textColor="@color/ozara_white_60"
+            android:text="Direct human chats · Instant alerts"
+            android:textColor="@color/ozara_x_muted"
             android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

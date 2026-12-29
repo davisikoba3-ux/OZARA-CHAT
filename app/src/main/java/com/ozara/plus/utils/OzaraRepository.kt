@@ -38,6 +38,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 enum class TvFilterCategory(val title: String) {
     ALL("ALL"),
@@ -876,6 +877,129 @@ object OzaraRepository {
         }.toString()
     }
 
+    const val MAX_ACTIVE_STATUSES_24H = 10
+    const val STATUS_UPLOAD_COOLDOWN_MS = 10_000L
+    private const val PREF_STATUS_CONTROL = "ozara_status_control_prefs"
+    private const val KEY_LAST_STATUS_POST_MS = "last_status_post_ms"
+    private const val KEY_LAST_STATUS_SIG = "last_status_sig"
+    private val statusUploadInFlight = AtomicBoolean(false)
+
+    data class StatusUploadQuota(
+        val allowed: Boolean,
+        val activeCount: Int,
+        val maxCount: Int,
+        val cooldownRemainingSec: Int,
+        val blockReason: String
+    )
+
+    suspend fun checkStatusUploadQuota(
+        context: Context,
+        caption: String = "",
+        mediaType: String = "TEXT",
+        hasMediaUri: Boolean = false
+    ): StatusUploadQuota = withContext(Dispatchers.IO) {
+        val account = AccountManager.getActiveAccount(context)
+        if (account?.isSuspended == true) {
+            return@withContext StatusUploadQuota(
+                allowed = false,
+                activeCount = 0,
+                maxCount = MAX_ACTIVE_STATUSES_24H,
+                cooldownRemainingSec = 0,
+                blockReason = "Your account is suspended from posting status updates."
+            )
+        }
+        val firebaseUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
+        val effectiveUid = firebaseUid.ifBlank { AccountManager.getActiveUid(context).orEmpty() }
+        val now = System.currentTimeMillis()
+        val activeMine = OzaraDatabase.getInstance(context).statusDao().getAllActiveSync(now)
+            .filter {
+                (effectiveUid.isNotBlank() && it.userId == effectiveUid) ||
+                    (account != null && it.userId == account.uid)
+            }
+        val count = activeMine.size
+        if (count >= MAX_ACTIVE_STATUSES_24H) {
+            return@withContext StatusUploadQuota(
+                allowed = false,
+                activeCount = count,
+                maxCount = MAX_ACTIVE_STATUSES_24H,
+                cooldownRemainingSec = 0,
+                blockReason = "Status limit reached ($count / $MAX_ACTIVE_STATUSES_24H active in 24h). Delete an older status before uploading another."
+            )
+        }
+        val prefs = context.getSharedPreferences(PREF_STATUS_CONTROL, Context.MODE_PRIVATE)
+        val lastMs = prefs.getLong(KEY_LAST_STATUS_POST_MS, 0L)
+        val elapsed = now - lastMs
+        if (lastMs > 0L && elapsed in 0 until STATUS_UPLOAD_COOLDOWN_MS) {
+            val sec = ((STATUS_UPLOAD_COOLDOWN_MS - elapsed + 999L) / 1000L).toInt().coerceAtLeast(1)
+            return@withContext StatusUploadQuota(
+                allowed = false,
+                activeCount = count,
+                maxCount = MAX_ACTIVE_STATUSES_24H,
+                cooldownRemainingSec = sec,
+                blockReason = "Please wait ${sec}s before uploading another status."
+            )
+        }
+        val sig = "$mediaType|${caption.trim()}"
+        val lastSig = prefs.getString(KEY_LAST_STATUS_SIG, "").orEmpty()
+        if (!hasMediaUri && caption.trim().isNotEmpty() && sig == lastSig && elapsed in 0 until 60_000L) {
+            return@withContext StatusUploadQuota(
+                allowed = false,
+                activeCount = count,
+                maxCount = MAX_ACTIVE_STATUSES_24H,
+                cooldownRemainingSec = 0,
+                blockReason = "Duplicate status blocked — edit your text before posting again."
+            )
+        }
+        StatusUploadQuota(
+            allowed = true,
+            activeCount = count,
+            maxCount = MAX_ACTIVE_STATUSES_24H,
+            cooldownRemainingSec = 0,
+            blockReason = ""
+        )
+    }
+
+    suspend fun deleteMyOldestStatus(context: Context): Boolean = withContext(Dispatchers.IO) {
+        val account = AccountManager.getActiveAccount(context)
+        val firebaseUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
+        val effectiveUid = firebaseUid.ifBlank { AccountManager.getActiveUid(context).orEmpty() }
+        val db = OzaraDatabase.getInstance(context)
+        val oldest = db.statusDao().getAllActiveSync(System.currentTimeMillis())
+            .filter {
+                (effectiveUid.isNotBlank() && it.userId == effectiveUid) ||
+                    (account != null && it.userId == account.uid)
+            }
+            .minByOrNull { it.createdAtMs } ?: return@withContext false
+        db.statusDao().deleteById(oldest.id)
+        if (firebaseUid.isNotBlank()) {
+            runCatching {
+                OzaraFirebase.firestore(context).collection("statuses").document(oldest.id).delete().await()
+            }
+        }
+        true
+    }
+
+    suspend fun clearAllMyStatuses(context: Context): Int = withContext(Dispatchers.IO) {
+        val account = AccountManager.getActiveAccount(context)
+        val firebaseUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
+        val effectiveUid = firebaseUid.ifBlank { AccountManager.getActiveUid(context).orEmpty() }
+        val db = OzaraDatabase.getInstance(context)
+        val mine = db.statusDao().getAllActiveSync(System.currentTimeMillis())
+            .filter {
+                (effectiveUid.isNotBlank() && it.userId == effectiveUid) ||
+                    (account != null && it.userId == account.uid)
+            }
+        mine.forEach { st ->
+            db.statusDao().deleteById(st.id)
+            if (firebaseUid.isNotBlank()) {
+                runCatching {
+                    OzaraFirebase.firestore(context).collection("statuses").document(st.id).delete().await()
+                }
+            }
+        }
+        mine.size
+    }
+
     suspend fun postStatus(
         context: Context,
         caption: String,
@@ -898,25 +1022,34 @@ object OzaraRepository {
         musicVolume: Int = 80,
         videoVolume: Int = 100
     ): StatusEntity? = withContext(Dispatchers.IO) {
-        val account = AccountManager.getActiveAccount(context) ?: return@withContext null
-        if (account.isSuspended) {
-            withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Your account is suspended from posting status updates", Toast.LENGTH_LONG).show()
+        if (!statusUploadInFlight.compareAndSet(false, true)) return@withContext null
+        try {
+            val account = AccountManager.getActiveAccount(context) ?: return@withContext null
+            if (account.isSuspended) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Your account is suspended from posting status updates", Toast.LENGTH_LONG).show()
+                }
+                return@withContext null
             }
-            return@withContext null
-        }
-        val firebaseUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull() ?: return@withContext null
-        val localPath = if (mediaUri != null) {
-            if (mediaType == "VIDEO") {
-                copyUriToPrivateMedia(context, mediaUri, "status_${System.currentTimeMillis()}.mp4")
+            val firebaseUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull() ?: return@withContext null
+            val quota = checkStatusUploadQuota(context, caption, mediaType, mediaUri != null)
+            if (!quota.allowed) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, quota.blockReason, Toast.LENGTH_LONG).show()
+                }
+                return@withContext null
+            }
+            val localPath = if (mediaUri != null) {
+                if (mediaType == "VIDEO") {
+                    copyUriToPrivateMedia(context, mediaUri, "status_${System.currentTimeMillis()}.mp4")
+                } else {
+                    saveFilteredImageStatus(context, mediaUri, filterMode)
+                }
             } else {
-                saveFilteredImageStatus(context, mediaUri, filterMode)
+                ""
             }
-        } else {
-            ""
-        }
-        val now = System.currentTimeMillis()
-        val statusId = "st_${now}_${UUID.randomUUID().toString().take(6)}"
+            val now = System.currentTimeMillis()
+            val statusId = "st_${now}_${UUID.randomUUID().toString().take(6)}"
         var entity = StatusEntity(
             id = statusId,
             userId = firebaseUid,
@@ -952,6 +1085,10 @@ object OzaraRepository {
         val db = OzaraDatabase.getInstance(context)
         db.statusDao().upsert(entity)
         db.accountDao().upsert(account.copy(postsCount = account.postsCount + 1))
+        context.getSharedPreferences(PREF_STATUS_CONTROL, Context.MODE_PRIVATE).edit()
+            .putLong(KEY_LAST_STATUS_POST_MS, now)
+            .putString(KEY_LAST_STATUS_SIG, "$mediaType|${caption.trim()}")
+            .apply()
 
         try {
             var remoteMediaUrl = ""
@@ -1003,6 +1140,9 @@ object OzaraRepository {
             OzaraFirebase.handleFirestoreError(e, OperationType.WRITE, "statuses/$statusId")
         }
         entity
+        } finally {
+            statusUploadInFlight.set(false)
+        }
     }
 
     suspend fun saveCroppedAvatar512(

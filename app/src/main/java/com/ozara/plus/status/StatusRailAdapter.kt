@@ -46,14 +46,14 @@ class StatusRailAdapter(
         val myChrono = myStatuses.sortedByDescending { it.createdAtMs }
         val myItem = StatusRailItem(
             id = "my_status_add",
-            label = "Add Status",
+            label = if (myChrono.isEmpty()) "Add Status" else "My Status (${myChrono.size})",
             avatarUrl = myAvatar,
-            previewMediaPath = "",
+            previewMediaPath = myChrono.firstOrNull()?.mediaLocalPath.orEmpty(),
             count = myChrono.size,
             isMyStatus = true,
             isOwnEntry = true,
-            hasUnviewed = false,
-            segmentUnseenFlags = List(myChrono.size.coerceAtLeast(1)) { false },
+            hasUnviewed = true,
+            segmentUnseenFlags = List(myChrono.size.coerceAtLeast(1)) { true },
             firstStatusId = myChrono.firstOrNull()?.id.orEmpty(),
             latestTimestampMs = myChrono.firstOrNull()?.createdAtMs ?: 0L,
             latestCaption = myChrono.firstOrNull()?.caption.orEmpty()
@@ -81,8 +81,8 @@ class StatusRailAdapter(
                     count = 1,
                     isMyStatus = false,
                     isOwnEntry = isOwn,
-                    hasUnviewed = !st.isViewed && !isOwn,
-                    segmentUnseenFlags = listOf(!st.isViewed),
+                    hasUnviewed = !st.isViewed || isOwn,
+                    segmentUnseenFlags = listOf(!st.isViewed || isOwn),
                     firstStatusId = st.id,
                     latestTimestampMs = st.createdAtMs,
                     latestCaption = snippet
@@ -117,7 +117,7 @@ class StatusRailAdapter(
 
             b.statusRingView.setSegments(
                 unseenFlags = item.segmentUnseenFlags,
-                isMyOwnNoGlow = item.isMyStatus || item.isOwnEntry
+                isMyOwnNoGlow = false
             )
             b.tvRailPlusBadge.visibility = if (item.isMyStatus) View.VISIBLE else View.GONE
 
