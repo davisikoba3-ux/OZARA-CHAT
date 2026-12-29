@@ -6,89 +6,127 @@
     android:background="@color/ozara_black"
     android:fitsSystemWindows="true">
 
-    <!-- Step 1: Welcome Screen -->
+    <!-- Step 1: X-Style Clean & Professional Multi-Page Intro + Welcome -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/welcomeStepContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/ozara_black"
-        android:padding="@dimen/_24dp">
+        android:paddingHorizontal="24dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="18dp">
 
-        <LinearLayout
+        <!-- Minimal X Header: Centered Logo + Subtle Slide Next / Counter -->
+        <FrameLayout
+            android:id="@+id/welcomeTopBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toTopOf="@id/btnWelcomeGoogle"
+            android:layout_height="48dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.44">
+            app:layout_constraintTop_toTopOf="parent">
 
-            <FrameLayout
-                android:layout_width="@dimen/_120dp"
-                android:layout_height="@dimen/_120dp">
-
-                <View
-                    android:layout_width="@dimen/_120dp"
-                    android:layout_height="@dimen/_120dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_splash_glow" />
-
-                <ImageView
-                    android:id="@+id/imgWelcomeHeroLogo"
-                    android:layout_width="@dimen/_100dp"
-                    android:layout_height="@dimen/_100dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_ozara_o_plus_logo" />
-            </FrameLayout>
+            <ImageView
+                android:id="@+id/imgWelcomeHeroLogo"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_ozara_o_plus_logo" />
 
             <TextView
                 android:id="@+id/tvWelcomeBrand"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10dp"
+                android:layout_gravity="start|center_vertical"
                 android:fontFamily="@font/roboto"
-                android:letterSpacing="0.12"
+                android:letterSpacing="0.1"
                 android:text="OZARA+"
-                android:textColor="@color/ozara_white"
-                android:textSize="@dimen/_18sp"
+                android:textColor="@color/ozara_x_muted"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvWelcomeTagline"
+                android:id="@+id/btnIntroNext"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
                 android:fontFamily="@font/roboto"
                 android:gravity="center"
-                android:text="@string/welcome_to_ozara"
+                android:minWidth="48dp"
+                android:paddingHorizontal="10dp"
+                android:text="1 / 4  →"
                 android:textColor="@color/ozara_white"
-                android:textSize="@dimen/_17sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
+        </FrameLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_6dp"
-                android:fontFamily="@font/roboto"
-                android:gravity="center"
-                android:text="@string/welcome_subtitle"
-                android:textColor="@color/ozara_text_grey"
-                android:textSize="@dimen/_12sp" />
+        <!-- Clean X-Style Swipeable Intro Pages -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/vpXIntro"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            app:layout_constraintBottom_toTopOf="@id/introDotsRow"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/welcomeTopBar" />
+
+        <!-- Minimal Monochrome Page Indicators -->
+        <LinearLayout
+            android:id="@+id/introDotsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_marginBottom="18dp"
+            android:gravity="center_vertical|start"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toTopOf="@id/btnWelcomeGoogle"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <View
+                android:id="@+id/introDot0"
+                android:layout_width="22dp"
+                android:layout_height="4dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_white_button_28" />
+
+            <View
+                android:id="@+id/introDot1"
+                android:layout_width="6dp"
+                android:layout_height="4dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_x_card_20" />
+
+            <View
+                android:id="@+id/introDot2"
+                android:layout_width="6dp"
+                android:layout_height="4dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_x_card_20" />
+
+            <View
+                android:id="@+id/introDot3"
+                android:layout_width="6dp"
+                android:layout_height="4dp"
+                android:background="@drawable/bg_x_card_20" />
         </LinearLayout>
 
+        <!-- Primary X-Style Pure White Pill CTA: Continue with Google -->
         <FrameLayout
             android:id="@+id/btnWelcomeGoogle"
             android:layout_width="match_parent"
             android:layout_height="@dimen/_48dp"
-            android:layout_marginBottom="@dimen/_12dp"
-            android:background="@drawable/bg_blue_button_28"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_white_button_28"
             android:clickable="true"
             android:focusable="true"
-            android:foreground="@drawable/bg_ripple_blue"
-            app:layout_constraintBottom_toTopOf="@id/btnWelcomeEmail"
+            android:foreground="@drawable/bg_ripple_light"
+            app:layout_constraintBottom_toTopOf="@id/welcomeOrRow"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
@@ -112,8 +150,8 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/roboto"
                     android:text="@string/continue_with_google"
-                    android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_14sp"
+                    android:textColor="@color/ozara_black"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -122,16 +160,51 @@
                 android:layout_width="@dimen/_22dp"
                 android:layout_height="@dimen/_22dp"
                 android:layout_gravity="center"
-                android:indeterminateTint="@color/ozara_white"
+                android:indeterminateTint="@color/ozara_black"
                 android:visibility="gone" />
         </FrameLayout>
 
+        <!-- Signature X Hairline Divider: ── or ── -->
+        <LinearLayout
+            android:id="@+id/welcomeOrRow"
+            android:layout_width="match_parent"
+            android:layout_height="20dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toTopOf="@id/btnWelcomeEmail"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="@color/ozara_x_border" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto"
+                android:paddingHorizontal="12dp"
+                android:text="or"
+                android:textColor="@color/ozara_x_muted"
+                android:textSize="12sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="@color/ozara_x_border" />
+        </LinearLayout>
+
+        <!-- Secondary X-Style Outlined Pill CTA: Create account (Email) -->
         <FrameLayout
             android:id="@+id/btnWelcomeEmail"
             android:layout_width="match_parent"
             android:layout_height="@dimen/_48dp"
-            android:layout_marginBottom="@dimen/_8dp"
-            android:background="@drawable/bg_outline_white_20"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_x_outline_pill_28"
             android:clickable="true"
             android:focusable="true"
             android:foreground="@drawable/bg_ripple_blue"
@@ -144,28 +217,48 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:fontFamily="@font/roboto"
-                android:text="@string/continue_with_email"
+                android:text="Create account"
                 android:textColor="@color/ozara_white"
-                android:textSize="@dimen/_14sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
         </FrameLayout>
 
         <TextView
             android:id="@+id/tvWelcomeTerms"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/_48dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:clickable="true"
+            android:focusable="true"
             android:fontFamily="@font/roboto"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/_12dp"
-            android:text="@string/by_continuing_terms"
-            android:textColor="@color/ozara_text_grey"
-            android:textSize="@dimen/_10sp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:gravity="start|center_vertical"
+            android:minHeight="@dimen/_48dp"
+            android:text="By signing up, you agree to the Terms of Service and Privacy Policy."
+            android:textColor="@color/ozara_x_muted"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toTopOf="@id/btnWelcomeLogIn"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/btnWelcomeLogIn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/roboto"
+            android:gravity="start|center_vertical"
+            android:minHeight="@dimen/_48dp"
+            android:paddingEnd="12dp"
+            android:text="Have an account already? Log in"
+            android:textColor="@color/ozara_x_muted"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Step 2: Email Auth / Sign In (No SIM / No Phone OTP) -->
+    <!-- Step 2: X-Style Clean Email Auth / Sign In -->
     <ScrollView
         android:id="@+id/emailAuthContainer"
         android:layout_width="match_parent"
@@ -178,26 +271,43 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/_20dp">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="28dp">
 
-            <ImageButton
-                android:id="@+id/btnEmailBack"
-                android:layout_width="@dimen/_48dp"
-                android:layout_height="@dimen/_48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Back"
-                android:padding="@dimen/_12dp"
-                android:src="@drawable/ic_back_24"
-                app:tint="@color/ozara_white" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
+                <ImageButton
+                    android:id="@+id/btnEmailBack"
+                    android:layout_width="@dimen/_48dp"
+                    android:layout_height="@dimen/_48dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Back"
+                    android:padding="@dimen/_12dp"
+                    android:src="@drawable/ic_back_24"
+                    app:tint="@color/ozara_white" />
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_ozara_o_plus_logo" />
+            </FrameLayout>
 
             <TextView
+                android:id="@+id/tvEmailHeadline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_16dp"
+                android:layout_marginTop="20dp"
                 android:fontFamily="@font/roboto"
-                android:text="Sign Up or Sign In"
+                android:letterSpacing="-0.02"
+                android:text="Create your account"
                 android:textColor="@color/ozara_white"
-                android:textSize="@dimen/_17sp"
+                android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -205,14 +315,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_6dp"
                 android:fontFamily="@font/roboto"
-                android:text="Anyone can create an account with email and password — no phone OTP needed."
-                android:textColor="@color/ozara_text_grey"
-                android:textSize="@dimen/_12sp" />
+                android:text="Use your email and password — no phone OTP required."
+                android:textColor="@color/ozara_x_muted"
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_48dp"
-                android:layout_marginTop="@dimen/_16dp"
+                android:layout_marginTop="20dp"
                 android:orientation="horizontal">
 
                 <TextView
@@ -221,14 +331,14 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="@dimen/_8dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_blue_button_20"
+                    android:background="@drawable/bg_x_chip_selected"
                     android:clickable="true"
                     android:focusable="true"
                     android:fontFamily="@font/roboto"
                     android:gravity="center"
                     android:text="Create Account"
-                    android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_13sp"
+                    android:textColor="@color/ozara_black"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -236,21 +346,21 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_dark_card_16"
+                    android:background="@drawable/bg_x_chip_unselected"
                     android:clickable="true"
                     android:focusable="true"
                     android:fontFamily="@font/roboto"
                     android:gravity="center"
                     android:text="Sign In"
-                    android:textColor="@color/ozara_text_grey"
-                    android:textSize="@dimen/_13sp" />
+                    android:textColor="@color/ozara_x_muted"
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
-                android:layout_marginTop="@dimen/_16dp"
-                android:background="@drawable/bg_dark_card_16"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_x_input_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/_16dp">
@@ -260,7 +370,7 @@
                     android:layout_height="@dimen/_20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_person_24"
-                    app:tint="@color/ozara_blue_primary" />
+                    app:tint="@color/ozara_x_muted" />
 
                 <EditText
                     android:id="@+id/etEmailInput"
@@ -270,20 +380,20 @@
                     android:layout_weight="1"
                     android:background="@null"
                     android:fontFamily="@font/roboto"
-                    android:hint="you@example.com"
+                    android:hint="Email address"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
                     android:singleLine="true"
                     android:textColor="@color/ozara_white"
-                    android:textColorHint="@color/ozara_text_grey"
-                    android:textSize="@dimen/_14sp" />
+                    android:textColorHint="@color/ozara_x_muted"
+                    android:textSize="15sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
-                android:layout_marginTop="@dimen/_12dp"
-                android:background="@drawable/bg_dark_card_16"
+                android:layout_marginTop="@dimen/_14dp"
+                android:background="@drawable/bg_x_input_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/_16dp">
@@ -293,7 +403,7 @@
                     android:layout_height="@dimen/_20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_shield_24"
-                    app:tint="@color/ozara_purple_accent" />
+                    app:tint="@color/ozara_x_muted" />
 
                 <EditText
                     android:id="@+id/etPasswordInput"
@@ -308,8 +418,8 @@
                     android:inputType="textPassword"
                     android:singleLine="true"
                     android:textColor="@color/ozara_white"
-                    android:textColorHint="@color/ozara_text_grey"
-                    android:textSize="@dimen/_14sp" />
+                    android:textColorHint="@color/ozara_x_muted"
+                    android:textSize="15sp" />
             </LinearLayout>
 
             <TextView
@@ -321,8 +431,8 @@
                 android:gravity="center"
                 android:paddingHorizontal="@dimen/_8dp"
                 android:text="Forgot password?"
-                android:textColor="@color/ozara_cyan_accent"
-                android:textSize="@dimen/_12sp"
+                android:textColor="@color/ozara_x_blue"
+                android:textSize="13sp"
                 android:visibility="gone" />
 
             <TextView
@@ -332,18 +442,18 @@
                 android:layout_marginTop="@dimen/_8dp"
                 android:fontFamily="@font/roboto"
                 android:textColor="@color/ozara_error_red"
-                android:textSize="@dimen/_12sp"
+                android:textSize="13sp"
                 android:visibility="gone" />
 
             <FrameLayout
                 android:id="@+id/btnEmailContinue"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_48dp"
-                android:layout_marginTop="@dimen/_20dp"
-                android:background="@drawable/bg_blue_button_28"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_white_button_28"
                 android:clickable="true"
                 android:focusable="true"
-                android:foreground="@drawable/bg_ripple_blue">
+                android:foreground="@drawable/bg_ripple_light">
 
                 <TextView
                     android:id="@+id/tvEmailContinueLabel"
@@ -351,9 +461,9 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:fontFamily="@font/roboto"
-                    android:text="Continue"
-                    android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_14sp"
+                    android:text="Create Account"
+                    android:textColor="@color/ozara_black"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
@@ -361,7 +471,7 @@
                     android:layout_width="@dimen/_22dp"
                     android:layout_height="@dimen/_22dp"
                     android:layout_gravity="center"
-                    android:indeterminateTint="@color/ozara_white"
+                    android:indeterminateTint="@color/ozara_black"
                     android:visibility="gone" />
             </FrameLayout>
 
@@ -370,7 +480,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_48dp"
                 android:layout_marginTop="@dimen/_12dp"
-                android:background="@drawable/bg_outline_white_20"
+                android:background="@drawable/bg_x_outline_pill_28"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="@drawable/bg_ripple_blue">
@@ -382,13 +492,13 @@
                     android:fontFamily="@font/roboto"
                     android:text="@string/continue_with_google"
                     android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </FrameLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Step 3: Create Profile (100dp Avatar, Name, Bio, Country, Language) -->
+    <!-- Step 3: X-Style Clean Profile Setup -->
     <ScrollView
         android:id="@+id/createProfileContainer"
         android:layout_width="match_parent"
@@ -402,45 +512,51 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_20dp"
-            android:paddingTop="@dimen/_12dp"
-            android:paddingBottom="@dimen/_28dp">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="28dp">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_48dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_height="@dimen/_48dp">
 
                 <ImageButton
                     android:id="@+id/btnProfileStepBack"
                     android:layout_width="@dimen/_48dp"
                     android:layout_height="@dimen/_48dp"
+                    android:layout_gravity="start|center_vertical"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Back"
                     android:src="@drawable/ic_back_24"
                     app:tint="@color/ozara_white" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/roboto"
-                    android:gravity="center"
-                    android:paddingEnd="@dimen/_48dp"
-                    android:text="@string/create_profile_title"
-                    android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_17sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_ozara_o_plus_logo" />
+            </FrameLayout>
 
-            <!-- 100dp Circle Avatar + Gradient Ring -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/roboto"
+                android:gravity="start"
+                android:letterSpacing="-0.02"
+                android:text="Set up your profile"
+                android:textColor="@color/ozara_white"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <!-- 100dp Monochrome Ring Avatar -->
             <FrameLayout
                 android:id="@+id/signupAvatarPicker"
                 android:layout_width="@dimen/_100dp"
                 android:layout_height="@dimen/_100dp"
-                android:layout_marginTop="@dimen/_16dp"
-                android:background="@drawable/bg_profile_pic_border"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_x_avatar_ring"
                 android:clickable="true"
                 android:contentDescription="@string/tap_to_change_photo"
                 android:focusable="true"
@@ -459,29 +575,29 @@
                     android:layout_width="@dimen/_28dp"
                     android:layout_height="@dimen/_28dp"
                     android:layout_gravity="bottom|end"
-                    android:background="@drawable/bg_circle_blue"
+                    android:background="@drawable/bg_white_button_28"
                     android:contentDescription="@null"
                     android:padding="@dimen/_6dp"
                     android:src="@drawable/ic_camera_24"
-                    app:tint="@color/ozara_white" />
+                    app:tint="@color/ozara_black" />
             </FrameLayout>
 
             <TextView
                 android:id="@+id/tvTapToChangePhoto"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_6dp"
+                android:layout_marginTop="@dimen/_8dp"
                 android:fontFamily="@font/roboto"
                 android:text="@string/tap_to_change_photo"
-                android:textColor="@color/ozara_text_grey"
-                android:textSize="@dimen/_12sp" />
+                android:textColor="@color/ozara_x_muted"
+                android:textSize="13sp" />
 
-            <!-- Name (Required 3-25 chars) -->
+            <!-- Name -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
-                android:layout_marginTop="@dimen/_16dp"
-                android:background="@drawable/bg_dark_card_16"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_x_input_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/_16dp">
@@ -491,7 +607,7 @@
                     android:layout_height="@dimen/_20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_person_24"
-                    app:tint="@color/ozara_blue_primary" />
+                    app:tint="@color/ozara_x_muted" />
 
                 <EditText
                     android:id="@+id/etProfileName"
@@ -507,16 +623,16 @@
                     android:maxLength="25"
                     android:singleLine="true"
                     android:textColor="@color/ozara_white"
-                    android:textColorHint="@color/ozara_text_grey"
-                    android:textSize="@dimen/_14sp" />
+                    android:textColorHint="@color/ozara_x_muted"
+                    android:textSize="15sp" />
             </LinearLayout>
 
-            <!-- Bio (Optional, Hey I'm on OZARA+) -->
+            <!-- Bio -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
                 android:layout_marginTop="@dimen/_12dp"
-                android:background="@drawable/bg_dark_card_16"
+                android:background="@drawable/bg_x_input_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/_16dp">
@@ -526,7 +642,7 @@
                     android:layout_height="@dimen/_20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_edit_24"
-                    app:tint="@color/ozara_purple_accent" />
+                    app:tint="@color/ozara_x_muted" />
 
                 <EditText
                     android:id="@+id/etProfileBio"
@@ -543,17 +659,17 @@
                     android:singleLine="true"
                     android:text="@string/profile_bio_default"
                     android:textColor="@color/ozara_white"
-                    android:textColorHint="@color/ozara_text_grey"
-                    android:textSize="@dimen/_12sp" />
+                    android:textColorHint="@color/ozara_x_muted"
+                    android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Country Picker Row (Auto-detected via Locale) -->
+            <!-- Country Picker Row -->
             <LinearLayout
                 android:id="@+id/rowCountryPicker"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_56dp"
                 android:layout_marginTop="@dimen/_12dp"
-                android:background="@drawable/bg_dark_card_16"
+                android:background="@drawable/bg_x_input_box"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="@drawable/bg_ripple_blue"
@@ -589,7 +705,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/roboto"
                         android:text="Your OZARA+ virtual code matches country"
-                        android:textColor="@color/ozara_text_grey"
+                        android:textColor="@color/ozara_x_muted"
                         android:textSize="@dimen/_10sp" />
                 </LinearLayout>
 
@@ -598,14 +714,14 @@
                     android:layout_height="@dimen/_20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right_20"
-                    app:tint="@color/ozara_text_grey" />
+                    app:tint="@color/ozara_x_muted" />
             </LinearLayout>
 
             <!-- Language Selector Pills -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_14dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -614,8 +730,8 @@
                     android:layout_marginBottom="@dimen/_8dp"
                     android:fontFamily="@font/roboto"
                     android:text="Language"
-                    android:textColor="@color/ozara_text_grey"
-                    android:textSize="@dimen/_12sp" />
+                    android:textColor="@color/ozara_x_muted"
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -628,14 +744,14 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/_8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_blue_button_20"
+                        android:background="@drawable/bg_x_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/roboto"
                         android:gravity="center"
                         android:text="English"
-                        android:textColor="@color/ozara_white"
-                        android:textSize="@dimen/_12sp"
+                        android:textColor="@color/ozara_black"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -644,28 +760,28 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/_8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_dark_card_16"
+                        android:background="@drawable/bg_x_chip_unselected"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/roboto"
                         android:gravity="center"
                         android:text="Luganda"
-                        android:textColor="@color/ozara_text_grey"
-                        android:textSize="@dimen/_12sp" />
+                        android:textColor="@color/ozara_x_muted"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/chipLangSw"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_dark_card_16"
+                        android:background="@drawable/bg_x_chip_unselected"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/roboto"
                         android:gravity="center"
                         android:text="Swahili"
-                        android:textColor="@color/ozara_text_grey"
-                        android:textSize="@dimen/_12sp" />
+                        android:textColor="@color/ozara_x_muted"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -679,16 +795,16 @@
                 android:textSize="@dimen/_12sp"
                 android:visibility="gone" />
 
-            <!-- Get My OZARA+ Number CTA -->
+            <!-- Get My OZARA+ Number CTA (X White Pill) -->
             <FrameLayout
                 android:id="@+id/btnGetOzaraNumber"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_48dp"
-                android:layout_marginTop="@dimen/_20dp"
-                android:background="@drawable/bg_blue_button_28"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_white_button_28"
                 android:clickable="true"
                 android:focusable="true"
-                android:foreground="@drawable/bg_ripple_blue">
+                android:foreground="@drawable/bg_ripple_light">
 
                 <TextView
                     android:id="@+id/tvGetNumberLabel"
@@ -697,8 +813,8 @@
                     android:layout_gravity="center"
                     android:fontFamily="@font/roboto"
                     android:text="@string/get_ozara_number_cta"
-                    android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_14sp"
+                    android:textColor="@color/ozara_black"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
@@ -706,13 +822,13 @@
                     android:layout_width="@dimen/_22dp"
                     android:layout_height="@dimen/_22dp"
                     android:layout_gravity="center"
-                    android:indeterminateTint="@color/ozara_white"
+                    android:indeterminateTint="@color/ozara_black"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Step 4: OZARA+ Virtual Phone Number Reveal Card + Confetti -->
+    <!-- Step 4: X-Style Virtual Number Reveal -->
     <FrameLayout
         android:id="@+id/numberRevealContainer"
         android:layout_width="match_parent"
@@ -737,7 +853,7 @@
                 android:id="@+id/numberRevealCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_dark_card_20"
+                android:background="@drawable/bg_x_card_20"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:padding="@dimen/_24dp">
@@ -746,9 +862,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/roboto"
-                    android:letterSpacing="0.12"
+                    android:letterSpacing="0.14"
                     android:text="@string/your_ozara_number_label"
-                    android:textColor="@color/ozara_text_grey"
+                    android:textColor="@color/ozara_x_muted"
                     android:textSize="@dimen/_11sp"
                     android:textStyle="bold" />
 
@@ -760,8 +876,8 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="center"
                     android:text="+256 789 123 456"
-                    android:textColor="@color/ozara_cyan_accent"
-                    android:textSize="@dimen/_24sp"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -770,8 +886,8 @@
                     android:layout_marginTop="@dimen/_6dp"
                     android:fontFamily="@font/roboto"
                     android:text="@string/works_inside_ozara_only"
-                    android:textColor="@color/ozara_text_grey"
-                    android:textSize="@dimen/_10sp" />
+                    android:textColor="@color/ozara_x_muted"
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -785,7 +901,7 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/_8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_outline_white_20"
+                        android:background="@drawable/bg_x_outline_pill_28"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
@@ -805,7 +921,7 @@
                             android:fontFamily="@font/roboto"
                             android:text="@string/copy_number"
                             android:textColor="@color/ozara_white"
-                            android:textSize="@dimen/_12sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -814,7 +930,7 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_outline_white_20"
+                        android:background="@drawable/bg_x_outline_pill_28"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
@@ -834,7 +950,7 @@
                             android:fontFamily="@font/roboto"
                             android:text="@string/share_number"
                             android:textColor="@color/ozara_white"
-                            android:textSize="@dimen/_12sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -844,11 +960,11 @@
                 android:id="@+id/btnGoToChats"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_48dp"
-                android:layout_marginTop="@dimen/_20dp"
-                android:background="@drawable/bg_blue_button_28"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_white_button_28"
                 android:clickable="true"
                 android:focusable="true"
-                android:foreground="@drawable/bg_ripple_blue">
+                android:foreground="@drawable/bg_ripple_light">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -856,8 +972,8 @@
                     android:layout_gravity="center"
                     android:fontFamily="@font/roboto"
                     android:text="@string/go_to_chats"
-                    android:textColor="@color/ozara_white"
-                    android:textSize="@dimen/_14sp"
+                    android:textColor="@color/ozara_black"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </FrameLayout>
         </LinearLayout>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF000000">
+
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/liveVideoRenderer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Subtle top gradient -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:layout_gravity="top"
+        android:background="#77000000" />
+
+    <!-- Top Live Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/tvLiveBadgePill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_dark_card_12"
+            android:backgroundTint="#FFE53935"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:text="● LIVE"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvLiveHostTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="OZARA+ Live"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLiveStatusMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:maxLines="1"
+                android:text="Connecting..."
+                android:textColor="#FFD1D5DB"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvLiveViewersCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_media_badge_8"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:text="0 watching"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11sp" />
+
+        <ImageButton
+            android:id="@+id/btnLiveClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_blue_20"
+            android:contentDescription="Leave or end live stream"
+            android:padding="12dp"
+            android:src="@drawable/ic_close_24"
+            app:tint="#FFFFFFFF" />
+    </LinearLayout>
+
+    <!-- Floating Hearts Overlay -->
+    <FrameLayout
+        android:id="@+id/liveHeartsContainer"
+        android:layout_width="110dp"
+        android:layout_height="260dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="88dp" />
+
+    <!-- Bottom Interactive Stage -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#88000000"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="14dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvLiveComments"
+            android:layout_width="match_parent"
+            android:layout_height="170dp"
+            android:layout_marginBottom="8dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never" />
+
+        <!-- Host Broadcast Controls Row -->
+        <LinearLayout
+            android:id="@+id/liveHostControlsRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="end"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnLiveMute"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_circle_blue_20"
+                android:contentDescription="Mute microphone"
+                android:padding="12dp"
+                android:src="@drawable/ic_mic_24"
+                app:tint="#FFFFFFFF" />
+
+            <ImageButton
+                android:id="@+id/btnLiveFlipCamera"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_circle_blue_20"
+                android:contentDescription="Switch camera"
+                android:padding="12dp"
+                android:src="@drawable/ic_camera_24"
+                app:tint="#FFFFFFFF" />
+        </LinearLayout>
+
+        <!-- Comment & Heart Interaction Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etLiveComment"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_bar_28"
+                android:hint="Say something live..."
+                android:imeOptions="actionSend"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:paddingHorizontal="16dp"
+                android:textColor="#FFFFFFFF"
+                android:textColorHint="#FF9CA3AF"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btnSendLiveComment"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_circle_blue"
+                android:contentDescription="Send live comment"
+                android:padding="12dp"
+                android:src="@drawable/ic_send_24"
+                app:tint="#FFFFFFFF" />
+
+            <ImageButton
+                android:id="@+id/btnSendLiveHeart"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_circle_blue"
+                android:backgroundTint="#FFD32F2F"
+                android:contentDescription="Send live heart reaction"
+                android:padding="12dp"
+                android:src="@drawable/ic_heart_24"
+                app:tint="#FFFFFFFF" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

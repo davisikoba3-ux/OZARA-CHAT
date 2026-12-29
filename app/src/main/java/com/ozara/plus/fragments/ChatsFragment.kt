@@ -1,10 +1,14 @@
 package com.ozara.plus.fragments
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
@@ -34,6 +38,7 @@ import com.ozara.plus.utils.AppLockManager
 import com.ozara.plus.utils.OzaraMotion
 import com.ozara.plus.utils.OzaraRepository
 import com.ozara.plus.utils.OzaraUiUtils
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -48,6 +53,34 @@ class ChatsFragment : Fragment() {
     private var isRailCollapsed = false
     private var railAnimator: ValueAnimator? = null
     private var fullRailHeightPx = 0
+    private val selectedFilter = MutableStateFlow("ALL")
+    private var hasMyStatuses = false
+
+    private val marqueeHandler = Handler(Looper.getMainLooper())
+    private var isUserInteractingWithRail = false
+    private var isAutoScrollActive = false
+    private val marqueeStepRunnable = object : Runnable {
+        override fun run() {
+            val b = _binding ?: return
+            val rv = b.rvStatusRail
+            if (!isRailCollapsed && !isUserInteractingWithRail && rv.adapter != null && (rv.adapter?.itemCount ?: 0) > 1) {
+                if (rv.canScrollHorizontally(1)) {
+                    val stepPx = (resources.displayMetrics.density * 1.0f).toInt().coerceAtLeast(1)
+                    rv.scrollBy(stepPx, 0)
+                } else if (rv.computeHorizontalScrollOffset() > 0) {
+                    rv.smoothScrollToPosition(0)
+                    marqueeHandler.postDelayed(this, 1400L)
+                    return
+                }
+            }
+            if (isAutoScrollActive) {
+                marqueeHandler.postDelayed(this, 22L)
+            }
+        }
+    }
+    private val resumeAutoScrollRunnable = Runnable {
+        isUserInteractingWithRail = false
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentChatsBinding.inflate(inflater, container, false)
@@ -61,9 +94,13 @@ class ChatsFragment : Fragment() {
 
         statusRailAdapter = StatusRailAdapter(
             onTapMyStatus = {
-                startActivity(Intent(requireContext(), StatusCreatorActivity::class.java).apply {
-                    putExtra(StatusCreatorActivity.EXTRA_INITIAL_MODE, "TEXT")
-                })
+                if (hasMyStatuses) {
+                    showMyStatusOptions()
+                } else {
+                    startActivity(Intent(requireContext(), StatusCreatorActivity::class.java).apply {
+                        putExtra(StatusCreatorActivity.EXTRA_INITIAL_MODE, "TEXT")
+                    })
+                }
             },
             onLongPressMyStatus = { showMyStatusOptions() },
             onTapStatus = { anchor, statusId ->
@@ -83,6 +120,7 @@ class ChatsFragment : Fragment() {
         )
         binding.rvStatusRail.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         binding.rvStatusRail.adapter = statusRailAdapter
+        setupStatusRailLeftScrollAnimation()
 
         adapter = ChatThreadAdapter(
             onClick = { thread ->
@@ -132,6 +170,7 @@ class ChatsFragment : Fragment() {
                 val others = statuses.filter { it.userId != myUid }
                 Triple(acc, mine, others)
             }.collect { (acc, mine, others) ->
+                hasMyStatuses = mine.isNotEmpty()
                 statusRailAdapter.submitData(
                     myAvatar = acc?.profilePicUrl.orEmpty(),
                     myStatuses = mine,
@@ -140,28 +179,110 @@ class ChatsFragment : Fragment() {
             }
         }
 
+        val filterChips = listOf(
+            Triple(binding.chipWrapChatsAll, binding.chipChatsAll, "ALL"),
+            Triple(binding.chipWrapChatsUnread, binding.chipChatsUnread, "UNREAD"),
+            Triple(binding.chipWrapChatsFavorites, binding.chipChatsFavorites, "FAVORITES"),
+            Triple(binding.chipWrapChatsGroups, binding.chipChatsGroups, "GROUPS"),
+            Triple(binding.chipWrapChatsArchived, binding.chipChatsArchived, "ARCHIVED")
+        )
+        filterChips.forEach { (wrap, _, key) ->
+            wrap.setOnClickListener {
+                selectedFilter.value = key
+                filterChips.forEach { (_, chip, tag) ->
+                    chip.setBackgroundResource(
+                        if (tag == key) R.drawable.bg_tv_chip_selected else R.drawable.bg_tv_chip_unselected
+                    )
+                }
+            }
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             combine(
                 OzaraRepository.observeChats(requireContext()),
-                searchViewModel.searchQuery
-            ) { threads, query ->
+                searchViewModel.searchQuery,
+                selectedFilter
+            ) { threads, query, filter ->
                 val cleanQuery = query.trim().lowercase()
-                threads.filter { t ->
-                    val chatOrGroupMatch = !t.isArchived && !t.isChannel && !t.isBot && !t.isSavedMessages
+                val activeRegular = threads.filter { !it.isArchived && !it.isChannel && !it.isBot && !it.isSavedMessages }
+                val unreadCount = activeRegular.count { it.unreadCount > 0 }
+                val archivedCount = threads.count { it.isArchived }
+                val filtered = threads.filter { t ->
+                    val filterMatch = when (filter) {
+                        "ARCHIVED" -> t.isArchived
+                        "UNREAD" -> !t.isArchived && !t.isChannel && !t.isBot && !t.isSavedMessages && t.unreadCount > 0
+                        "FAVORITES" -> !t.isArchived && !t.isChannel && !t.isBot && !t.isSavedMessages && t.isPinned
+                        "GROUPS" -> !t.isArchived && (t.isGroup || t.isCommunity)
+                        else -> !t.isArchived && !t.isChannel && !t.isBot && !t.isSavedMessages
+                    }
                     val searchMatch = cleanQuery.isBlank() ||
                         t.peerName.lowercase().contains(cleanQuery) ||
                         t.peerHandle.lowercase().contains(cleanQuery) ||
                         t.peerOzaraNumber.lowercase().contains(cleanQuery) ||
                         t.lastMessage.lowercase().contains(cleanQuery)
-                    chatOrGroupMatch && searchMatch
+                    filterMatch && searchMatch
                 }
-            }.collect { filtered ->
+                Triple(filtered, unreadCount, archivedCount)
+            }.collect { (filtered, unreadCount, archivedCount) ->
+                _binding?.let { b ->
+                    b.chipChatsUnread.text = if (unreadCount > 0) "Unread ($unreadCount)" else "Unread"
+                    b.chipChatsArchived.text = if (archivedCount > 0) "Archived ($archivedCount)" else "Archived"
+                    b.emptyState.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+                }
                 adapter.submitList(filtered) {
                     animateChatsEntranceIfNeeded()
                 }
-                binding.emptyState.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
             }
         }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupStatusRailLeftScrollAnimation() {
+        val rv = binding.rvStatusRail
+        rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                val width = recyclerView.width.toFloat().coerceAtLeast(1f)
+                val centerX = width * 0.42f
+                for (i in 0 until recyclerView.childCount) {
+                    val child = recyclerView.getChildAt(i) ?: continue
+                    val childCenter = (child.left + child.right) / 2f
+                    val dist = kotlin.math.abs(centerX - childCenter) / (width * 0.65f)
+                    val clamped = dist.coerceIn(0f, 1f)
+                    val scale = 1.03f - (clamped * 0.09f)
+                    child.scaleX = scale
+                    child.scaleY = scale
+                    child.alpha = 1.0f - (clamped * 0.14f)
+                }
+            }
+
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    isUserInteractingWithRail = true
+                    marqueeHandler.removeCallbacks(resumeAutoScrollRunnable)
+                } else if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    marqueeHandler.removeCallbacks(resumeAutoScrollRunnable)
+                    marqueeHandler.postDelayed(resumeAutoScrollRunnable, 2200L)
+                }
+            }
+        })
+
+        rv.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    isUserInteractingWithRail = true
+                    marqueeHandler.removeCallbacks(resumeAutoScrollRunnable)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    marqueeHandler.removeCallbacks(resumeAutoScrollRunnable)
+                    marqueeHandler.postDelayed(resumeAutoScrollRunnable, 2200L)
+                }
+            }
+            false
+        }
+
+        isAutoScrollActive = true
+        marqueeHandler.removeCallbacks(marqueeStepRunnable)
+        marqueeHandler.postDelayed(marqueeStepRunnable, 900L)
     }
 
     private fun setStatusRailCollapsed(collapsed: Boolean) {
@@ -275,10 +396,11 @@ class ChatsFragment : Fragment() {
     private fun showThreadOptions(thread: ChatThreadEntity) {
         val isLocked = AppLockManager.isChatLocked(requireContext(), thread.chatId)
         val options = arrayOf(
+            if (thread.unreadCount > 0) "Mark as read" else "Mark as unread",
             if (thread.isPinned) "Unpin chat" else "Pin chat",
             if (thread.isMuted) "Unmute notifications" else "Mute notifications",
             if (isLocked) "Unlock chat" else "Lock chat",
-            "Archive chat",
+            if (thread.isArchived) "Unarchive chat" else "Archive chat",
             "Delete chat"
         )
         AlertDialog.Builder(requireContext(), R.style.OzaraAlertDialogTheme)
@@ -287,9 +409,17 @@ class ChatsFragment : Fragment() {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val dao = OzaraDatabase.getInstance(requireContext()).chatDao()
                     when (idx) {
-                        0 -> dao.setPinned(thread.chatId, !thread.isPinned)
-                        1 -> dao.setMuted(thread.chatId, !thread.isMuted)
-                        2 -> {
+                        0 -> {
+                            val newCount = if (thread.unreadCount > 0) 0 else 1
+                            dao.setUnreadCount(thread.chatId, newCount)
+                            OzaraUiUtils.showToast(
+                                requireContext(),
+                                if (newCount == 0) "Marked as read" else "Marked as unread"
+                            )
+                        }
+                        1 -> dao.setPinned(thread.chatId, !thread.isPinned)
+                        2 -> dao.setMuted(thread.chatId, !thread.isMuted)
+                        3 -> {
                             if (!AppLockManager.isEnabled(requireContext())) {
                                 OzaraUiUtils.showToast(requireContext(), "Set up App Lock PIN in Settings -> Privacy first")
                             } else {
@@ -301,8 +431,14 @@ class ChatsFragment : Fragment() {
                                 )
                             }
                         }
-                        3 -> dao.setArchived(thread.chatId, true)
                         4 -> {
+                            dao.setArchived(thread.chatId, !thread.isArchived)
+                            OzaraUiUtils.showToast(
+                                requireContext(),
+                                if (thread.isArchived) "Chat unarchived" else "Chat archived"
+                            )
+                        }
+                        5 -> {
                             dao.deleteMessagesForChat(thread.chatId)
                             dao.deleteThread(thread.chatId)
                             OzaraUiUtils.showToast(requireContext(), "Chat deleted")
@@ -314,6 +450,8 @@ class ChatsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        isAutoScrollActive = false
+        marqueeHandler.removeCallbacksAndMessages(null)
         railAnimator?.cancel()
         super.onDestroyView()
         _binding = null

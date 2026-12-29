@@ -3,9 +3,18 @@ package com.ozara.plus.activities
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.HapticFeedbackConstants
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -14,8 +23,12 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
+import androidx.recyclerview.widget.RecyclerView
 import com.example.R
 import com.example.databinding.ActivitySignupBinding
+import com.example.databinding.ItemXIntroSlideBinding
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
 import com.ozara.plus.auth.AccountManager
@@ -36,10 +49,93 @@ class SignupActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySignupBinding
     private var isSubmitting = false
     private var isCreateAccountMode = true
+    private var currentStep = Step.WELCOME
     private var selectedAvatarUri: Uri? = null
     private lateinit var selectedCountry: OzaraCountryConfig
     private var selectedLanguageCode: String = "en"
     private var revealedNumberFormatted: String = ""
+
+    private var currentIntroPage = 0
+    private var userInteractedWithIntro = false
+    private val introHandler = Handler(Looper.getMainLooper())
+    private val introAutoAdvance = object : Runnable {
+        override fun run() {
+            if (isFinishing || isDestroyed || currentStep != Step.WELCOME || userInteractedWithIntro) return
+            val next = (currentIntroPage + 1) % introSlides.size
+            binding.vpXIntro.smoothScrollToPosition(next)
+            updateIntroPageIndicator(next)
+            introHandler.postDelayed(this, INTRO_AUTO_ADVANCE_MS)
+        }
+    }
+
+    private data class XIntroSlide(
+        val badgeText: String,
+        val iconRes: Int,
+        val cardHeader: String,
+        val cardSub: String,
+        val liveTag: String,
+        val chipOne: String,
+        val chipTwo: String,
+        val accentHex: String,
+        val title: String,
+        val subtitle: String,
+        val footnote: String
+    )
+
+    private val introSlides = listOf(
+        XIntroSlide(
+            badgeText = "01 · CHATS, VIDEOS & APPS",
+            iconRes = R.drawable.ic_chat_24,
+            cardHeader = "Instant Chats & Sharing",
+            cardSub = "Direct Chats • Channels • Videos • APKs",
+            liveTag = "FAST",
+            chipOne = "HD Video & Apps",
+            chipTwo = "Create Channels",
+            accentHex = "#FF2A68FF",
+            title = "Message, share videos, apps, and channels.",
+            subtitle = "Private 1-on-1 chats, public channels, video sharing, and direct app (.apk) transfers — built purely for real people.",
+            footnote = "Zero AI bots · Red monochrome popups on every alert"
+        ),
+        XIntroSlide(
+            badgeText = "02 · GO LIVE (WEBRTC)",
+            iconRes = R.drawable.ic_videocam_24,
+            cardHeader = "OZARA+ Live Stage",
+            cardSub = "Real-Time Video • Live Chat • Hearts",
+            liveTag = "● LIVE",
+            chipOne = "Live Comments",
+            chipTwo = "Heart Bursts ♥",
+            accentHex = "#FFE53935",
+            title = "Go Live in one tap and interact in real time.",
+            subtitle = "Broadcast crystal-clear WebRTC video straight from your camera while friends watch, send reactions, and chat live.",
+            footnote = "Instant popup alerts whenever a friend goes live"
+        ),
+        XIntroSlide(
+            badgeText = "03 · VOICE & VIDEO CALLS",
+            iconRes = R.drawable.ic_call_24,
+            cardHeader = "HD WebRTC Calling",
+            cardSub = "1-Tap Answer • Lockscreen Ringing",
+            liveTag = "HD CALL",
+            chipOne = "Instant Answer",
+            chipTwo = "Red Ring Alerts",
+            accentHex = "#FF25D366",
+            title = "Crystal-clear calls that answer immediately.",
+            subtitle = "Ring and answer right from notifications or lockscreen with clean WebRTC audio, video toggle, and speaker controls.",
+            footnote = "Virtual OZARA+ Number · Reliable call signaling"
+        ),
+        XIntroSlide(
+            badgeText = "04 · SCROLLING STATUS",
+            iconRes = R.drawable.ic_tv_24,
+            cardHeader = "All-Status Carousel",
+            cardSub = "Auto-Scroll Left • 24h Updates • Music",
+            liveTag = "24H",
+            chipOne = "Live Status Rail",
+            chipTwo = "Local Backup",
+            accentHex = "#FFD32F2F",
+            title = "Watch every active status flow seamlessly.",
+            subtitle = "Every friend's status update stays visible across the smooth scrolling rail with music clips and red alert notifications.",
+            footnote = "100% Human Network · Permanent on-device history"
+        )
+    )
 
     private val pickAvatarLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -65,15 +161,25 @@ class SignupActivity : AppCompatActivity() {
                     res.onSuccess { acc ->
                         onAccountAuthenticated(acc)
                     }.onFailure { err ->
-                        OzaraUiUtils.showToast(this@SignupActivity, err.message ?: "Google Sign-In failed")
+                        showGoogleAuthIssueDialog(err.message ?: "Google Sign-In failed. Please use Email instead.")
                     }
                 }
             } else {
                 setWelcomeGoogleLoading(false)
             }
+        } catch (e: ApiException) {
+            setWelcomeGoogleLoading(false)
+            if (e.statusCode == 12501) {
+                showGoogleCancelledDialog(e.localizedMessage)
+            } else {
+                showGoogleAuthIssueDialog(AccountManager.mapGoogleSignInError(e.statusCode, e.localizedMessage))
+            }
         } catch (e: Exception) {
             setWelcomeGoogleLoading(false)
-            OzaraUiUtils.showToast(this, "Google Sign-In cancelled (${e.localizedMessage ?: "error"})")
+            showGoogleAuthIssueDialog(
+                e.localizedMessage?.takeIf { it.isNotBlank() }
+                    ?: "Google Sign-In failed. Try again or use Create account."
+            )
         }
     }
 
@@ -92,25 +198,22 @@ class SignupActivity : AppCompatActivity() {
         binding = ActivitySignupBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when (currentStep) {
+                    Step.EMAIL_AUTH, Step.CREATE_PROFILE -> {
+                        if (addingExtraAccount) finish() else showStep(Step.WELCOME, animate = true)
+                    }
+                    else -> finish()
+                }
+            }
+        })
+
         selectedCountry = OzaraNumberManager.detectCountryByLocale(this)
         updateCountryUi()
         updateLanguageChips("en")
-
-        val welcomeBrand = android.text.SpannableString("OZARA+").apply {
-            setSpan(
-                android.text.style.ForegroundColorSpan(ContextCompat.getColor(this@SignupActivity, R.color.ozara_white)),
-                0,
-                5,
-                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-            setSpan(
-                android.text.style.ForegroundColorSpan(ContextCompat.getColor(this@SignupActivity, R.color.ozara_purple_accent)),
-                5,
-                6,
-                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
-        binding.tvWelcomeBrand.text = welcomeBrand
+        setupXIntroCarousel()
+        styleWelcomeLinks()
 
         if (!addingExtraAccount && signedIn && !profileDone) {
             lifecycleScope.launch {
@@ -122,13 +225,33 @@ class SignupActivity : AppCompatActivity() {
             }
         } else {
             showStep(Step.WELCOME, animate = true)
+            introHandler.postDelayed(introAutoAdvance, INTRO_AUTO_ADVANCE_MS)
         }
 
-        // Step 1: Welcome actions
+        // Step 1: X-style Intro + Welcome actions
+        binding.btnIntroNext.setOnClickListener {
+            userInteractedWithIntro = true
+            introHandler.removeCallbacks(introAutoAdvance)
+            if (currentIntroPage < introSlides.lastIndex) {
+                val next = currentIntroPage + 1
+                binding.vpXIntro.smoothScrollToPosition(next)
+                updateIntroPageIndicator(next)
+            } else {
+                updateEmailModeChips(createMode = true)
+                showStep(Step.EMAIL_AUTH, animate = true)
+                binding.etEmailInput.requestFocus()
+            }
+        }
         binding.btnWelcomeGoogle.applyOzaraTapAnim(tooltipLabel = getString(R.string.continue_with_google)) {
             startGoogleSignIn()
         }
-        binding.btnWelcomeEmail.applyOzaraTapAnim(tooltipLabel = getString(R.string.continue_with_email)) {
+        binding.btnWelcomeEmail.applyOzaraTapAnim(tooltipLabel = "Create account") {
+            updateEmailModeChips(createMode = true)
+            showStep(Step.EMAIL_AUTH, animate = true)
+            binding.etEmailInput.requestFocus()
+        }
+        binding.btnWelcomeLogIn.setOnClickListener {
+            updateEmailModeChips(createMode = false)
             showStep(Step.EMAIL_AUTH, animate = true)
             binding.etEmailInput.requestFocus()
         }
@@ -137,7 +260,8 @@ class SignupActivity : AppCompatActivity() {
                 .setTitle("OZARA+ Terms & Privacy")
                 .setMessage(
                     "• 100% Human Chat — zero AI bots or tracking.\n" +
-                        "• Your OZARA+ Virtual Phone Number works inside OZARA+ for chats, calls, and adding friends.\n" +
+                        "• Messages are kept safely on your phone with optional encrypted relay sync.\n" +
+                        "• Your OZARA+ Virtual Number works inside OZARA+ for chats, calls, and adding friends.\n" +
                         "• Only selected photos/videos are accessed via Android Photo Picker."
                 )
                 .setPositiveButton("Got it", null)
@@ -202,41 +326,208 @@ class SignupActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupXIntroCarousel() {
+        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.vpXIntro.layoutManager = layoutManager
+        binding.vpXIntro.adapter = XIntroPagerAdapter(introSlides)
+        val snapHelper = PagerSnapHelper()
+        snapHelper.attachToRecyclerView(binding.vpXIntro)
+
+        binding.vpXIntro.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    userInteractedWithIntro = true
+                    introHandler.removeCallbacks(introAutoAdvance)
+                }
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val snappedView = snapHelper.findSnapView(layoutManager) ?: return
+                    val pos = layoutManager.getPosition(snappedView).coerceIn(0, introSlides.lastIndex)
+                    updateIntroPageIndicator(pos)
+                }
+            }
+        })
+        updateIntroPageIndicator(0)
+    }
+
+    private fun updateIntroPageIndicator(page: Int) {
+        currentIntroPage = page
+        val dots = listOf(binding.introDot0, binding.introDot1, binding.introDot2, binding.introDot3)
+        val density = resources.displayMetrics.density
+        dots.forEachIndexed { idx, dot ->
+            val active = idx == page
+            val lp = dot.layoutParams
+            lp.width = ((if (active) 22f else 6f) * density).toInt()
+            dot.layoutParams = lp
+            dot.setBackgroundResource(if (active) R.drawable.bg_white_button_28 else R.drawable.bg_x_card_20)
+        }
+        binding.btnIntroNext.text = if (page < introSlides.lastIndex) {
+            "${page + 1} / ${introSlides.size}  →"
+        } else {
+            "Start  →"
+        }
+    }
+
+    private fun styleWelcomeLinks() {
+        val xBlue = ContextCompat.getColor(this, R.color.ozara_x_blue)
+        val termsRaw = "By signing up, you agree to the Terms of Service and Privacy Policy."
+        binding.tvWelcomeTerms.text = SpannableString(termsRaw).apply {
+            listOf("Terms of Service", "Privacy Policy").forEach { token ->
+                val start = termsRaw.indexOf(token)
+                if (start >= 0) {
+                    setSpan(ForegroundColorSpan(xBlue), start, start + token.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+        }
+
+        val loginRaw = "Have an account already? Log in"
+        binding.btnWelcomeLogIn.text = SpannableString(loginRaw).apply {
+            val start = loginRaw.indexOf("Log in")
+            if (start >= 0) {
+                setSpan(ForegroundColorSpan(xBlue), start, loginRaw.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, loginRaw.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+    }
+
+    private inner class XIntroPagerAdapter(
+        private val items: List<XIntroSlide>
+    ) : RecyclerView.Adapter<XIntroPagerAdapter.SlideVH>() {
+
+        inner class SlideVH(val slideBinding: ItemXIntroSlideBinding) :
+            RecyclerView.ViewHolder(slideBinding.root)
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SlideVH {
+            val slideBinding = ItemXIntroSlideBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
+            return SlideVH(slideBinding)
+        }
+
+        override fun onBindViewHolder(holder: SlideVH, position: Int) {
+            val item = items[position]
+            val sb = holder.slideBinding
+            val accent = android.graphics.Color.parseColor(item.accentHex)
+            sb.imgIntroBadgeIcon.setImageResource(item.iconRes)
+            sb.imgIntroHeroIcon.setImageResource(item.iconRes)
+            sb.introHeroIconBg.backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            sb.tvIntroCardHeader.text = item.cardHeader
+            sb.tvIntroCardSub.text = item.cardSub
+            sb.tvIntroLiveTag.text = item.liveTag
+            sb.tvIntroChipOne.text = item.chipOne
+            sb.tvIntroChipTwo.text = item.chipTwo
+            sb.tvIntroBadgeLabel.text = item.badgeText
+            sb.tvIntroTitle.text = item.title
+            sb.tvIntroSubtitle.text = item.subtitle
+            sb.tvIntroFootnote.text = item.footnote
+        }
+
+        override fun getItemCount(): Int = items.size
+    }
+
     private fun startGoogleSignIn() {
         if (isSubmitting) return
+        if (!AccountManager.hasInternetConnection(this)) {
+            showGoogleAuthIssueDialog(AccountManager.mapGoogleSignInError(7))
+            return
+        }
         lifecycleScope.launch {
             setWelcomeGoogleLoading(true)
             val credResult = AccountManager.signInWithCredentialManager(this@SignupActivity, silentOnly = false)
             if (credResult.isSuccess) {
                 setWelcomeGoogleLoading(false)
                 credResult.getOrNull()?.let { onAccountAuthenticated(it) }
-            } else {
+                return@launch
+            }
+            val err = credResult.exceptionOrNull()
+            if (err is androidx.credentials.exceptions.GetCredentialCancellationException) {
+                setWelcomeGoogleLoading(false)
+                showGoogleCancelledDialog(err.errorMessage?.toString() ?: err.localizedMessage)
+                return@launch
+            }
+            val msg = err?.message.orEmpty()
+            if (msg.contains("Network error (7)", ignoreCase = true) ||
+                msg.contains("couldn't reach Google", ignoreCase = true)
+            ) {
+                setWelcomeGoogleLoading(false)
+                showGoogleAuthIssueDialog(msg)
+                return@launch
+            }
+            try {
                 legacyGoogleLauncher.launch(AccountManager.buildGoogleSignInIntent(this@SignupActivity))
+            } catch (e: Exception) {
+                setWelcomeGoogleLoading(false)
+                showGoogleAuthIssueDialog(
+                    e.localizedMessage?.takeIf { it.isNotBlank() }
+                        ?: "Google Sign-In is unavailable on this device. Please use Create account."
+                )
             }
         }
+    }
+
+    private fun showGoogleCancelledDialog(detail: String?) {
+        if (isFinishing || isDestroyed) return
+        val detailLine = detail?.trim()?.takeIf { it.isNotBlank() }?.let { "\n\nGoogle response: $it" }.orEmpty()
+        AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
+            .setTitle("Google Sign-In Cancelled")
+            .setMessage(
+                "If you didn't close the picker, Google may be blocking other accounts because the app's OAuth consent screen is still in Testing mode." +
+                    "\n\nYou can sign up right now using Email, or publish the OAuth consent screen to Production in Google Cloud Console.$detailLine"
+            )
+            .setPositiveButton("Use Email") { _, _ ->
+                updateEmailModeChips(createMode = true)
+                showStep(Step.EMAIL_AUTH, animate = true)
+                binding.etEmailInput.requestFocus()
+            }
+            .setNeutralButton("Retry") { _, _ ->
+                startGoogleSignIn()
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun showGoogleAuthIssueDialog(message: String) {
+        if (isFinishing || isDestroyed) return
+        AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
+            .setTitle("Google Sign-In Issue")
+            .setMessage(message)
+            .setPositiveButton("Use Email") { _, _ ->
+                updateEmailModeChips(createMode = true)
+                showStep(Step.EMAIL_AUTH, animate = true)
+                binding.etEmailInput.requestFocus()
+            }
+            .setNeutralButton("Retry") { _, _ ->
+                startGoogleSignIn()
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun updateEmailModeChips(createMode: Boolean) {
         isCreateAccountMode = createMode
         binding.tvEmailError.visibility = View.GONE
+
+        val black = ContextCompat.getColor(this, R.color.ozara_black)
+        val white = ContextCompat.getColor(this, R.color.ozara_white)
+        val muted = ContextCompat.getColor(this, R.color.ozara_x_muted)
+
         binding.chipAuthSignUp.setBackgroundResource(
-            if (createMode) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_16
+            if (createMode) R.drawable.bg_x_chip_selected else R.drawable.bg_x_chip_unselected
         )
-        binding.chipAuthSignUp.setTextColor(
-            ContextCompat.getColor(this, if (createMode) R.color.ozara_white else R.color.ozara_text_grey)
-        )
+        binding.chipAuthSignUp.setTextColor(if (createMode) black else muted)
         binding.chipAuthSignUp.setTypeface(null, if (createMode) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
 
         binding.chipAuthSignIn.setBackgroundResource(
-            if (!createMode) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_16
+            if (!createMode) R.drawable.bg_x_chip_selected else R.drawable.bg_x_chip_unselected
         )
-        binding.chipAuthSignIn.setTextColor(
-            ContextCompat.getColor(this, if (!createMode) R.color.ozara_white else R.color.ozara_text_grey)
-        )
+        binding.chipAuthSignIn.setTextColor(if (!createMode) black else muted)
         binding.chipAuthSignIn.setTypeface(null, if (!createMode) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
 
+        binding.tvEmailHeadline.text = if (createMode) "Create your account" else "Sign in to OZARA+"
         binding.tvEmailContinueLabel.text = if (createMode) "Create Account" else "Sign In"
         binding.tvForgotPassword.visibility = if (createMode) View.GONE else View.VISIBLE
+        if (!createMode) white // keep color ref clean
     }
 
     private fun submitEmailOrUsername() {
@@ -319,16 +610,65 @@ class SignupActivity : AppCompatActivity() {
     }
 
     private fun showCountryPickerDialog() {
-        val list = OzaraNumberManager.supportedCountries
-        val labels = list.map { "${it.flagEmoji}  ${it.countryName} (${it.dialCode})" }.toTypedArray()
-        AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
-            .setTitle("Select Country")
-            .setItems(labels) { _, which ->
-                selectedCountry = list[which]
-                updateCountryUi()
-            }
+        val allList = OzaraNumberManager.allCountries
+        var filtered = allList
+        val density = resources.displayMetrics.density
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (16 * density).toInt()
+            setPadding(pad, (12 * density).toInt(), pad, 0)
+        }
+        val searchBox = android.widget.EditText(this).apply {
+            hint = "Search country, ISO or dial code..."
+            setTextColor(ContextCompat.getColor(context, R.color.ozara_white))
+            setHintTextColor(ContextCompat.getColor(context, R.color.ozara_white_60))
+            setSingleLine(true)
+            minimumHeight = (48 * density).toInt()
+        }
+        val listView = android.widget.ListView(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                (360 * density).toInt()
+            )
+        }
+        val adapter = android.widget.ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            filtered.map { "${it.flagEmoji}  ${it.countryName} (${it.dialCode})" }.toMutableList()
+        )
+        listView.adapter = adapter
+        container.addView(searchBox)
+        container.addView(listView)
+
+        val dialog = AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
+            .setTitle("Select Country (${allList.size})")
+            .setView(container)
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+
+        searchBox.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val q = s?.toString().orEmpty().trim().lowercase()
+                filtered = if (q.isBlank()) allList else allList.filter {
+                    it.countryName.lowercase().contains(q) ||
+                        it.countryCode.lowercase().contains(q) ||
+                        it.dialCode.lowercase().contains(q)
+                }
+                adapter.clear()
+                adapter.addAll(filtered.map { "${it.flagEmoji}  ${it.countryName} (${it.dialCode})" })
+                adapter.notifyDataSetChanged()
+            }
+        })
+        listView.setOnItemClickListener { _, _, position, _ ->
+            filtered.getOrNull(position)?.let { chosen ->
+                selectedCountry = chosen
+                updateCountryUi()
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     private fun updateCountryUi() {
@@ -338,6 +678,8 @@ class SignupActivity : AppCompatActivity() {
 
     private fun updateLanguageChips(code: String) {
         selectedLanguageCode = code
+        val black = ContextCompat.getColor(this, R.color.ozara_black)
+        val muted = ContextCompat.getColor(this, R.color.ozara_x_muted)
         val mapping = listOf(
             "en" to binding.chipLangEn,
             "lg" to binding.chipLangLg,
@@ -345,13 +687,8 @@ class SignupActivity : AppCompatActivity() {
         )
         mapping.forEach { (tag, chip) ->
             val active = tag == code
-            chip.setBackgroundResource(if (active) R.drawable.bg_blue_button_20 else R.drawable.bg_dark_card_16)
-            chip.setTextColor(
-                ContextCompat.getColor(
-                    this,
-                    if (active) R.color.ozara_white else R.color.ozara_text_grey
-                )
-            )
+            chip.setBackgroundResource(if (active) R.drawable.bg_x_chip_selected else R.drawable.bg_x_chip_unselected)
+            chip.setTextColor(if (active) black else muted)
             chip.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         }
     }
@@ -391,14 +728,14 @@ class SignupActivity : AppCompatActivity() {
                 revealedNumberFormatted = updated.ozaraNumberFormatted
                 binding.tvRevealedNumber.text = updated.ozaraNumberFormatted
                 showStep(Step.NUMBER_REVEAL, animate = true)
-                binding.numberRevealCard.scaleX = 0.88f
-                binding.numberRevealCard.scaleY = 0.88f
+                binding.numberRevealCard.scaleX = 0.92f
+                binding.numberRevealCard.scaleY = 0.92f
                 binding.numberRevealCard.alpha = 0f
                 binding.numberRevealCard.animate()
                     .scaleX(1f)
                     .scaleY(1f)
                     .alpha(1f)
-                    .setDuration(280L)
+                    .setDuration(260L)
                     .start()
                 binding.confettiView.burst()
                 OzaraSoundManager.playUnlock(this@SignupActivity)
@@ -419,6 +756,10 @@ class SignupActivity : AppCompatActivity() {
     }
 
     private fun showStep(step: Step, animate: Boolean) {
+        currentStep = step
+        if (step != Step.WELCOME) {
+            introHandler.removeCallbacks(introAutoAdvance)
+        }
         val views = mapOf(
             Step.WELCOME to binding.welcomeStepContainer,
             Step.EMAIL_AUTH to binding.emailAuthContainer,
@@ -430,7 +771,7 @@ class SignupActivity : AppCompatActivity() {
                 view.visibility = View.VISIBLE
                 if (animate) {
                     view.alpha = 0f
-                    view.animate().alpha(1f).setDuration(220L).start()
+                    view.animate().alpha(1f).setDuration(200L).start()
                 } else {
                     view.alpha = 1f
                 }
@@ -468,7 +809,13 @@ class SignupActivity : AppCompatActivity() {
         finish()
     }
 
+    override fun onDestroy() {
+        introHandler.removeCallbacks(introAutoAdvance)
+        super.onDestroy()
+    }
+
     companion object {
         const val EXTRA_ADD_ACCOUNT = "extra_add_account"
+        private const val INTRO_AUTO_ADVANCE_MS = 4200L
     }
 }

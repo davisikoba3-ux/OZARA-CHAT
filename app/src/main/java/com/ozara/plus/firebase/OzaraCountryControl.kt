@@ -41,6 +41,9 @@ object OzaraCountryControl {
     private val _allCountryModes = MutableStateFlow<Map<String, CountryAccessMode>>(emptyMap())
     val allCountryModes: StateFlow<Map<String, CountryAccessMode>> = _allCountryModes.asStateFlow()
 
+    private val _allCountryMessages = MutableStateFlow<Map<String, String>>(emptyMap())
+    val allCountryMessages: StateFlow<Map<String, String>> = _allCountryMessages.asStateFlow()
+
     suspend fun refreshForCountry(context: Context, countryCode: String): CountryAccessStatus =
         withContext(Dispatchers.IO) {
             val iso = countryCode.trim().uppercase(Locale.ROOT).ifBlank { "UG" }
@@ -57,6 +60,7 @@ object OzaraCountryControl {
                     val allowed = CountryAccessStatus(iso, CountryAccessMode.ALLOW, "")
                     _statusFlow.value = allowed
                     _allCountryModes.value = emptyMap()
+                    _allCountryMessages.value = emptyMap()
                     return@withContext allowed
                 }
                 val parsedMap = mutableMapOf<String, CountryAccessMode>()
@@ -85,8 +89,18 @@ object OzaraCountryControl {
                 }
                 _allCountryModes.value = parsedMap
 
+                val parsedMsgs = mutableMapOf<String, String>()
+                val rawMsgs = snap.get("countryMessages") as? Map<*, *>
+                rawMsgs?.forEach { (k, v) ->
+                    val code = k?.toString()?.uppercase(Locale.ROOT).orEmpty()
+                    val m = v?.toString()?.trim().orEmpty()
+                    if (code.isNotBlank() && m.isNotBlank()) parsedMsgs[code] = m
+                }
+                _allCountryMessages.value = parsedMsgs
+
                 val resolvedMode = parsedMap[iso] ?: CountryAccessMode.ALLOW
-                val customMsg = snap.getString("cutOffMessage").orEmpty()
+                val perCountryMsg = parsedMsgs[iso].orEmpty()
+                val customMsg = perCountryMsg.ifBlank { snap.getString("cutOffMessage").orEmpty() }
                 val msg = when (resolvedMode) {
                     CountryAccessMode.BLOCK -> customMsg.ifBlank {
                         "OZARA+ is currently suspended in $iso by administrator country control."
@@ -126,15 +140,27 @@ object OzaraCountryControl {
                 val code = k?.toString()?.uppercase(Locale.ROOT).orEmpty()
                 if (code.isNotBlank() && v != null) currentMap[code] = v.toString().uppercase(Locale.ROOT)
             }
+            val currentMsgs = mutableMapOf<String, String>()
+            val existingMsgs = snap.get("countryMessages") as? Map<*, *>
+            existingMsgs?.forEach { (k, v) ->
+                val code = k?.toString()?.uppercase(Locale.ROOT).orEmpty()
+                val m = v?.toString()?.trim().orEmpty()
+                if (code.isNotBlank() && m.isNotBlank()) currentMsgs[code] = m
+            }
             if (mode == CountryAccessMode.ALLOW) {
                 currentMap.remove(iso)
+                currentMsgs.remove(iso)
             } else {
                 currentMap[iso] = mode.name
+                if (cutOffMessage.isNotBlank()) {
+                    currentMsgs[iso] = cutOffMessage.trim()
+                }
             }
             val blocked = currentMap.filterValues { it == "BLOCK" }.keys.toList()
             val readOnly = currentMap.filterValues { it == "READ_ONLY" }.keys.toList()
             val payload = hashMapOf<String, Any>(
                 "statuses" to currentMap,
+                "countryMessages" to currentMsgs,
                 "blockedCountries" to blocked,
                 "readOnlyCountries" to readOnly,
                 "updatedBy" to user.uid,
@@ -144,6 +170,31 @@ object OzaraCountryControl {
                 payload["cutOffMessage"] = cutOffMessage.trim()
             }
             docRef.set(payload).await()
+            refreshForCountry(context, _statusFlow.value.countryCode)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            OzaraFirebase.handleFirestoreError(e, OperationType.WRITE, "appConfig/countryControl")
+            Result.failure(e)
+        }
+    }
+
+    suspend fun allowAllCountries(context: Context): Result<Unit> = withContext(Dispatchers.IO) {
+        val user = Firebase.auth.currentUser
+            ?: return@withContext Result.failure(IllegalStateException("Not signed in"))
+        val db = OzaraFirebase.firestore(context)
+        try {
+            val payload = hashMapOf<String, Any>(
+                "statuses" to emptyMap<String, String>(),
+                "countryMessages" to emptyMap<String, String>(),
+                "blockedCountries" to emptyList<String>(),
+                "readOnlyCountries" to emptyList<String>(),
+                "cutOffMessage" to "",
+                "updatedBy" to user.uid,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("appConfig").document("countryControl").set(payload).await()
             refreshForCountry(context, _statusFlow.value.countryCode)
             Result.success(Unit)
         } catch (e: CancellationException) {

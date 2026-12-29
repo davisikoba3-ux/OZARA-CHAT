@@ -101,6 +101,7 @@ class OzaraNotificationActionReceiver : BroadcastReceiver() {
                                 durationSec = 0
                             )
                         }
+                        OzaraNotificationManager.stopVibration(context)
                         OzaraNotificationManager.cancelNotification(context, notifId)
                     }
                 }

@@ -310,6 +310,287 @@ internal object AdminContentPanels {
         }
     }
 
+    fun renderAllCountriesPanel(
+        activity: AdminStudioActivity,
+        container: LinearLayout,
+        snapshot: AdminDashboardSnapshot,
+        scope: LifecycleCoroutineScope,
+        onRefresh: () -> Unit
+    ) {
+        val allCountries = OzaraNumberManager.allCountries
+        val usersByIso = snapshot.users.groupBy { it.countryCode.trim().uppercase(Locale.ROOT) }
+        val modes = snapshot.countryModes
+        val messages = OzaraCountryControl.allCountryMessages.value
+
+        container.addView(AdminUiKit.sectionHeader(
+            activity,
+            "All Countries & Access (${allCountries.size})",
+            "Inspect registered users per country, allow/restrict access, set custom notices, or broadcast."
+        ))
+
+        val blockedCount = modes.count { it.value == CountryAccessMode.BLOCK }
+        val readOnlyCount = modes.count { it.value == CountryAccessMode.READ_ONLY }
+        val allowedCount = (allCountries.size - blockedCount - readOnlyCount).coerceAtLeast(0)
+        val activeCountryCount = usersByIso.keys.count { it.isNotBlank() && (usersByIso[it]?.isNotEmpty() == true) }
+
+        val summaryCard = AdminUiKit.whiteCard(activity, 14)
+        summaryCard.addView(TextView(activity).apply {
+            text = "Total: ${allCountries.size} • Allowed: $allowedCount • Read-Only: $readOnlyCount • Blocked: $blockedCount\n" +
+                "Active Countries with Users: $activeCountryCount (${snapshot.users.size} total accounts)"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#111827"))
+            setPadding(0, 0, 0, AdminUiKit.dp(activity, 10))
+        })
+        if (blockedCount + readOnlyCount > 0) {
+            summaryCard.addView(AdminUiKit.greenButton(activity, "Allow All Countries (Reset Restrictions)") {
+                AlertDialog.Builder(activity)
+                    .setTitle("Reset All Country Restrictions?")
+                    .setMessage("This will set all ${allCountries.size} countries back to ALLOW and clear restriction notices.")
+                    .setPositiveButton("Allow All") { _, _ ->
+                        scope.launch {
+                            val res = OzaraCountryControl.allowAllCountries(activity)
+                            OzaraUiUtils.showToast(activity, if (res.isSuccess) "All countries set to ALLOW" else "Failed to reset")
+                            if (res.isSuccess) onRefresh()
+                        }
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            })
+        }
+        container.addView(summaryCard)
+
+        var selectedFilter = "ALL"
+        var currentQuery = ""
+        var showAllUnfiltered = false
+
+        val filterScroll = android.widget.HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = AdminUiKit.dp(activity, 10) }
+        }
+        val filterRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+        filterScroll.addView(filterRow)
+        container.addView(filterScroll)
+
+        val search = AdminUiKit.lightInput(activity, "Search country name, ISO (UG), or dial (+256)...")
+        container.addView(search)
+
+        val listHolder = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        container.addView(listHolder)
+
+        lateinit var rebuildList: () -> Unit
+
+        fun rebuildFilterChips() {
+            filterRow.removeAllViews()
+            val filters = listOf(
+                "ALL" to "All (${allCountries.size})",
+                "HAS_USERS" to "Has Users ($activeCountryCount)",
+                "ALLOWED" to "Allowed ($allowedCount)",
+                "READ_ONLY" to "Read-Only ($readOnlyCount)",
+                "BLOCKED" to "Blocked ($blockedCount)"
+            )
+            filters.forEach { (key, label) ->
+                val isSelected = selectedFilter == key
+                filterRow.addView(AdminUiKit.chipButton(
+                    activity,
+                    label = label,
+                    bgHex = if (isSelected) "#111827" else "#F3F4F6",
+                    textHex = if (isSelected) "#FFFFFF" else "#374151",
+                    strokeHex = if (isSelected) null else "#D1D5DB"
+                ) {
+                    selectedFilter = key
+                    showAllUnfiltered = false
+                    rebuildFilterChips()
+                    rebuildList()
+                })
+            }
+        }
+
+        rebuildList = {
+            listHolder.removeAllViews()
+            val q = currentQuery.trim().lowercase(Locale.ROOT)
+            val filtered = allCountries.filter { c ->
+                val iso = c.countryCode.uppercase(Locale.ROOT)
+                val mode = modes[iso] ?: CountryAccessMode.ALLOW
+                val userCount = usersByIso[iso]?.size ?: 0
+                val filterMatch = when (selectedFilter) {
+                    "HAS_USERS" -> userCount > 0
+                    "ALLOWED" -> mode == CountryAccessMode.ALLOW
+                    "READ_ONLY" -> mode == CountryAccessMode.READ_ONLY
+                    "BLOCKED" -> mode == CountryAccessMode.BLOCK
+                    else -> true
+                }
+                val searchMatch = q.isBlank() ||
+                    c.countryName.lowercase(Locale.ROOT).contains(q) ||
+                    c.countryCode.lowercase(Locale.ROOT).contains(q) ||
+                    c.dialCode.lowercase(Locale.ROOT).contains(q)
+                filterMatch && searchMatch
+            }
+
+            if (filtered.isEmpty()) {
+                listHolder.addView(AdminPanelRenderers.emptyCard(activity, "No countries matched this filter."))
+            } else {
+                val limit = if (q.isNotBlank() || showAllUnfiltered || selectedFilter != "ALL") filtered.size else 60
+                val visible = filtered.take(limit)
+                visible.forEach { c ->
+                    val iso = c.countryCode.uppercase(Locale.ROOT)
+                    val mode = modes[iso] ?: CountryAccessMode.ALLOW
+                    val userCount = usersByIso[iso]?.size ?: 0
+                    val customMsg = messages[iso].orEmpty()
+
+                    val card = AdminUiKit.whiteCard(activity, 14)
+                    val topRow = LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                    val infoCol = LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    }
+                    infoCol.addView(TextView(activity).apply {
+                        text = "${c.flagEmoji} ${c.countryName} ($iso)"
+                        textSize = 15f
+                        setTypeface(null, Typeface.BOLD)
+                        setTextColor(Color.parseColor("#111827"))
+                    })
+                    infoCol.addView(TextView(activity).apply {
+                        text = "${c.dialCode} • $userCount user(s)"
+                        textSize = 12f
+                        setTextColor(Color.parseColor("#6B7280"))
+                        setPadding(0, AdminUiKit.dp(activity, 2), 0, 0)
+                    })
+                    val statusBadge = TextView(activity).apply {
+                        text = when (mode) {
+                            CountryAccessMode.ALLOW -> "ALLOW"
+                            CountryAccessMode.READ_ONLY -> "READ-ONLY"
+                            CountryAccessMode.BLOCK -> "BLOCKED"
+                        }
+                        textSize = 11f
+                        setTypeface(null, Typeface.BOLD)
+                        setTextColor(Color.parseColor(when (mode) {
+                            CountryAccessMode.ALLOW -> "#065F46"
+                            CountryAccessMode.READ_ONLY -> "#92400E"
+                            CountryAccessMode.BLOCK -> "#B91C1C"
+                        }))
+                        setPadding(AdminUiKit.dp(activity, 10), AdminUiKit.dp(activity, 4), AdminUiKit.dp(activity, 10), AdminUiKit.dp(activity, 4))
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            cornerRadius = AdminUiKit.dp(activity, 8).toFloat()
+                            setColor(Color.parseColor(when (mode) {
+                                CountryAccessMode.ALLOW -> "#D1FAE5"
+                                CountryAccessMode.READ_ONLY -> "#FEF3C7"
+                                CountryAccessMode.BLOCK -> "#FEE2E2"
+                            }))
+                        }
+                    }
+                    topRow.addView(infoCol)
+                    topRow.addView(statusBadge)
+                    card.addView(topRow)
+
+                    if (customMsg.isNotBlank()) {
+                        card.addView(TextView(activity).apply {
+                            text = "Notice: $customMsg"
+                            textSize = 12f
+                            setTextColor(Color.parseColor("#92400E"))
+                            setPadding(0, AdminUiKit.dp(activity, 6), 0, 0)
+                        })
+                    }
+
+                    val actionsScroll = android.widget.HorizontalScrollView(activity).apply {
+                        isHorizontalScrollBarEnabled = false
+                        setPadding(0, AdminUiKit.dp(activity, 10), 0, 0)
+                    }
+                    val actionsRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+                    actionsRow.addView(AdminUiKit.chipButton(
+                        activity, "Allow",
+                        bgHex = if (mode == CountryAccessMode.ALLOW) "#25D366" else "#D1FAE5",
+                        textHex = if (mode == CountryAccessMode.ALLOW) "#FFFFFF" else "#065F46"
+                    ) {
+                        scope.launch {
+                            OzaraCountryControl.setCountryMode(activity, iso, CountryAccessMode.ALLOW)
+                            OzaraUiUtils.showToast(activity, "$iso set to ALLOW")
+                            onRefresh()
+                        }
+                    })
+                    actionsRow.addView(AdminUiKit.chipButton(
+                        activity, "Read-Only",
+                        bgHex = if (mode == CountryAccessMode.READ_ONLY) "#D97706" else "#FEF3C7",
+                        textHex = if (mode == CountryAccessMode.READ_ONLY) "#FFFFFF" else "#92400E"
+                    ) {
+                        scope.launch {
+                            OzaraCountryControl.setCountryMode(activity, iso, CountryAccessMode.READ_ONLY, customMsg)
+                            OzaraUiUtils.showToast(activity, "$iso set to READ-ONLY")
+                            onRefresh()
+                        }
+                    })
+                    actionsRow.addView(AdminUiKit.chipButton(
+                        activity, "Block",
+                        bgHex = if (mode == CountryAccessMode.BLOCK) "#DC2626" else "#FEE2E2",
+                        textHex = if (mode == CountryAccessMode.BLOCK) "#FFFFFF" else "#B91C1C"
+                    ) {
+                        scope.launch {
+                            OzaraCountryControl.setCountryMode(activity, iso, CountryAccessMode.BLOCK, customMsg)
+                            OzaraUiUtils.showToast(activity, "$iso BLOCKED")
+                            onRefresh()
+                        }
+                    })
+                    actionsRow.addView(AdminUiKit.chipButton(activity, "Set Notice", "#F3F4F6", "#111827", "#D1D5DB") {
+                        val targetMode = if (mode == CountryAccessMode.ALLOW) CountryAccessMode.READ_ONLY else mode
+                        AdminUiKit.showInputDialog(
+                            activity,
+                            "Notice for ${c.countryName} (${targetMode.name})",
+                            "Restriction notice shown to users in $iso...",
+                            customMsg,
+                            "Save Notice"
+                        ) { noteText ->
+                            scope.launch {
+                                OzaraCountryControl.setCountryMode(activity, iso, targetMode, noteText)
+                                OzaraUiUtils.showToast(activity, "Saved notice for $iso (${targetMode.name})")
+                                onRefresh()
+                            }
+                        }
+                    })
+                    actionsRow.addView(AdminUiKit.chipButton(activity, "Broadcast", "#EFF6FF", "#1D4ED8", "#BFDBFE") {
+                        AdminUiKit.showInputDialog(
+                            activity,
+                            "Broadcast to ${c.countryName} ($iso)",
+                            "Push message to users in $iso...",
+                            "",
+                            "Send Push"
+                        ) { body ->
+                            if (body.isNotBlank()) {
+                                scope.launch {
+                                    val ok = publishAnnouncement(activity, iso, body)
+                                    OzaraUiUtils.showToast(activity, if (ok) "Push sent to $iso" else "Broadcast failed")
+                                    if (ok) onRefresh()
+                                }
+                            }
+                        }
+                    })
+                    actionsScroll.addView(actionsRow)
+                    card.addView(actionsScroll)
+                    listHolder.addView(card)
+                }
+
+                if (visible.size < filtered.size) {
+                    listHolder.addView(AdminUiKit.greenButton(activity, "Show All ${filtered.size} Countries") {
+                        showAllUnfiltered = true
+                        rebuildList()
+                    })
+                }
+            }
+        }
+
+        rebuildFilterChips()
+        rebuildList()
+        search.addTextChangedListener(AdminPanelRenderers.afterWatcher { q ->
+            currentQuery = q
+            rebuildList()
+        })
+    }
+
     fun renderBroadcastAndCountryPanel(
         activity: AdminStudioActivity,
         container: LinearLayout,

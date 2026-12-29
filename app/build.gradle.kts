@@ -13,8 +13,8 @@ android {
     applicationId = "com.aistudio.mobichat.vkqzmt"
     minSdk = 24
     targetSdk = 36
-    versionCode = 32
-    versionName = "14.13"
+    versionCode = 38
+    versionName = "14.19"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     ndk {
@@ -135,7 +135,7 @@ dependencies {
   implementation(libs.firebase.storage)
   implementation(libs.firebase.functions)
   implementation(libs.firebase.database)
-  implementation(libs.firebase.ai)
+  // implementation(libs.firebase.ai)
   implementation(libs.firebase.appcheck.recaptcha)
   implementation(libs.firebase.appcheck.debug)
 

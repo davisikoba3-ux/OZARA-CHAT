@@ -60,11 +60,9 @@ import com.ozara.plus.utils.OzaraMotion.applyOzaraTapAnim
 import com.ozara.plus.utils.OzaraRepository
 import com.ozara.plus.utils.OzaraSoundManager
 import com.ozara.plus.utils.OzaraUiUtils
-import com.ozara.plus.ai.OzaAiRepository
 import com.ozara.plus.utils.ProfilePicPreviewOverlay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -118,6 +116,53 @@ class ChatActivity : AppCompatActivity() {
     private var pendingGalleryHd: Boolean = true
     private var currentTrayMode: String = "EMOJI"
 
+    private var pendingVideoCaptureUri: android.net.Uri? = null
+    private var pendingSaveSourcePath: String? = null
+
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch {
+                val path = OzaraRepository.copyUriToPrivateMedia(this@ChatActivity, uri, "vid_${System.currentTimeMillis()}.mp4")
+                val dur = resolveVideoDurationLabel(path)
+                sendNow("", "VIDEO", path, "$dur|HD")
+                OzaraUiUtils.showToast(this@ChatActivity, "Video sent")
+            }
+        }
+    }
+
+    private val captureVideo = registerForActivityResult(ActivityResultContracts.CaptureVideo()) { ok ->
+        val uri = pendingVideoCaptureUri
+        if (ok && uri != null) {
+            lifecycleScope.launch {
+                val path = OzaraRepository.copyUriToPrivateMedia(this@ChatActivity, uri, "rec_${System.currentTimeMillis()}.mp4")
+                val dur = resolveVideoDurationLabel(path)
+                sendNow("", "VIDEO", path, "$dur|HD")
+                OzaraUiUtils.showToast(this@ChatActivity, "Recorded video sent")
+            }
+        }
+    }
+
+    private val saveAttachmentLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { destUri ->
+        val srcPath = pendingSaveSourcePath ?: return@registerForActivityResult
+        if (destUri == null) return@registerForActivityResult
+        lifecycleScope.launch(Dispatchers.IO) {
+            val ok = runCatching {
+                val inputStream = if (srcPath.startsWith("http", ignoreCase = true)) {
+                    java.net.URL(srcPath).openStream()
+                } else {
+                    File(srcPath).inputStream()
+                }
+                inputStream.use { inp ->
+                    contentResolver.openOutputStream(destUri)?.use { out -> inp.copyTo(out) }
+                }
+                true
+            }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                OzaraUiUtils.showToast(this@ChatActivity, if (ok) "Saved to device" else "Could not save file")
+            }
+        }
+    }
+
     private val pickMultiplePhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(10)
     ) { uris ->
@@ -133,7 +178,8 @@ class ChatActivity : AppCompatActivity() {
                         "media_${System.currentTimeMillis()}_$idx.$ext"
                     )
                     if (isVideo) {
-                        val extra = if (pendingGalleryHd) "00:42|HD" else "00:42"
+                        val dur = resolveVideoDurationLabel(path)
+                        val extra = if (pendingGalleryHd) "$dur|HD" else dur
                         sendNow("", "VIDEO", path, extra)
                     } else {
                         val extra = if (pendingGalleryHd) "HD" else ""
@@ -184,10 +230,18 @@ class ChatActivity : AppCompatActivity() {
     private val pickDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             lifecycleScope.launch {
-                val path = OzaraRepository.copyUriToPrivateMedia(this@ChatActivity, uri, "doc_${System.currentTimeMillis()}")
+                val displayName = resolveDocumentDisplayName(uri)
+                val isApk = displayName.endsWith(".apk", ignoreCase = true) ||
+                    contentResolver.getType(uri)?.contains("android.package-archive") == true
+                val safeName = if (isApk && !displayName.endsWith(".apk", true)) "${displayName}.apk" else displayName
+                val path = OzaraRepository.copyUriToPrivateMedia(this@ChatActivity, uri, "${System.currentTimeMillis()}_$safeName")
                 val file = File(path)
-                val kb = (file.length() / 1024L).coerceAtLeast(1L)
-                sendNow(uri.lastPathSegment?.substringAfterLast('/') ?: "Document", "FILE", path, "$kb KB")
+                val sizeLabel = formatAttachmentSize(file.length())
+                if (isApk) {
+                    sendNow(displayName, "APK", path, "App APK • $sizeLabel")
+                } else {
+                    sendNow(displayName, "FILE", path, sizeLabel)
+                }
             }
         }
     }
@@ -549,14 +603,6 @@ class ChatActivity : AppCompatActivity() {
                         binding.etMessageInput.setText("")
                         binding.replyPreviewBar.visibility = View.GONE
                     }
-                } else if (text.lowercase().startsWith("/imagine")) {
-                    binding.etMessageInput.setText("")
-                    val imgPrompt = text.drop(8).trim()
-                    if (imgPrompt.isNotBlank()) {
-                        generateAndSendAiImageInChat(imgPrompt)
-                    } else {
-                        promptOzaAiImageForChat()
-                    }
                 } else {
                     binding.etMessageInput.setText("")
                     sendNow(text, "TEXT")
@@ -847,12 +893,21 @@ class ChatActivity : AppCompatActivity() {
             showLongPressActions(msg)
             return
         }
+        if (msg.messageType == "APK" || msg.messageType == "FILE") {
+            showFileOrApkActionSheet(msg)
+            return
+        }
         val dialog = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val density = resources.displayMetrics.density
         val root = android.widget.FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
         }
         if (msg.messageType == "VIDEO") {
+            val videoUri = if (msg.mediaLocalPath.startsWith("http", ignoreCase = true)) {
+                android.net.Uri.parse(msg.mediaLocalPath)
+            } else {
+                android.net.Uri.fromFile(File(msg.mediaLocalPath))
+            }
             val videoView = android.widget.VideoView(this).apply {
                 layoutParams = android.widget.FrameLayout.LayoutParams(
                     android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
@@ -862,10 +917,14 @@ class ChatActivity : AppCompatActivity() {
                 val mc = android.widget.MediaController(this@ChatActivity)
                 mc.setAnchorView(this)
                 setMediaController(mc)
-                setVideoURI(android.net.Uri.fromFile(File(msg.mediaLocalPath)))
+                setVideoURI(videoUri)
                 setOnPreparedListener { mp ->
                     mp.isLooping = true
                     start()
+                }
+                setOnErrorListener { _, _, _ ->
+                    OzaraUiUtils.showToast(this@ChatActivity, "Unable to play video on this device")
+                    true
                 }
             }
             root.addView(videoView)
@@ -896,7 +955,31 @@ class ChatActivity : AppCompatActivity() {
             }
             setOnClickListener { dialog.dismiss() }
         }
+        val saveBtn = TextView(this).apply {
+            text = "Save"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_dark_card_16)
+            setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                (48 * density).toInt(),
+                Gravity.TOP or Gravity.END
+            ).apply {
+                topMargin = (16 * density).toInt()
+                marginEnd = (16 * density).toInt()
+            }
+            setOnClickListener {
+                pendingSaveSourcePath = msg.mediaLocalPath
+                val suggested = if (msg.messageType == "VIDEO") "OZARA_Video_${System.currentTimeMillis()}.mp4"
+                else "OZARA_Image_${System.currentTimeMillis()}.jpg"
+                saveAttachmentLauncher.launch(suggested)
+            }
+        }
         root.addView(closeBtn)
+        root.addView(saveBtn)
         dialog.setContentView(root)
         dialog.show()
     }
@@ -1026,17 +1109,13 @@ class ChatActivity : AppCompatActivity() {
 
         data class GridOpt(val label: String, val icon: Int, val color: Int, val action: () -> Unit)
         val items = listOf(
-            GridOpt("Document", R.drawable.ic_folder_24, Color.parseColor("#2196F3")) {
-                pickDocument.launch(arrayOf("*/*"))
+            GridOpt("Video", R.drawable.ic_videocam_24, Color.parseColor("#E53935")) {
+                showVideoSourceChooser()
             },
-            GridOpt("Camera", R.drawable.ic_camera_24, Color.parseColor("#1565C0")) {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                    launchCameraCapture()
-                } else {
-                    requestCameraPerm.launch(Manifest.permission.CAMERA)
-                }
+            GridOpt("Share App", R.drawable.ic_tools_24, Color.parseColor("#25D366")) {
+                showShareInstalledAppSheet()
             },
-            GridOpt("Gallery", R.drawable.ic_videocam_24, Color.parseColor("#2196F3")) {
+            GridOpt("Gallery", R.drawable.ic_palette_24, Color.parseColor("#2196F3")) {
                 GalleryUploadBottomSheet.show(
                     context = this,
                     onLaunchSystemPicker = { hd ->
@@ -1050,6 +1129,16 @@ class ChatActivity : AppCompatActivity() {
                         }
                     }
                 )
+            },
+            GridOpt("Camera", R.drawable.ic_camera_24, Color.parseColor("#1565C0")) {
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    launchCameraCapture()
+                } else {
+                    requestCameraPerm.launch(Manifest.permission.CAMERA)
+                }
+            },
+            GridOpt("Document", R.drawable.ic_folder_24, Color.parseColor("#2196F3")) {
+                pickDocument.launch(arrayOf("*/*"))
             },
             GridOpt("Audio", R.drawable.ic_mic_24, Color.parseColor("#1976D2")) {
                 if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -1069,9 +1158,6 @@ class ChatActivity : AppCompatActivity() {
             },
             GridOpt("Sticker", R.drawable.ic_sticker_24, Color.parseColor("#1565C0")) {
                 promptPickExistingSticker()
-            },
-            GridOpt("Oza AI Image", R.drawable.ic_oza_ai_orb, Color.parseColor("#7B2DFF")) {
-                promptOzaAiImageForChat()
             }
         )
 
@@ -1086,7 +1172,8 @@ class ChatActivity : AppCompatActivity() {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(12, 20, 12, 20)
+                minimumHeight = (88 * resources.displayMetrics.density).toInt()
+                setPadding(12, 18, 12, 18)
                 setBackgroundResource(R.drawable.bg_ripple_blue)
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = 0
@@ -1105,6 +1192,7 @@ class ChatActivity : AppCompatActivity() {
                     shape = GradientDrawable.OVAL
                     setColor(item.color)
                 }
+                contentDescription = item.label
                 layoutParams = LinearLayout.LayoutParams(124, 124)
             }
             val labelTv = TextView(this).apply {
@@ -1122,84 +1210,243 @@ class ChatActivity : AppCompatActivity() {
         sheet.show()
     }
 
-    private fun promptOzaAiImageForChat() {
-        val dp = resources.displayMetrics.density
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding((20 * dp).toInt(), (12 * dp).toInt(), (20 * dp).toInt(), (8 * dp).toInt())
-        }
-        val input = EditText(this).apply {
-            hint = "Describe the image to create..."
-            setTextColor(ContextCompat.getColor(context, R.color.ozara_white))
-            setHintTextColor(ContextCompat.getColor(context, R.color.ozara_blue_light))
-            setBackgroundResource(R.drawable.bg_dark_card_12)
-            setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
-        }
-        container.addView(input)
-        container.addView(TextView(this).apply {
-            text = "Tip: You can also type /imagine <prompt> directly in any chat."
-            textSize = 11f
-            setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
-            setPadding(0, (8 * dp).toInt(), 0, 0)
-        })
-
+    private fun showVideoSourceChooser() {
+        val opts = arrayOf("Choose Video from Device", "Record Video with Camera")
         AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
-            .setTitle("Oza AI Image Creator")
-            .setView(container)
-            .setPositiveButton("Create & Send") { _, _ ->
-                val prompt = input.text?.toString().orEmpty().trim()
-                if (prompt.isNotBlank()) {
-                    generateAndSendAiImageInChat(prompt)
+            .setTitle("Share Video")
+            .setItems(opts) { _, which ->
+                if (which == 0) {
+                    pickVideo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+                } else {
+                    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        val file = File(File(filesDir, "ozara_media").apply { mkdirs() }, "rec_cap_${System.currentTimeMillis()}.mp4")
+                        val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+                        pendingVideoCaptureUri = uri
+                        captureVideo.launch(uri)
+                    } else {
+                        requestCameraPerm.launch(Manifest.permission.CAMERA)
+                    }
                 }
             }
-            .setNeutralButton("Open Oza AI") { _, _ ->
-                val prompt = input.text?.toString().orEmpty().trim()
-                startActivity(Intent(this, AiAssistantActivity::class.java).apply {
-                    if (prompt.isNotBlank()) {
-                        putExtra(AiAssistantActivity.EXTRA_INITIAL_PROMPT, "/imagine $prompt")
-                    }
-                })
-            }
-            .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun generateAndSendAiImageInChat(prompt: String) {
-        val statusSnackbar = Snackbar.make(
-            binding.root,
-            "Oza AI is creating image (may take 30–60s)...",
-            Snackbar.LENGTH_INDEFINITE
-        )
-        statusSnackbar.show()
+    private fun showShareInstalledAppSheet() {
+        val sheet = BottomSheetDialog(this, R.style.OzaraBottomSheetDialogTheme)
+        val dp = resources.displayMetrics.density
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((18 * dp).toInt(), (18 * dp).toInt(), (18 * dp).toInt(), (24 * dp).toInt())
+        }
+        root.addView(TextView(this).apply {
+            text = "Share App (.apk)"
+            textSize = 19f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(context, R.color.ozara_white))
+            setPadding(0, 0, 0, (4 * dp).toInt())
+        })
+        root.addView(TextView(this).apply {
+            text = "Pick an installed app or browse an APK file to send in this chat"
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+            setPadding(0, 0, 0, (12 * dp).toInt())
+        })
 
-        lifecycleScope.launch {
-            try {
-                val imageFile = OzaAiRepository.generateAndSaveImage(
-                    context = this@ChatActivity,
-                    promptText = prompt
-                )
-                statusSnackbar.dismiss()
-                sendNow("Oza AI: $prompt", "IMAGE", imageFile.absolutePath)
-                OzaraUiUtils.showToast(this@ChatActivity, "Oza AI image sent")
-            } catch (e: TimeoutCancellationException) {
-                statusSnackbar.dismiss()
-                AlertDialog.Builder(this@ChatActivity, R.style.OzaraAlertDialogTheme)
-                    .setTitle("Oza AI Timeout")
-                    .setMessage("Image creation timed out after 60 seconds. Please try again.")
-                    .setPositiveButton("OK", null)
-                    .show()
-            } catch (e: CancellationException) {
-                statusSnackbar.dismiss()
-                throw e
-            } catch (e: Exception) {
-                statusSnackbar.dismiss()
-                AlertDialog.Builder(this@ChatActivity, R.style.OzaraAlertDialogTheme)
-                    .setTitle("Oza AI Image Error")
-                    .setMessage(e.localizedMessage ?: "Failed to generate AI image.")
-                    .setPositiveButton("OK", null)
-                    .show()
+        val browseBtn = TextView(this).apply {
+            text = "Browse .apk file from storage"
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minimumHeight = (48 * dp).toInt()
+            setTextColor(Color.WHITE)
+            setBackgroundResource(R.drawable.bg_blue_button_20)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (12 * dp).toInt() }
+            setOnClickListener {
+                sheet.dismiss()
+                pickDocument.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*"))
             }
         }
+        root.addView(browseBtn)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.45f).toInt().coerceAtLeast((240 * dp).toInt())
+            )
+        }
+        val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(listBox)
+        root.addView(scroll)
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val pm = packageManager
+            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val resolved = runCatching { pm.queryIntentActivities(launcherIntent, 0) }.getOrDefault(emptyList())
+            val seenPkgs = HashSet<String>()
+            data class ShareableApp(val label: String, val pkg: String, val ver: String, val apkPath: String, val sizeLabel: String, val icon: android.graphics.drawable.Drawable)
+            val apps = mutableListOf<ShareableApp>()
+            resolved.forEach { ri ->
+                val appInfo = ri.activityInfo?.applicationInfo ?: return@forEach
+                val pkg = appInfo.packageName ?: return@forEach
+                if (!seenPkgs.add(pkg)) return@forEach
+                val src = appInfo.sourceDir ?: return@forEach
+                val f = File(src)
+                if (!f.exists() || !f.canRead()) return@forEach
+                val label = ri.loadLabel(pm).toString().ifBlank { pkg }
+                val ver = runCatching { pm.getPackageInfo(pkg, 0).versionName ?: "1.0" }.getOrDefault("1.0")
+                val icon = runCatching { ri.loadIcon(pm) }.getOrNull() ?: return@forEach
+                apps.add(ShareableApp(label, pkg, ver, src, formatAttachmentSize(f.length()), icon))
+            }
+            apps.sortBy { it.label.lowercase() }
+
+            withContext(Dispatchers.Main) {
+                if (apps.isEmpty()) {
+                    listBox.addView(TextView(this@ChatActivity).apply {
+                        text = "Tap 'Browse .apk file from storage' above to pick an APK."
+                        setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        setPadding((8 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt())
+                    })
+                } else {
+                    apps.forEach { app ->
+                        val row = LinearLayout(this@ChatActivity).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            minimumHeight = (56 * dp).toInt()
+                            setBackgroundResource(R.drawable.bg_dark_card_16)
+                            setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt())
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { bottomMargin = (8 * dp).toInt() }
+                            setOnClickListener {
+                                sheet.dismiss()
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    val cleanApp = app.label.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                                    val destDir = File(filesDir, "ozara_media").apply { mkdirs() }
+                                    val destFile = File(destDir, "${cleanApp}_v${app.ver}.apk")
+                                    runCatching { File(app.apkPath).copyTo(destFile, overwrite = true) }
+                                    withContext(Dispatchers.Main) {
+                                        sendNow(
+                                            "${app.label}.apk",
+                                            "APK",
+                                            destFile.absolutePath,
+                                            "App v${app.ver} • ${app.sizeLabel}"
+                                        )
+                                        OzaraUiUtils.showToast(this@ChatActivity, "Sent ${app.label}")
+                                    }
+                                }
+                            }
+                        }
+                        row.addView(ImageView(this@ChatActivity).apply {
+                            setImageDrawable(app.icon)
+                            contentDescription = app.label
+                            layoutParams = LinearLayout.LayoutParams((36 * dp).toInt(), (36 * dp).toInt())
+                        })
+                        val col = LinearLayout(this@ChatActivity).apply {
+                            orientation = LinearLayout.VERTICAL
+                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                                marginStart = (12 * dp).toInt()
+                            }
+                        }
+                        col.addView(TextView(this@ChatActivity).apply {
+                            text = app.label
+                            textSize = 14f
+                            setTypeface(null, Typeface.BOLD)
+                            setTextColor(ContextCompat.getColor(context, R.color.ozara_white))
+                            maxLines = 1
+                        })
+                        col.addView(TextView(this@ChatActivity).apply {
+                            text = "v${app.ver} • ${app.sizeLabel}"
+                            textSize = 12f
+                            setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        })
+                        row.addView(col)
+                        listBox.addView(row)
+                    }
+                }
+            }
+        }
+        sheet.setContentView(root)
+        sheet.show()
+    }
+
+    private fun showFileOrApkActionSheet(msg: ChatMessageEntity) {
+        val label = msg.text.ifBlank { if (msg.messageType == "APK") "App.apk" else "Document" }
+        val opts = arrayOf("Share via another app", "Save copy to device")
+        AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
+            .setTitle(label)
+            .setItems(opts) { _, which ->
+                when (which) {
+                    0 -> shareAttachmentExternally(msg.mediaLocalPath, label, msg.messageType == "APK")
+                    1 -> {
+                        pendingSaveSourcePath = msg.mediaLocalPath
+                        saveAttachmentLauncher.launch(label)
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun shareAttachmentExternally(pathOrUrl: String, label: String, isApk: Boolean) {
+        if (pathOrUrl.startsWith("http", ignoreCase = true)) {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, label)
+                putExtra(Intent.EXTRA_TEXT, "$label\n$pathOrUrl")
+            }
+            startActivity(Intent.createChooser(shareIntent, "Share $label"))
+            return
+        }
+        val file = File(pathOrUrl)
+        if (!file.exists()) {
+            OzaraUiUtils.showToast(this, "File not available locally yet")
+            return
+        }
+        val contentUri = runCatching {
+            FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+        }.getOrNull() ?: return
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = if (isApk) "application/vnd.android.package-archive" else "*/*"
+            putExtra(Intent.EXTRA_STREAM, contentUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(shareIntent, "Share $label"))
+    }
+
+    private suspend fun resolveVideoDurationLabel(path: String): String = withContext(Dispatchers.IO) {
+        runCatching {
+            val mmr = android.media.MediaMetadataRetriever()
+            mmr.setDataSource(path)
+            val ms = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            mmr.release()
+            val sec = (ms / 1000L).toInt().coerceAtLeast(1)
+            OzaraFormatters.formatDuration(sec)
+        }.getOrDefault("00:15")
+    }
+
+    private fun resolveDocumentDisplayName(uri: android.net.Uri): String {
+        runCatching {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) {
+                        val name = c.getString(idx)
+                        if (!name.isNullOrBlank()) return name
+                    }
+                }
+            }
+        }
+        return uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "Document" } ?: "Document"
+    }
+
+    private fun formatAttachmentSize(bytes: Long): String {
+        if (bytes <= 0L) return "Ready"
+        val mb = bytes / (1024.0 * 1024.0)
+        return if (mb >= 1.0) String.format(java.util.Locale.US, "%.1f MB", mb)
+        else "${(bytes / 1024L).coerceAtLeast(1L)} KB"
     }
 
     private fun promptSendLocation() {
@@ -1318,22 +1565,38 @@ class ChatActivity : AppCompatActivity() {
             })
         }
 
-        // Shared media summary strip
+        // Shared media summary strip (tappable WhatsApp categories)
         val statsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setBackgroundResource(R.drawable.bg_dark_card_12)
-            setPadding(16, 20, 16, 20)
+            setPadding(8, 10, 8, 10)
         }
-        listOf(
-            photos.size.toString() to "Photos",
-            links.size.toString() to "Links",
-            docs.size.toString() to "Docs",
-            starred.size.toString() to "Starred"
-        ).forEach { (num, lbl) ->
+        val statItems = listOf(
+            Triple(photos.size.toString(), "Photos") {
+                sheet.dismiss()
+                showSharedMediaDocsSheet(0, photos, links, docs)
+            },
+            Triple(links.size.toString(), "Links") {
+                sheet.dismiss()
+                showSharedMediaDocsSheet(1, photos, links, docs)
+            },
+            Triple(docs.size.toString(), "Docs") {
+                sheet.dismiss()
+                showSharedMediaDocsSheet(2, photos, links, docs)
+            },
+            Triple(starred.size.toString(), "Starred") {
+                sheet.dismiss()
+                showChatStarredSheet(starred)
+            }
+        )
+        statItems.forEach { (num, lbl, onTap) ->
             val col = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                minimumHeight = (48f * resources.displayMetrics.density).toInt()
+                setBackgroundResource(R.drawable.bg_ripple_blue)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener { onTap() }
             }
             col.addView(TextView(this).apply {
                 text = num
@@ -1354,30 +1617,11 @@ class ChatActivity : AppCompatActivity() {
             if (thread.isGroup || thread.isChannel) {
                 add("Group Members & Admin Controls" to { showGroupMembersSheet() })
             }
+            add("Media, Links, and Docs (${photos.size + links.size + docs.size})" to {
+                showSharedMediaDocsSheet(0, photos, links, docs)
+            })
             add("Wallpaper & Bubble Theme" to { showWallpaperPickerSheet() })
-            add("Shared Links (${links.size})" to {
-                if (links.isEmpty()) {
-                    OzaraUiUtils.showToast(this@ChatActivity, "No links shared in this chat yet")
-                } else {
-                    AlertDialog.Builder(this@ChatActivity, R.style.OzaraAlertDialogTheme)
-                        .setTitle("Shared Links")
-                        .setItems(links.toTypedArray()) { _, i ->
-                            startActivity(Intent(this@ChatActivity, BrowserActivity::class.java).apply {
-                                putExtra(BrowserActivity.EXTRA_OPEN_URL, links[i])
-                            })
-                        }
-                        .show()
-                }
-            })
-            add("Starred Messages (${starred.size})" to {
-                val txt = if (starred.isEmpty()) "No starred messages yet."
-                else starred.joinToString("\n\n") { "${it.senderName}: ${it.text}" }
-                AlertDialog.Builder(this@ChatActivity, R.style.OzaraAlertDialogTheme)
-                    .setTitle("Starred Messages")
-                    .setMessage(txt)
-                    .setPositiveButton("Close", null)
-                    .show()
-            })
+            add("Starred Messages (${starred.size})" to { showChatStarredSheet(starred) })
             add("Disappearing Messages Timer" to { showDisappearingDialog() })
             add((if (thread.isMuted) "Unmute Notifications" else "Mute Notifications") to {
                 lifecycleScope.launch {
@@ -1426,6 +1670,274 @@ class ChatActivity : AppCompatActivity() {
 
         scroll.addView(root)
         sheet.setContentView(scroll)
+        sheet.show()
+    }
+
+    private fun showSharedMediaDocsSheet(
+        initialTab: Int,
+        photos: List<ChatMessageEntity>,
+        links: List<String>,
+        docs: List<ChatMessageEntity>
+    ) {
+        val dp = { v: Int -> (v * resources.displayMetrics.density).toInt() }
+        val sheet = BottomSheetDialog(this, R.style.OzaraBottomSheetDialogTheme)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(24))
+        }
+        root.addView(TextView(this).apply {
+            text = "Media, Links, and Docs"
+            textSize = 19f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(context, R.color.ozara_white))
+            setPadding(0, 0, 0, dp(12))
+        })
+
+        var activeTab = initialTab
+        val tabRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 0, 0, dp(12))
+        }
+        val listHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.45f).toInt().coerceAtLeast(dp(240))
+            )
+            addView(listHolder)
+        }
+
+        lateinit var renderContent: () -> Unit
+        val tabLabels = listOf("Photos (${photos.size})", "Links (${links.size})", "Docs (${docs.size})")
+        val tabViews = tabLabels.mapIndexed { idx, label ->
+            TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                minHeight = dp(48)
+                setTextColor(Color.WHITE)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (idx < tabLabels.lastIndex) marginEnd = dp(8)
+                }
+                setOnClickListener {
+                    activeTab = idx
+                    renderContent()
+                }
+            }
+        }
+        tabViews.forEach { tabRow.addView(it) }
+        root.addView(tabRow)
+        root.addView(scroll)
+
+        renderContent = {
+            tabViews.forEachIndexed { idx, tv ->
+                tv.setBackgroundResource(if (idx == activeTab) R.drawable.bg_tv_chip_selected else R.drawable.bg_tv_chip_unselected)
+            }
+            listHolder.removeAllViews()
+            when (activeTab) {
+                0 -> if (photos.isEmpty()) {
+                    listHolder.addView(TextView(this).apply {
+                        text = "No photos shared in this chat yet."
+                        textSize = 13f
+                        setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        setPadding(dp(4), dp(16), dp(4), dp(16))
+                    })
+                } else {
+                    photos.forEach { p ->
+                        val card = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            minimumHeight = dp(52)
+                            setBackgroundResource(R.drawable.bg_dark_card_16)
+                            setPadding(dp(14), dp(12), dp(14), dp(12))
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { bottomMargin = dp(8) }
+                            setOnClickListener {
+                                val src = p.mediaLocalPath.ifBlank { p.extraJson }
+                                ProfilePicPreviewOverlay.show(
+                                    activity = this@ChatActivity,
+                                    sourceView = it,
+                                    displayName = p.senderName,
+                                    subtitle = p.text.ifBlank { OzaraFormatters.formatTime(p.createdAtMs) },
+                                    urlOrPath = src
+                                )
+                            }
+                        }
+                        card.addView(TextView(this).apply {
+                            text = p.text.ifBlank { "Shared photo" }
+                            textSize = 14f
+                            setTypeface(null, Typeface.BOLD)
+                            setTextColor(Color.WHITE)
+                        })
+                        card.addView(TextView(this).apply {
+                            text = "${p.senderName} • ${OzaraFormatters.formatTime(p.createdAtMs)}"
+                            textSize = 12f
+                            setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        })
+                        listHolder.addView(card)
+                    }
+                }
+                1 -> if (links.isEmpty()) {
+                    listHolder.addView(TextView(this).apply {
+                        text = "No links shared in this chat yet."
+                        textSize = 13f
+                        setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        setPadding(dp(4), dp(16), dp(4), dp(16))
+                    })
+                } else {
+                    links.forEach { url ->
+                        listHolder.addView(TextView(this).apply {
+                            text = url
+                            textSize = 13f
+                            minHeight = dp(48)
+                            gravity = Gravity.CENTER_VERTICAL
+                            setTextColor(ContextCompat.getColor(context, R.color.ozara_cyan_accent))
+                            setBackgroundResource(R.drawable.bg_dark_card_16)
+                            setPadding(dp(14), dp(12), dp(14), dp(12))
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { bottomMargin = dp(8) }
+                            setOnClickListener {
+                                sheet.dismiss()
+                                startActivity(Intent(this@ChatActivity, BrowserActivity::class.java).apply {
+                                    putExtra(BrowserActivity.EXTRA_OPEN_URL, url)
+                                })
+                            }
+                        })
+                    }
+                }
+                else -> if (docs.isEmpty()) {
+                    listHolder.addView(TextView(this).apply {
+                        text = "No documents shared in this chat yet."
+                        textSize = 13f
+                        setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        setPadding(dp(4), dp(16), dp(4), dp(16))
+                    })
+                } else {
+                    docs.forEach { doc ->
+                        val card = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            minimumHeight = dp(52)
+                            setBackgroundResource(R.drawable.bg_dark_card_16)
+                            setPadding(dp(14), dp(12), dp(14), dp(12))
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { bottomMargin = dp(8) }
+                        }
+                        card.addView(TextView(this).apply {
+                            text = doc.text.ifBlank { "Document" }
+                            textSize = 14f
+                            setTypeface(null, Typeface.BOLD)
+                            setTextColor(Color.WHITE)
+                        })
+                        card.addView(TextView(this).apply {
+                            text = "${doc.extraJson.ifBlank { "File" }} • ${doc.senderName}"
+                            textSize = 12f
+                            setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                        })
+                        listHolder.addView(card)
+                    }
+                }
+            }
+        }
+        renderContent()
+        sheet.setContentView(root)
+        sheet.show()
+    }
+
+    private fun showChatStarredSheet(starred: List<ChatMessageEntity>) {
+        val dp = { v: Int -> (v * resources.displayMetrics.density).toInt() }
+        val sheet = BottomSheetDialog(this, R.style.OzaraBottomSheetDialogTheme)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(24))
+        }
+        root.addView(TextView(this).apply {
+            text = "Starred Messages (${starred.size})"
+            textSize = 19f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setPadding(0, 0, 0, dp(12))
+        })
+        val listHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.45f).toInt().coerceAtLeast(dp(220))
+            )
+            addView(listHolder)
+        }
+        if (starred.isEmpty()) {
+            listHolder.addView(TextView(this).apply {
+                text = "Long-press any message in chat and choose Star to save it here."
+                textSize = 13f
+                setTextColor(ContextCompat.getColor(context, R.color.ozara_text_grey))
+                setPadding(dp(4), dp(16), dp(4), dp(16))
+            })
+        } else {
+            starred.forEach { msg ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundResource(R.drawable.bg_dark_card_16)
+                    setPadding(dp(14), dp(12), dp(14), dp(10))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(8) }
+                }
+                card.addView(TextView(this).apply {
+                    text = "${msg.senderName} • ${OzaraFormatters.formatTime(msg.createdAtMs)}"
+                    textSize = 11f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(context, R.color.ozara_blue_primary))
+                })
+                card.addView(TextView(this).apply {
+                    text = msg.text.ifBlank { msg.messageType }
+                    textSize = 14f
+                    setTextColor(Color.WHITE)
+                    setPadding(0, dp(4), 0, dp(8))
+                })
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                row.addView(TextView(this).apply {
+                    text = "Copy"
+                    textSize = 12f
+                    setTypeface(null, Typeface.BOLD)
+                    gravity = Gravity.CENTER
+                    minHeight = dp(48)
+                    setTextColor(Color.WHITE)
+                    setPadding(dp(12), 0, dp(12), 0)
+                    setOnClickListener {
+                        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        cm?.setPrimaryClip(ClipData.newPlainText("OZARA+ Starred", msg.text))
+                        OzaraUiUtils.showToast(this@ChatActivity, "Copied message")
+                    }
+                })
+                row.addView(TextView(this).apply {
+                    text = "Unstar"
+                    textSize = 12f
+                    setTypeface(null, Typeface.BOLD)
+                    gravity = Gravity.CENTER
+                    minHeight = dp(48)
+                    setTextColor(ContextCompat.getColor(context, R.color.ozara_error_red))
+                    setPadding(dp(12), 0, dp(12), 0)
+                    setOnClickListener {
+                        lifecycleScope.launch {
+                            OzaraDatabase.getInstance(this@ChatActivity).chatDao().setStarred(msg.id, false)
+                            OzaraUiUtils.showToast(this@ChatActivity, "Removed from Starred")
+                            sheet.dismiss()
+                        }
+                    }
+                })
+                card.addView(row)
+                listHolder.addView(card)
+            }
+        }
+        root.addView(scroll)
+        sheet.setContentView(root)
         sheet.show()
     }
 

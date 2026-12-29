@@ -13,21 +13,28 @@ import com.example.data.LiveTvCatalog
 import com.example.data.LiveTvPlaybackConfig
 import com.example.data.TvCategory
 import com.example.data.TvChannel
+import com.ozara.plus.activities.AdminSection
 import com.ozara.plus.activities.AdminStudioActivity
 import com.ozara.plus.activities.AppLockActivity
+import com.ozara.plus.activities.CallActivity
 import com.ozara.plus.activities.ChatActivity
+import com.ozara.plus.activities.LiveBroadcastActivity
 import com.ozara.plus.activities.MainActivity
 import com.ozara.plus.activities.SettingsActivity
 import com.ozara.plus.activities.SignupActivity
 import com.ozara.plus.activities.SplashActivity
 import com.ozara.plus.audio.OzaraGlobalAudioManager
+import com.ozara.plus.database.StatusEntity
 import com.ozara.plus.firebase.OzaraCountryControl
 import com.ozara.plus.notifications.OzaraNotificationManager
+import com.ozara.plus.status.StatusCreatorActivity
+import com.ozara.plus.status.StatusRailAdapter
 import com.ozara.plus.tv.LiveTvHealthStore
 import com.ozara.plus.tv.TvActivity
 import com.ozara.plus.utils.AppLockManager
 import com.ozara.plus.utils.ChatWallpaperStore
 import com.ozara.plus.utils.OzaraAppUpdateManager
+import com.ozara.plus.utils.OzaraNumberManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -60,6 +67,10 @@ class StartupAndAndroid7Test {
         val activity = controller.create().start().resume().get()
         assertNotNull(activity)
         assertTrue(!activity.isFinishing)
+        assertNotNull(activity.findViewById<android.view.View>(R.id.vpXIntro))
+        assertNotNull(activity.findViewById<android.view.View>(R.id.btnWelcomeLogIn))
+        assertNotNull(ContextCompat.getDrawable(app, R.drawable.bg_x_input_box))
+        assertNotNull(ContextCompat.getDrawable(app, R.drawable.bg_x_outline_pill_28))
     }
 
     @Test
@@ -176,6 +187,13 @@ class StartupAndAndroid7Test {
             unreadCount = 1,
             forceShowEvenIfForeground = true
         )
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val nm = app.getSystemService(android.app.NotificationManager::class.java)
+            val ch = nm?.getNotificationChannel(OzaraNotificationManager.CHANNEL_MESSAGES)
+            assertNotNull(ch)
+            assertEquals(android.app.NotificationManager.IMPORTANCE_HIGH, ch?.importance)
+            assertTrue(ch?.shouldVibrate() == true)
+        }
 
         val headers = LiveTvPlaybackConfig.hlsRequestHeaders("https://broadcaster.example/")
         assertEquals("https://broadcaster.example/", headers["Referer"])
@@ -208,5 +226,118 @@ class StartupAndAndroid7Test {
         assertFalse(LiveTvCatalog.isChannelEnabled(firstId))
         assertTrue(LiveTvCatalog.activeChannelsFlow.value.any { it.id == "test_ch_99" })
         LiveTvCatalog.resetToDefaults(app)
+    }
+
+    @Test
+    fun redMonochromeNotificationsCountriesStatusStudioAndWhatsAppFeaturesVerifyCleanly() {
+        val app = RuntimeEnvironment.getApplication()
+        val themedCtx = ContextThemeWrapper(app, R.style.Theme_OzaraBlackBlue)
+
+        // Red monochrome notification accent & badge bitmap
+        val redAccent = OzaraNotificationManager.MONOCHROME_NOTIF_ACCENT
+        assertTrue(Color.red(redAccent) > 180)
+        assertTrue(Color.red(redAccent) > Color.blue(redAccent) * 2)
+        assertEquals(ContextCompat.getColor(app, R.color.ozara_notif_red), redAccent)
+        val badge = OzaraNotificationManager.createMonochromeSenderBadge("Davis")
+        assertNotNull(badge)
+        assertEquals(128, badge.width)
+        assertEquals(128, badge.height)
+
+        // Full countries catalog & Admin All Countries section
+        assertTrue(OzaraNumberManager.allCountries.size >= 190)
+        assertTrue(AdminSection.entries.contains(AdminSection.ALL_COUNTRIES))
+
+        // StatusCreatorActivity studio controls inflate safely on API 24 & 34
+        val statusStudio = Robolectric.buildActivity(StatusCreatorActivity::class.java)
+            .create().start().resume().get()
+        assertNotNull(statusStudio)
+        assertNotNull(statusStudio.findViewById<android.view.View>(R.id.tabModeText))
+        assertNotNull(statusStudio.findViewById<android.view.View>(R.id.tabModePhoto))
+        assertNotNull(statusStudio.findViewById<android.view.View>(R.id.tabModeVideo))
+        assertNotNull(statusStudio.findViewById<android.view.View>(R.id.btnPostStatus))
+        assertNotNull(statusStudio.findViewById<android.view.View>(R.id.mediaEmptyCard))
+
+        // WhatsApp Chat filter pills & Calls Call Link + Clear Log
+        val chatsView = LayoutInflater.from(themedCtx).inflate(R.layout.fragment_chats, null, false)
+        assertNotNull(chatsView.findViewById<android.view.View>(R.id.chipChatsAll))
+        assertNotNull(chatsView.findViewById<android.view.View>(R.id.chipChatsUnread))
+        assertNotNull(chatsView.findViewById<android.view.View>(R.id.chipChatsFavorites))
+        assertNotNull(chatsView.findViewById<android.view.View>(R.id.chipChatsGroups))
+        assertNotNull(chatsView.findViewById<android.view.View>(R.id.chipChatsArchived))
+
+        val callsView = LayoutInflater.from(themedCtx).inflate(R.layout.fragment_calls, null, false)
+        assertNotNull(callsView.findViewById<android.view.View>(R.id.rowCreateCallLink))
+        assertNotNull(callsView.findViewById<android.view.View>(R.id.btnClearCalls))
+    }
+
+    @Test
+    fun callAutoAcceptWebRtcLiveAllStatusesCarouselAndIntroSlidesWorkCleanly() {
+        val app = RuntimeEnvironment.getApplication()
+        val themedCtx = ContextThemeWrapper(app, R.style.Theme_OzaraBlackBlue)
+
+        // Incoming call with autoAccept flag from notification Answer button
+        val incomingCallIntent = Intent(app, CallActivity::class.java).apply {
+            putExtra(CallActivity.EXTRA_CALL_ID, "call_test_auto_accept")
+            putExtra(CallActivity.EXTRA_IS_INCOMING, true)
+            putExtra(CallActivity.EXTRA_AUTO_ACCEPT, true)
+            putExtra(CallActivity.EXTRA_PEER_UID, "peer_123")
+            putExtra(CallActivity.EXTRA_PEER_NAME, "Sarah")
+            putExtra(CallActivity.EXTRA_CALL_TYPE, "VIDEO")
+        }
+        val callActivity = Robolectric.buildActivity(CallActivity::class.java, incomingCallIntent)
+            .create().get()
+        assertNotNull(callActivity)
+        assertNotNull(callActivity.findViewById<android.view.View>(R.id.btnCallEnd))
+        assertNotNull(callActivity.findViewById<android.view.View>(R.id.btnCallAccept))
+
+        // WebRTC Live Broadcast viewer screen & Live layout inflate safely
+        val liveIntent = Intent(app, LiveBroadcastActivity::class.java).apply {
+            putExtra(LiveBroadcastActivity.EXTRA_ROOM_ID, "live_room_test")
+            putExtra(LiveBroadcastActivity.EXTRA_IS_HOST, false)
+            putExtra(LiveBroadcastActivity.EXTRA_LIVE_TITLE, "Kampala Night Live")
+        }
+        val liveActivity = Robolectric.buildActivity(LiveBroadcastActivity::class.java, liveIntent)
+            .create().get()
+        assertNotNull(liveActivity)
+        assertNotNull(liveActivity.findViewById<android.view.View>(R.id.liveVideoRenderer))
+        assertNotNull(liveActivity.findViewById<android.view.View>(R.id.btnSendLiveHeart))
+        assertNotNull(liveActivity.findViewById<android.view.View>(R.id.rvLiveComments))
+
+        // Updates layout has WebRTC Live & Channel creation controls
+        val updatesView = LayoutInflater.from(themedCtx).inflate(R.layout.fragment_updates, null, false)
+        assertNotNull(updatesView.findViewById<android.view.View>(R.id.btnGoLiveUpdates))
+        assertNotNull(updatesView.findViewById<android.view.View>(R.id.btnCreateChannelUpdates))
+        assertNotNull(updatesView.findViewById<android.view.View>(R.id.liveRoomsContainer))
+
+        // StatusRailAdapter emits Add Status + ALL individual active statuses (no collapsing)
+        val railAdapter = StatusRailAdapter(
+            onTapMyStatus = {},
+            onLongPressMyStatus = {},
+            onTapStatus = { _, _ -> },
+            onLongPressStatus = {}
+        )
+        val myStatuses = listOf(
+            StatusEntity(id = "my_1", userId = "me", username = "Me", mediaType = "TEXT", caption = "Morning"),
+            StatusEntity(id = "my_2", userId = "me", username = "Me", mediaType = "IMAGE", caption = "Photo")
+        )
+        val friendStatuses = listOf(
+            StatusEntity(id = "fr_1", userId = "u1", username = "Alice", mediaType = "IMAGE", caption = "Beach"),
+            StatusEntity(id = "fr_2", userId = "u1", username = "Alice", mediaType = "VIDEO", caption = "Sunset"),
+            StatusEntity(id = "fr_3", userId = "u2", username = "Bob", mediaType = "TEXT", caption = "Hello")
+        )
+        railAdapter.submitData("", myStatuses, friendStatuses)
+        assertEquals(1 + myStatuses.size + friendStatuses.size, railAdapter.itemCount)
+
+        // Redesigned X Intro slide layout & Live red monochrome notification helper
+        val introSlide = LayoutInflater.from(themedCtx).inflate(R.layout.item_x_intro_slide, null, false)
+        assertNotNull(introSlide.findViewById<android.view.View>(R.id.introShowcaseCard))
+        assertNotNull(introSlide.findViewById<android.view.View>(R.id.tvIntroLiveTag))
+
+        OzaraNotificationManager.showLiveStreamNotification(
+            context = app,
+            roomId = "live_room_test",
+            hostName = "Davis",
+            title = "Live Q&A"
+        )
     }
 }

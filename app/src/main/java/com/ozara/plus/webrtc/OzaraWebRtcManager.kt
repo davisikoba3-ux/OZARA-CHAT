@@ -11,6 +11,7 @@ import com.ozara.plus.firebase.OzaraFirebase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.webrtc.AudioSource
@@ -73,15 +74,22 @@ class OzaraWebRtcManager(
     private var callDocReg: ListenerRegistration? = null
     private var candidatesReg: ListenerRegistration? = null
 
+    private var remoteVideoTrack: VideoTrack? = null
     private val pendingRemoteCandidates = mutableListOf<IceCandidate>()
     private var remoteSdpApplied = false
     private var answerCreated = false
+    @Volatile
+    private var acceptRequested = false
+    @Volatile
+    private var renderersInitialized = false
     private val disposed = AtomicBoolean(false)
 
     fun initRenderers(local: SurfaceViewRenderer, remote: SurfaceViewRenderer) {
+        if (renderersInitialized || disposed.get()) return
+        renderersInitialized = true
         localRenderer = local
         remoteRenderer = remote
-        val egl = EglBase.create().also { eglBase = it }
+        val egl = eglBase ?: EglBase.create().also { eglBase = it }
         remote.init(egl.eglBaseContext, null)
         remote.setEnableHardwareScaler(true)
         remote.setMirror(false)
@@ -90,10 +98,27 @@ class OzaraWebRtcManager(
         local.setEnableHardwareScaler(true)
         local.setMirror(true)
         local.setZOrderMediaOverlay(true)
+
+        remoteVideoTrack?.let { track ->
+            track.setEnabled(true)
+            track.addSink(remote)
+            onRemoteVideoChanged(true)
+        }
+    }
+
+    private fun attachRemoteVideoTrack(track: VideoTrack) {
+        if (disposed.get()) return
+        remoteVideoTrack = track
+        track.setEnabled(true)
+        remoteRenderer?.let { renderer ->
+            runCatching { track.removeSink(renderer) }
+            runCatching { track.addSink(renderer) }
+        }
+        onRemoteVideoChanged(true)
     }
 
     private fun ensurePeerConnection() {
-        if (peerConnection != null) return
+        if (peerConnection != null || disposed.get()) return
         ensureFactoryInitialized(appContext)
         val egl = eglBase ?: EglBase.create().also { eglBase = it }
 
@@ -106,6 +131,7 @@ class OzaraWebRtcManager(
         val iceServers = buildList {
             add(PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer())
             add(PeerConnection.IceServer.builder("stun:stun1.l.google.com:19302").createIceServer())
+            add(PeerConnection.IceServer.builder("stun:stun2.l.google.com:19302").createIceServer())
             val turnUrl = com.example.BuildConfig.TURN_SERVER_URL.trim()
             if (turnUrl.isNotBlank() && turnUrl != "TURN_SERVER_URL_DEFAULT_VALUE") {
                 val builder = PeerConnection.IceServer.builder(turnUrl)
@@ -133,9 +159,9 @@ class OzaraWebRtcManager(
                     PeerConnection.IceConnectionState.CHECKING -> onStateChanged(WebRtcCallState.Connecting)
                     PeerConnection.IceConnectionState.CONNECTED,
                     PeerConnection.IceConnectionState.COMPLETED -> onStateChanged(WebRtcCallState.Connected)
-                    PeerConnection.IceConnectionState.FAILED -> onStateChanged(WebRtcCallState.Failed("Call failed"))
-                    PeerConnection.IceConnectionState.DISCONNECTED,
+                    PeerConnection.IceConnectionState.FAILED -> onStateChanged(WebRtcCallState.Failed("Connection lost"))
                     PeerConnection.IceConnectionState.CLOSED -> onStateChanged(WebRtcCallState.Ended)
+                    // Do not kill call on transient DISCONNECTED state
                     else -> Unit
                 }
             }
@@ -168,26 +194,23 @@ class OzaraWebRtcManager(
 
             override fun onAddStream(stream: MediaStream?) {
                 val remoteVideo = stream?.videoTracks?.firstOrNull() ?: return
-                remoteRenderer?.let { renderer ->
-                    remoteVideo.setEnabled(true)
-                    remoteVideo.addSink(renderer)
-                    onRemoteVideoChanged(true)
-                }
+                attachRemoteVideoTrack(remoteVideo)
             }
 
             override fun onRemoveStream(stream: MediaStream?) = Unit
             override fun onDataChannel(channel: DataChannel?) = Unit
             override fun onRenegotiationNeeded() = Unit
-            override fun onAddTrack(receiver: RtpReceiver?, mediaStreams: Array<out MediaStream>?) = Unit
+            override fun onAddTrack(receiver: RtpReceiver?, mediaStreams: Array<out MediaStream>?) {
+                val track = receiver?.track()
+                if (track is VideoTrack) {
+                    attachRemoteVideoTrack(track)
+                }
+            }
 
             override fun onTrack(transceiver: RtpTransceiver?) {
                 val track = transceiver?.receiver?.track()
                 if (track is VideoTrack) {
-                    remoteRenderer?.let { renderer ->
-                        track.setEnabled(true)
-                        track.addSink(renderer)
-                        onRemoteVideoChanged(true)
-                    }
+                    attachRemoteVideoTrack(track)
                 }
             }
         }) ?: throw IllegalStateException("Unable to create PeerConnection")
@@ -306,6 +329,7 @@ class OzaraWebRtcManager(
     }
 
     fun acceptIncomingCall(myUid: String) {
+        acceptRequested = true
         scope.launch {
             try {
                 onStateChanged(WebRtcCallState.Connecting)
@@ -316,7 +340,7 @@ class OzaraWebRtcManager(
                     applyOfferAndSendAnswer(offerSdp)
                 } else {
                     fs.collection("calls").document(callId).update(
-                        mapOf("status" to "CONNECTED", "updatedAt" to FieldValue.serverTimestamp())
+                        mapOf("status" to "ACCEPTED", "updatedAt" to FieldValue.serverTimestamp())
                     ).await()
                 }
             } catch (e: Exception) {
@@ -375,9 +399,9 @@ class OzaraWebRtcManager(
                 if (answerSdp.isNotBlank() && !remoteSdpApplied) {
                     applyRemoteAnswer(answerSdp)
                 }
-            } else if (peerConnection != null && !answerCreated) {
+            } else if (acceptRequested && peerConnection != null && !answerCreated) {
                 val offerSdp = snap.getString("offerSdp").orEmpty()
-                if (offerSdp.isNotBlank() && status != "RINGING") {
+                if (offerSdp.isNotBlank()) {
                     applyOfferAndSendAnswer(offerSdp)
                 }
             }
@@ -541,6 +565,9 @@ class OzaraWebRtcManager(
         runCatching { factory?.dispose() }
         factory = null
 
+        remoteRenderer?.let { r -> runCatching { remoteVideoTrack?.removeSink(r) } }
+        remoteVideoTrack = null
+
         runCatching { localRenderer?.release() }
         runCatching { remoteRenderer?.release() }
         localRenderer = null
@@ -548,6 +575,7 @@ class OzaraWebRtcManager(
 
         runCatching { eglBase?.release() }
         eglBase = null
+        runCatching { scope.cancel() }
     }
 
     private open class SdpObserverAdapter : SdpObserver {

@@ -20,8 +20,12 @@ import com.ozara.plus.supabase.OzaraSupabaseClient
 import com.ozara.plus.utils.AppUpdateConfig
 import com.ozara.plus.utils.OzaraAppUpdateManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -103,157 +107,279 @@ data class AdminDashboardSnapshot(
     val appUpdateConfig: AppUpdateConfig?,
     val linkRules: List<ModeratedLinkRule> = emptyList(),
     val linkEvents: List<LinkMonitorEvent> = emptyList(),
-    val auditLogs: List<AdminAuditLog> = emptyList()
+    val auditLogs: List<AdminAuditLog> = emptyList(),
+    val cloudSynced: Boolean = true,
+    val syncNote: String = ""
 )
 
 object AdminCloudRepository {
 
-    suspend fun loadSnapshot(context: Context): AdminDashboardSnapshot = withContext(Dispatchers.IO) {
-        val fs = OzaraFirebase.firestore(context)
-        runCatching { OzaraCountryControl.refreshForCountry(context, "UG") }
-        val countryModes = OzaraCountryControl.allCountryModes.value
-
-        val dirMap = runCatching {
-            fs.collection("directory").limit(200).get().await().documents.associateBy { it.id }
-        }.getOrDefault(emptyMap())
-
-        val users = runCatching {
-            fs.collection("users").limit(200).get().await().documents.mapNotNull { doc ->
-                if (com.ozara.plus.utils.OzaraRepository.isSyntheticFakeUid(doc.id)) return@mapNotNull null
-                val dir = dirMap[doc.id]
-                val verified = (doc.getBoolean("hasBlueTick") == true) ||
-                    (doc.getBoolean("isVerified") == true) ||
-                    (dir?.getBoolean("verifiedBlackStar") == true)
-                AdminCloudUser(
-                    uid = doc.id,
-                    displayName = doc.getString("displayName").orEmpty().ifBlank { "Member" },
-                    username = doc.getString("username").orEmpty().ifBlank { "user" },
-                    email = doc.getString("email").orEmpty(),
-                    ozaraNumberFormatted = doc.getString("ozaraNumberFormatted").orEmpty(),
-                    countryCode = doc.getString("countryCode").orEmpty().ifBlank { "UG" },
-                    isBanned = doc.getBoolean("isBanned") == true,
-                    isSuspended = doc.getBoolean("isSuspended") == true,
-                    suspendedReason = doc.getString("suspendedReason").orEmpty(),
-                    isVerified = verified,
-                    installedAppVersion = doc.getString("installedAppVersion").orEmpty()
-                )
-            }
-        }.getOrDefault(emptyList())
-
-        val chatDocs = runCatching { fs.collection("chats").limit(100).get().await().documents }
-            .getOrDefault(emptyList())
-
-        val groups = chatDocs.filter { doc ->
-            val type = doc.getString("chatType").orEmpty()
-            val kind = doc.getString("kind").orEmpty()
-            type == "GROUP" || kind == "GROUP" || kind == "CHANNEL" || kind == "COMMUNITY"
-        }.map { doc ->
-            val members = (doc.get("memberUids") as? List<*>)?.size ?: 0
-            AdminCloudGroup(
-                chatId = doc.id,
-                title = doc.getString("title").orEmpty().ifBlank { "Group" },
-                chatType = doc.getString("kind").orEmpty().ifBlank { doc.getString("chatType").orEmpty() },
-                memberCount = members,
-                isSuspended = doc.getBoolean("isSuspended") == true,
-                isBlocked = doc.getBoolean("blocked") == true,
-                isVerified = doc.getBoolean("verified") == true
-            )
-        }
-
-        val cloudMessages = mutableListOf<AdminCloudMessage>()
-        for (chatDoc in chatDocs.take(12)) {
-            val chatTitle = chatDoc.getString("title").orEmpty().ifBlank { chatDoc.id.take(12) }
-            runCatching {
-                val msgs = fs.collection("chats").document(chatDoc.id)
-                    .collection("messages")
-                    .orderBy("createdAtMs", Query.Direction.DESCENDING)
-                    .limit(6)
-                    .get()
-                    .await()
-                for (m in msgs.documents) {
-                    val txt = m.getString("text").orEmpty().ifBlank {
-                        m.getString("messageType").orEmpty().ifBlank { "Media" }
-                    }
-                    cloudMessages.add(
-                        AdminCloudMessage(
-                            chatId = chatDoc.id,
-                            chatTitle = chatTitle,
-                            msgId = m.id,
-                            senderName = m.getString("senderName").orEmpty().ifBlank { "Member" },
-                            text = txt
-                        )
+    suspend fun loadLocalSnapshot(context: Context): AdminDashboardSnapshot = withContext(Dispatchers.IO) {
+        val db = OzaraDatabase.getInstance(context)
+        val localUsers = runCatching {
+            db.directoryDao().getAll()
+                .filterNot { com.ozara.plus.utils.OzaraRepository.isSyntheticFakeUid(it.uid) }
+                .map { d ->
+                    AdminCloudUser(
+                        uid = d.uid,
+                        displayName = d.displayName.ifBlank { "Member" },
+                        username = d.username.ifBlank { "user" },
+                        email = "",
+                        ozaraNumberFormatted = d.ozaraNumberFormatted,
+                        countryCode = d.countryCode.ifBlank { "UG" },
+                        isBanned = d.isBlocked,
+                        isSuspended = d.isSuspended,
+                        suspendedReason = "",
+                        isVerified = d.isVerified,
+                        installedAppVersion = ""
                     )
                 }
-            }
-        }
-
-        val statuses = runCatching {
-            fs.collection("statuses").whereEqualTo("active", true).limit(100).get().await().documents.map { d ->
+        }.getOrDefault(emptyList())
+        val localStatuses = runCatching {
+            db.statusDao().getAllActiveSync().map { s ->
                 AdminCloudStatus(
-                    id = d.id,
-                    userId = d.getString("userId").orEmpty(),
-                    username = d.getString("username").orEmpty().ifBlank { "Member" },
-                    caption = d.getString("caption").orEmpty().ifBlank { d.getString("overlayText").orEmpty() },
-                    mediaType = d.getString("mediaType").orEmpty().ifBlank { "TEXT" },
-                    mediaUrl = d.getString("mediaUrl").orEmpty()
+                    id = s.id,
+                    userId = s.userId,
+                    username = s.username.ifBlank { "Member" },
+                    caption = s.caption.ifBlank { s.overlayText },
+                    mediaType = s.mediaType.ifBlank { "TEXT" },
+                    mediaUrl = s.mediaLocalPath
                 )
             }
         }.getOrDefault(emptyList())
-
-        val watchRooms = runCatching {
-            fs.collection("watchTogetherRooms").whereEqualTo("active", true).limit(30).get().await().documents.map { d ->
-                val parts = (d.get("participantUids") as? List<*>)?.size ?: 1
-                AdminWatchRoom(
-                    id = d.id,
-                    channelId = d.getString("channelId").orEmpty(),
-                    channelName = d.getString("channelName").orEmpty().ifBlank { "Live Stream" },
-                    hostName = d.getString("hostName").orEmpty().ifBlank { "Host" },
-                    viewersCount = parts
-                )
-            }
-        }.getOrDefault(emptyList())
-
-        val announcements = runCatching {
-            fs.collection("announcements").limit(30).get().await().documents.map { doc ->
-                AdminAnnouncement(
-                    id = doc.id,
-                    title = doc.getString("title").orEmpty().ifBlank { "OZARA+ Official" },
-                    body = doc.getString("body").orEmpty(),
-                    targetCountry = doc.getString("targetCountry").orEmpty().ifBlank { "ALL" }
-                )
-            }
-        }.getOrDefault(emptyList())
-
-        val appUpdateConfig = OzaraAppUpdateManager.fetchRemoteUpdateConfig(context)
-        val linkRules = OzaraLinkModeration.refreshRules(context)
-        val linkEvents = OzaraLinkModeration.fetchRecentEvents(context)
-        val auditLogs = runCatching {
-            fs.collection("adminAuditLogs").limit(80).get().await().documents.map { doc ->
-                AdminAuditLog(
-                    id = doc.id,
-                    action = doc.getString("action").orEmpty(),
-                    targetType = doc.getString("targetType").orEmpty(),
-                    targetId = doc.getString("targetId").orEmpty(),
-                    details = doc.getString("details").orEmpty(),
-                    adminEmail = doc.getString("adminEmail").orEmpty(),
-                    createdAtMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
-                )
-            }.sortedByDescending { it.createdAtMs }
-        }.getOrDefault(emptyList())
-
         AdminDashboardSnapshot(
-            users = users,
-            groups = groups,
-            statuses = statuses,
-            messages = cloudMessages,
-            watchRooms = watchRooms,
-            announcements = announcements,
-            countryModes = countryModes,
-            appUpdateConfig = appUpdateConfig,
-            linkRules = linkRules,
-            linkEvents = linkEvents,
-            auditLogs = auditLogs
+            users = localUsers,
+            groups = emptyList(),
+            statuses = localStatuses,
+            messages = emptyList(),
+            watchRooms = emptyList(),
+            announcements = emptyList(),
+            countryModes = OzaraCountryControl.allCountryModes.value,
+            appUpdateConfig = null,
+            cloudSynced = false,
+            syncNote = "Syncing live cloud data..."
         )
+    }
+
+    suspend fun loadSnapshot(context: Context): AdminDashboardSnapshot = withContext(Dispatchers.IO) {
+        val fs = OzaraFirebase.firestore(context)
+        val errors = mutableListOf<String>()
+        val timeoutMs = 8_000L
+
+        val localFallback = loadLocalSnapshot(context)
+
+        coroutineScope {
+            val countryJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching { OzaraCountryControl.refreshForCountry(context, "UG") }
+                }
+            }
+            val dirJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("directory").limit(200).get().await().documents.associateBy { it.id }
+                    }.onFailure { errors.add("directory: ${it.localizedMessage ?: "error"}") }.getOrNull()
+                }
+            }
+            val usersDocsJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("users").limit(200).get().await().documents
+                    }.onFailure { errors.add("users: ${it.localizedMessage ?: "error"}") }.getOrNull()
+                }
+            }
+            val chatsJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("chats").limit(100).get().await().documents
+                    }.onFailure { errors.add("chats: ${it.localizedMessage ?: "error"}") }.getOrNull()
+                }
+            }
+            val statusesJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("statuses").whereEqualTo("active", true).limit(100).get().await().documents.map { d ->
+                            AdminCloudStatus(
+                                id = d.id,
+                                userId = d.getString("userId").orEmpty(),
+                                username = d.getString("username").orEmpty().ifBlank { "Member" },
+                                caption = d.getString("caption").orEmpty().ifBlank { d.getString("overlayText").orEmpty() },
+                                mediaType = d.getString("mediaType").orEmpty().ifBlank { "TEXT" },
+                                mediaUrl = d.getString("mediaUrl").orEmpty()
+                            )
+                        }
+                    }.getOrNull()
+                }
+            }
+            val watchJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("watchTogetherRooms").whereEqualTo("active", true).limit(30).get().await().documents.map { d ->
+                            val parts = (d.get("participantUids") as? List<*>)?.size ?: 1
+                            AdminWatchRoom(
+                                id = d.id,
+                                channelId = d.getString("channelId").orEmpty(),
+                                channelName = d.getString("channelName").orEmpty().ifBlank { "Live Stream" },
+                                hostName = d.getString("hostName").orEmpty().ifBlank { "Host" },
+                                viewersCount = parts
+                            )
+                        }
+                    }.getOrNull()
+                }
+            }
+            val annJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("announcements").limit(30).get().await().documents.map { doc ->
+                            AdminAnnouncement(
+                                id = doc.id,
+                                title = doc.getString("title").orEmpty().ifBlank { "OZARA+ Official" },
+                                body = doc.getString("body").orEmpty(),
+                                targetCountry = doc.getString("targetCountry").orEmpty().ifBlank { "ALL" }
+                            )
+                        }
+                    }.getOrNull()
+                }
+            }
+            val appUpdateJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching { OzaraAppUpdateManager.fetchRemoteUpdateConfig(context) }.getOrNull()
+                }
+            }
+            val linkRulesJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching { OzaraLinkModeration.refreshRules(context) }.getOrNull()
+                }
+            }
+            val linkEventsJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching { OzaraLinkModeration.fetchRecentEvents(context) }.getOrNull()
+                }
+            }
+            val auditJob = async {
+                withTimeoutOrNull(timeoutMs) {
+                    runCatching {
+                        fs.collection("adminAuditLogs").limit(80).get().await().documents.map { doc ->
+                            AdminAuditLog(
+                                id = doc.id,
+                                action = doc.getString("action").orEmpty(),
+                                targetType = doc.getString("targetType").orEmpty(),
+                                targetId = doc.getString("targetId").orEmpty(),
+                                details = doc.getString("details").orEmpty(),
+                                adminEmail = doc.getString("adminEmail").orEmpty(),
+                                createdAtMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+                            )
+                        }.sortedByDescending { it.createdAtMs }
+                    }.getOrNull()
+                }
+            }
+
+            countryJob.await()
+            val dirMap = dirJob.await() ?: emptyMap()
+            val userDocs = usersDocsJob.await()
+            val chatDocs = chatsJob.await() ?: emptyList()
+
+            val users = if (userDocs != null) {
+                userDocs.mapNotNull { doc ->
+                    if (com.ozara.plus.utils.OzaraRepository.isSyntheticFakeUid(doc.id)) return@mapNotNull null
+                    val dir = dirMap[doc.id]
+                    val verified = (doc.getBoolean("hasBlueTick") == true) ||
+                        (doc.getBoolean("isVerified") == true) ||
+                        (dir?.getBoolean("verifiedBlackStar") == true)
+                    AdminCloudUser(
+                        uid = doc.id,
+                        displayName = doc.getString("displayName").orEmpty().ifBlank { "Member" },
+                        username = doc.getString("username").orEmpty().ifBlank { "user" },
+                        email = doc.getString("email").orEmpty(),
+                        ozaraNumberFormatted = doc.getString("ozaraNumberFormatted").orEmpty(),
+                        countryCode = doc.getString("countryCode").orEmpty().ifBlank { "UG" },
+                        isBanned = doc.getBoolean("isBanned") == true,
+                        isSuspended = doc.getBoolean("isSuspended") == true,
+                        suspendedReason = doc.getString("suspendedReason").orEmpty(),
+                        isVerified = verified,
+                        installedAppVersion = doc.getString("installedAppVersion").orEmpty()
+                    )
+                }
+            } else {
+                localFallback.users
+            }
+
+            val groups = chatDocs.filter { doc ->
+                val type = doc.getString("chatType").orEmpty()
+                val kind = doc.getString("kind").orEmpty()
+                type == "GROUP" || kind == "GROUP" || kind == "CHANNEL" || kind == "COMMUNITY"
+            }.map { doc ->
+                val members = (doc.get("memberUids") as? List<*>)?.size ?: 0
+                AdminCloudGroup(
+                    chatId = doc.id,
+                    title = doc.getString("title").orEmpty().ifBlank { "Group" },
+                    chatType = doc.getString("kind").orEmpty().ifBlank { doc.getString("chatType").orEmpty() },
+                    memberCount = members,
+                    isSuspended = doc.getBoolean("isSuspended") == true,
+                    isBlocked = doc.getBoolean("blocked") == true,
+                    isVerified = doc.getBoolean("verified") == true
+                )
+            }
+
+            val cloudMessages = chatDocs.take(10).map { chatDoc ->
+                async {
+                    val chatTitle = chatDoc.getString("title").orEmpty().ifBlank { chatDoc.id.take(12) }
+                    withTimeoutOrNull(5_000L) {
+                        runCatching {
+                            val msgs = fs.collection("chats").document(chatDoc.id)
+                                .collection("messages")
+                                .orderBy("createdAtMs", Query.Direction.DESCENDING)
+                                .limit(5)
+                                .get()
+                                .await()
+                            msgs.documents.map { m ->
+                                val txt = m.getString("text").orEmpty().ifBlank {
+                                    m.getString("messageType").orEmpty().ifBlank { "Media" }
+                                }
+                                AdminCloudMessage(
+                                    chatId = chatDoc.id,
+                                    chatTitle = chatTitle,
+                                    msgId = m.id,
+                                    senderName = m.getString("senderName").orEmpty().ifBlank { "Member" },
+                                    text = txt
+                                )
+                            }
+                        }.getOrDefault(emptyList())
+                    } ?: emptyList()
+                }
+            }.awaitAll().flatten()
+
+            val statuses = statusesJob.await() ?: localFallback.statuses
+            val watchRooms = watchJob.await() ?: emptyList()
+            val announcements = annJob.await() ?: emptyList()
+            val appUpdateConfig = appUpdateJob.await()
+            val linkRules = linkRulesJob.await() ?: emptyList()
+            val linkEvents = linkEventsJob.await() ?: emptyList()
+            val auditLogs = auditJob.await() ?: emptyList()
+
+            val syncOk = userDocs != null
+            val note = when {
+                errors.isNotEmpty() -> "Cloud sync warning: ${errors.first()} (showing available data)"
+                !syncOk -> "Cloud timed out — showing cached data. Tap ✓ to retry."
+                else -> ""
+            }
+
+            AdminDashboardSnapshot(
+                users = users,
+                groups = groups,
+                statuses = statuses,
+                messages = cloudMessages,
+                watchRooms = watchRooms,
+                announcements = announcements,
+                countryModes = OzaraCountryControl.allCountryModes.value,
+                appUpdateConfig = appUpdateConfig,
+                linkRules = linkRules,
+                linkEvents = linkEvents,
+                auditLogs = auditLogs,
+                cloudSynced = syncOk,
+                syncNote = note
+            )
+        }
     }
 
     suspend fun setUserBlueTick(context: Context, targetUid: String, verified: Boolean): Boolean =

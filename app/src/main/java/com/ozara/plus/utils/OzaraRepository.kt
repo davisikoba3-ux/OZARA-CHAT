@@ -165,7 +165,9 @@ object OzaraRepository {
     suspend fun createThread(
         context: Context,
         titleRaw: String,
-        kind: String // CHAT, GROUP, CHANNEL, COMMUNITY, SECRET
+        kind: String, // CHAT, GROUP, CHANNEL, COMMUNITY, SECRET
+        description: String = "",
+        isPublicOverride: Boolean? = null
     ): ChatThreadEntity = withContext(Dispatchers.IO) {
         val myUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
         val me = AccountManager.getActiveAccount(context)
@@ -219,12 +221,12 @@ object OzaraRepository {
                 "chatType" to if (isGroup || isChannel) "GROUP" else "DIRECT",
                 "kind" to kind,
                 "title" to clean,
-                "description" to "",
+                "description" to description.trim(),
                 "ownerId" to myUid,
                 "createdBy" to myUid,
                 "memberUids" to listOf(myUid),
                 "adminUids" to listOf(myUid),
-                "isPublic" to isChannel,
+                "isPublic" to (isPublicOverride ?: isChannel),
                 "disappearingSec" to thread.disappearingSeconds,
                 "lastMessagePreview" to preview,
                 "lastSenderId" to myUid,
@@ -562,6 +564,7 @@ object OzaraRepository {
             "IMAGE" -> if (msg.text.isNotBlank()) "Photo: ${msg.text}" else "Photo"
             "VIDEO" -> if (msg.text.isNotBlank()) "Video: ${msg.text}" else "Video"
             "AUDIO" -> "Voice message"
+            "APK" -> if (msg.text.isNotBlank()) "App: ${msg.text}" else "App (.apk)"
             "FILE" -> if (msg.text.isNotBlank()) "Doc: ${msg.text}" else "Document"
             "LOCATION" -> "Location shared"
             "CONTACT" -> "Contact card"

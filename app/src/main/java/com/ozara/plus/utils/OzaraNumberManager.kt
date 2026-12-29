@@ -39,19 +39,11 @@ object OzaraNumberManager {
 
     private val random = SecureRandom()
 
-    val supportedCountries: List<OzaraCountryConfig> = listOf(
-        OzaraCountryConfig("UG", "Uganda", "🇺🇬", "+256", 9, intArrayOf(7), intArrayOf(3, 3, 3)),
-        OzaraCountryConfig("KE", "Kenya", "🇰🇪", "+254", 9, intArrayOf(7, 1), intArrayOf(3, 3, 3)),
-        OzaraCountryConfig("TZ", "Tanzania", "🇹🇿", "+255", 9, intArrayOf(7, 6), intArrayOf(3, 3, 3)),
-        OzaraCountryConfig("RW", "Rwanda", "🇷🇼", "+250", 9, intArrayOf(7), intArrayOf(3, 3, 3)),
-        OzaraCountryConfig("NG", "Nigeria", "🇳🇬", "+234", 10, intArrayOf(7, 8, 9), intArrayOf(3, 3, 4)),
-        OzaraCountryConfig("ZA", "South Africa", "🇿🇦", "+27", 9, intArrayOf(6, 7, 8), intArrayOf(2, 3, 4)),
-        OzaraCountryConfig("GH", "Ghana", "🇬🇭", "+233", 9, intArrayOf(2, 5), intArrayOf(2, 3, 4)),
-        OzaraCountryConfig("US", "United States", "🇺🇸", "+1", 10, intArrayOf(2, 3, 4, 5, 6, 7, 8, 9), intArrayOf(3, 3, 4)),
-        OzaraCountryConfig("GB", "United Kingdom", "🇬🇧", "+44", 10, intArrayOf(7), intArrayOf(4, 6)),
-        OzaraCountryConfig("IN", "India", "🇮🇳", "+91", 10, intArrayOf(7, 8, 9), intArrayOf(5, 5)),
-        OzaraCountryConfig("AE", "United Arab Emirates", "🇦🇪", "+971", 9, intArrayOf(5), intArrayOf(2, 3, 4))
-    )
+    val supportedCountries: List<OzaraCountryConfig>
+        get() = OzaraWorldCountries.all
+
+    val allCountries: List<OzaraCountryConfig>
+        get() = OzaraWorldCountries.all
 
     fun detectCountryByLocale(context: Context): OzaraCountryConfig {
         val localeCountry = runCatching {
@@ -145,8 +137,6 @@ object OzaraNumberManager {
                             docRef,
                             hashMapOf(
                                 "uid" to uid,
-                                "ozaraNumber" to raw,
-                                "ozaraNumberFormatted" to formatted,
                                 "countryCode" to cfg.countryCode,
                                 "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
                             )

@@ -2,10 +2,13 @@ package com.ozara.plus.activities
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -17,6 +20,7 @@ import com.google.firebase.auth.auth
 import com.ozara.plus.firebase.CountryAccessMode
 import com.ozara.plus.firebase.OzaraCountryControl
 import com.ozara.plus.models.OzaraFormatters
+import com.ozara.plus.notifications.OzaraNotificationManager
 import com.ozara.plus.utils.OzaraAppState
 import com.ozara.plus.utils.OzaraMotion
 import com.ozara.plus.utils.OzaraMotion.applyOzaraTapAnim
@@ -39,6 +43,9 @@ class CallActivity : AppCompatActivity() {
 
     private var callId: String = ""
     private var isIncoming: Boolean = false
+    private var autoAcceptRequested: Boolean = false
+    private var pendingAccept: Boolean = false
+    private var sessionStarted: Boolean = false
     private var peerUid: String = ""
     private var peerName: String = "Member"
     private var callType: String = "VOICE"
@@ -74,6 +81,7 @@ class CallActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableLockScreenWake()
         OzaraAppState.isCallActive = true
         binding = ActivityCallBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -81,6 +89,8 @@ class CallActivity : AppCompatActivity() {
         callId = intent.getStringExtra(EXTRA_CALL_ID).orEmpty()
             .ifBlank { "call_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}" }
         isIncoming = intent.getBooleanExtra(EXTRA_IS_INCOMING, false)
+        autoAcceptRequested = intent.getBooleanExtra(EXTRA_AUTO_ACCEPT, false)
+        pendingAccept = autoAcceptRequested
         peerUid = intent.getStringExtra(EXTRA_PEER_UID).orEmpty()
         peerName = intent.getStringExtra(EXTRA_PEER_NAME).orEmpty().ifBlank { "Member" }
         callType = intent.getStringExtra(EXTRA_CALL_TYPE).orEmpty().ifBlank { "VOICE" }
@@ -95,6 +105,7 @@ class CallActivity : AppCompatActivity() {
         binding.tvCallScreenName.text = peerName
         OzaraUiUtils.bindAvatar(binding.imgCallScreenAvatar, binding.tvCallScreenInitial, peerName, null)
         binding.tvCallScreenStatus.text = when {
+            autoAcceptRequested -> "Connecting..."
             isIncoming && videoOn -> "Incoming video call..."
             isIncoming -> "Incoming voice call..."
             videoOn -> "Video Calling..."
@@ -119,26 +130,48 @@ class CallActivity : AppCompatActivity() {
 
         setupButtons(myUid)
 
-        if (isIncoming) {
+        if (isIncoming && !autoAcceptRequested) {
             binding.incomingControlsRow.visibility = View.VISIBLE
             binding.activeControlsRow.visibility = View.GONE
-            ensurePermissionsThenStart()
         } else {
             binding.incomingControlsRow.visibility = View.GONE
             binding.activeControlsRow.visibility = View.VISIBLE
-            ensurePermissionsThenStart()
+            if (autoAcceptRequested) {
+                OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
+            }
         }
+        ensurePermissionsThenStart()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val newAutoAccept = intent.getBooleanExtra(EXTRA_AUTO_ACCEPT, false)
+        val newCallId = intent.getStringExtra(EXTRA_CALL_ID).orEmpty()
+        if (newAutoAccept && (newCallId.isBlank() || newCallId == callId)) {
+            triggerAcceptCall()
+        }
+    }
+
+    private fun enableLockScreenWake() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+        @Suppress("DEPRECATION")
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        )
     }
 
     private fun setupButtons(myUid: String) {
         binding.btnCallAccept.applyOzaraTapAnim(tooltipLabel = "Accept") {
-            binding.incomingControlsRow.visibility = View.GONE
-            binding.activeControlsRow.visibility = View.VISIBLE
-            binding.tvCallScreenStatus.text = "Connecting..."
-            timeoutJob?.cancel()
-            webRtcManager?.acceptIncomingCall(myUid)
+            triggerAcceptCall(myUid)
         }
         binding.btnCallDecline.applyOzaraTapAnim(tooltipLabel = "Decline", playClickSound = false) {
+            OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
             timeoutJob?.cancel()
             webRtcManager?.declineIncomingCall()
             finishWithDirection("MISSED", 0)
@@ -172,7 +205,28 @@ class CallActivity : AppCompatActivity() {
         }
     }
 
+    private fun triggerAcceptCall(explicitUid: String? = null) {
+        pendingAccept = true
+        autoAcceptRequested = true
+        OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
+        binding.incomingControlsRow.visibility = View.GONE
+        binding.activeControlsRow.visibility = View.VISIBLE
+        if (!wasConnected) {
+            binding.tvCallScreenStatus.text = "Connecting..."
+        }
+        timeoutJob?.cancel()
+        val myUid = explicitUid ?: runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
+        val mgr = webRtcManager
+        if (mgr != null && myUid.isNotBlank()) {
+            pendingAccept = false
+            mgr.acceptIncomingCall(myUid)
+        } else {
+            ensurePermissionsThenStart()
+        }
+    }
+
     private fun ensurePermissionsThenStart() {
+        if (sessionStarted) return
         val needed = mutableListOf<String>()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.RECORD_AUDIO)
@@ -188,11 +242,13 @@ class CallActivity : AppCompatActivity() {
     }
 
     private fun startWebRtcSession() {
+        if (sessionStarted || isFinishing || isDestroyed) return
         val myUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
         if (myUid.isBlank()) {
             handleCallFailed("Call failed")
             return
         }
+        sessionStarted = true
         val myName = getSharedPreferences("ozara_v5_account_prefs", MODE_PRIVATE)
             .getString("display_name", null)
             .orEmpty()
@@ -216,6 +272,13 @@ class CallActivity : AppCompatActivity() {
 
         if (isIncoming) {
             mgr.observeIncomingCall(myUid)
+            if (pendingAccept || autoAcceptRequested) {
+                pendingAccept = false
+                binding.incomingControlsRow.visibility = View.GONE
+                binding.activeControlsRow.visibility = View.VISIBLE
+                binding.tvCallScreenStatus.text = "Connecting..."
+                mgr.acceptIncomingCall(myUid)
+            }
         } else {
             mgr.startOutgoingCall(
                 callerId = myUid,
@@ -225,12 +288,14 @@ class CallActivity : AppCompatActivity() {
             )
         }
 
-        timeoutJob?.cancel()
-        timeoutJob = lifecycleScope.launch {
-            delay(30_000L)
-            if (!wasConnected && !isFinishing && !isDestroyed) {
-                mgr.updateRemoteCallStatus("MISSED")
-                handleCallFailed("Call failed — no answer")
+        if (!pendingAccept && !autoAcceptRequested) {
+            timeoutJob?.cancel()
+            timeoutJob = lifecycleScope.launch {
+                delay(35_000L)
+                if (!wasConnected && !isFinishing && !isDestroyed) {
+                    mgr.updateRemoteCallStatus("MISSED")
+                    handleCallFailed("Call failed — no answer")
+                }
             }
         }
     }
@@ -238,7 +303,7 @@ class CallActivity : AppCompatActivity() {
     private fun handleWebRtcState(state: WebRtcCallState) {
         when (state) {
             WebRtcCallState.Ringing -> {
-                if (!wasConnected) {
+                if (!wasConnected && !autoAcceptRequested) {
                     binding.tvCallScreenStatus.text = when {
                         isIncoming -> "Incoming call..."
                         videoOn -> "Ringing (Video)..."
@@ -253,8 +318,11 @@ class CallActivity : AppCompatActivity() {
             }
             WebRtcCallState.Connected -> {
                 timeoutJob?.cancel()
+                OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
                 if (!wasConnected) {
                     wasConnected = true
+                    binding.incomingControlsRow.visibility = View.GONE
+                    binding.activeControlsRow.visibility = View.VISIBLE
                     startRealConnectedTimer()
                 }
             }
@@ -268,7 +336,7 @@ class CallActivity : AppCompatActivity() {
                 if (wasConnected) {
                     endCall()
                 } else {
-                    handleCallFailed("Call failed")
+                    handleCallFailed("Call ended")
                 }
             }
             is WebRtcCallState.Failed -> {
@@ -296,6 +364,7 @@ class CallActivity : AppCompatActivity() {
     }
 
     private fun handleCallFailed(message: String) {
+        OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
         timeoutJob?.cancel()
         timerJob?.cancel()
         binding.tvCallScreenStatus.text = message
@@ -309,6 +378,7 @@ class CallActivity : AppCompatActivity() {
     }
 
     private fun endCall() {
+        OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
         timeoutJob?.cancel()
         timerJob?.cancel()
         webRtcManager?.updateRemoteCallStatus(if (wasConnected) "ENDED" else "MISSED")
@@ -321,6 +391,7 @@ class CallActivity : AppCompatActivity() {
     private fun finishWithDirection(direction: String, duration: Int) {
         if (recorded) return
         recorded = true
+        OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
         OzaraSoundManager.playCallEnded(this)
         lifecycleScope.launch {
             if (peerUid.isNotBlank()) {
@@ -338,6 +409,7 @@ class CallActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        OzaraNotificationManager.cancelIncomingCallNotification(this, callId, peerUid)
         timeoutJob?.cancel()
         timerJob?.cancel()
         webRtcManager?.dispose()
@@ -353,6 +425,7 @@ class CallActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_CALL_ID = "extra_call_id"
         const val EXTRA_IS_INCOMING = "extra_is_incoming"
+        const val EXTRA_AUTO_ACCEPT = "extra_auto_accept"
         const val EXTRA_PEER_UID = "extra_peer_uid"
         const val EXTRA_PEER_NAME = "extra_peer_name"
         const val EXTRA_CALL_TYPE = "extra_call_type"

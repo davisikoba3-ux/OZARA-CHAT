@@ -356,19 +356,6 @@ object MainSheetsHelper {
         root.addView(
             buildActionCardRow(
                 context = activity,
-                title = "Oza AI Assistant",
-                subtitle = "Ask questions & generate custom images",
-                iconRes = R.drawable.ic_oza_ai_orb,
-                iconTintHex = null,
-                badgeBgHex = "#267B2DFF"
-            ) {
-                dialog.dismiss()
-                OzaraMotion.openActivityIos(activity, Intent(activity, AiAssistantActivity::class.java))
-            }
-        )
-        root.addView(
-            buildActionCardRow(
-                context = activity,
                 title = activity.getString(R.string.drawer_tv),
                 subtitle = "Live TV channels, radio & DVR recordings",
                 iconRes = R.drawable.ic_tv_24,
@@ -542,7 +529,7 @@ object MainSheetsHelper {
                 dialog.dismiss()
                 AlertDialog.Builder(activity, R.style.OzaraAlertDialogTheme)
                     .setTitle("About OZARA+")
-                    .setMessage("OZARA+ v${BuildConfig.VERSION_NAME}\nPure Black messaging, Oza AI, Live TV & Status updates.")
+                    .setMessage("OZARA+ v${BuildConfig.VERSION_NAME}\nPure Black messaging, Live TV & Status updates.")
                     .setPositiveButton("Close", null)
                     .show()
             }
@@ -654,8 +641,10 @@ object MainSheetsHelper {
         )
 
         val options = listOf(
-            RoomOption("New Group", "Multi-member chat, media & group calls", "GROUP", R.drawable.ic_group_24, "#2A68FF", "#262A68FF"),
+            RoomOption("Go Live (WebRTC)", "Stream live video & chat in real time", "LIVE", R.drawable.ic_videocam_24, "#E53935", "#26E53935"),
             RoomOption("New Channel", "Broadcast updates to unlimited subscribers", "CHANNEL", R.drawable.ic_megaphone_24, "#7B2DFF", "#267B2DFF"),
+            RoomOption("New Group", "Multi-member chat, media & group calls", "GROUP", R.drawable.ic_group_24, "#2A68FF", "#262A68FF"),
+            RoomOption("New Broadcast", "Send a message to multiple contacts privately", "BROADCAST", R.drawable.ic_megaphone_24, "#34C759", "#2634C759"),
             RoomOption("New Community", "Organize topic groups under one hub", "COMMUNITY", R.drawable.ic_group_24, "#00C2FF", "#2600C2FF"),
             RoomOption("New Secret Chat", "24h disappearing private conversation", "SECRET", R.drawable.ic_lock_16, "#34C759", "#2634C759")
         )
@@ -670,7 +659,11 @@ object MainSheetsHelper {
                     badgeBgHex = opt.badgeBg
                 ) {
                     dialog.dismiss()
-                    showCreateThreadSheet(activity, opt.label, opt.kind, opt.iconRes, opt.tint, opt.badgeBg)
+                    when (opt.kind) {
+                        "LIVE" -> showStartLiveSheet(activity)
+                        "BROADCAST" -> showNewBroadcastSheet(activity)
+                        else -> showCreateThreadSheet(activity, opt.label, opt.kind, opt.iconRes, opt.tint, opt.badgeBg)
+                    }
                 }
             )
         }
@@ -1056,6 +1049,92 @@ object MainSheetsHelper {
         return row
     }
 
+    fun showCreateChannelSheet(activity: AppCompatActivity) {
+        showCreateThreadSheet(
+            activity = activity,
+            titleLabel = "Channel",
+            kind = "CHANNEL",
+            iconRes = R.drawable.ic_megaphone_24,
+            iconTintHex = "#7B2DFF",
+            badgeBgHex = "#267B2DFF"
+        )
+    }
+
+    fun showStartLiveSheet(activity: AppCompatActivity) {
+        val sheet = BottomSheetDialog(activity, R.style.OzaraBottomSheetDialogTheme)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(activity, 20), dp(activity, 12), dp(activity, 20), dp(activity, 24))
+        }
+        addDragHandle(activity, root)
+        root.addView(TextView(activity).apply {
+            text = "Go Live (WebRTC)"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+        })
+        root.addView(TextView(activity).apply {
+            text = "Start a live video broadcast so friends & followers can watch and chat with you."
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+            setPadding(0, dp(activity, 4), 0, dp(activity, 14))
+        })
+
+        val inputWrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(activity, 52)
+            setBackgroundResource(R.drawable.bg_input_bar_28)
+            setPadding(dp(activity, 16), 0, dp(activity, 16), 0)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(activity, 16) }
+        }
+        val etLiveTitle = EditText(activity).apply {
+            hint = "What are you streaming today?"
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+            setHintTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+            textSize = 15f
+            setSingleLine(true)
+            background = null
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(activity, 48))
+        }
+        inputWrap.addView(etLiveTitle)
+        root.addView(inputWrap)
+
+        root.addView(TextView(activity).apply {
+            text = "Start Live Broadcast"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minimumHeight = dp(activity, 50)
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(activity, 20).toFloat()
+                setColor(Color.parseColor("#E53935"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener {
+                val title = etLiveTitle.text?.toString().orEmpty().trim().ifBlank { "OZARA+ Live Stream" }
+                sheet.dismiss()
+                OzaraMotion.openActivityIos(
+                    activity,
+                    Intent(activity, LiveBroadcastActivity::class.java).apply {
+                        putExtra("extra_is_host", true)
+                        putExtra("extra_live_title", title)
+                    }
+                )
+            }
+        })
+        configureExpandedSheet(sheet, root)
+        sheet.show()
+        etLiveTitle.requestFocus()
+    }
+
     private fun showCreateThreadSheet(
         activity: AppCompatActivity,
         titleLabel: String,
@@ -1091,7 +1170,7 @@ object MainSheetsHelper {
         })
         col.addView(TextView(activity).apply {
             text = when (kind) {
-                "CHANNEL" -> "Publish posts, media & links to followers"
+                "CHANNEL" -> "Publish posts, videos, apps & links to followers"
                 "GROUP" -> "Chat & host group voice/video calls"
                 "COMMUNITY" -> "Unite multiple related groups"
                 else -> "Messages auto-disappear after 24 hours"
@@ -1121,7 +1200,7 @@ object MainSheetsHelper {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(activity, 16) }
+            ).apply { bottomMargin = dp(activity, 12) }
         }
         val input = EditText(activity).apply {
             hint = when (kind) {
@@ -1143,6 +1222,35 @@ object MainSheetsHelper {
         inputWrap.addView(input)
         root.addView(inputWrap)
 
+        var etChannelDesc: EditText? = null
+        if (kind == "CHANNEL") {
+            val descWrap = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(activity, 52)
+                setBackgroundResource(R.drawable.bg_input_bar_28)
+                setPadding(dp(activity, 16), dp(activity, 4), dp(activity, 16), dp(activity, 4))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(activity, 14) }
+            }
+            etChannelDesc = EditText(activity).apply {
+                hint = "Channel description (optional)"
+                setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+                setHintTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+                textSize = 14f
+                maxLines = 2
+                background = null
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(activity, 44)
+                )
+            }
+            descWrap.addView(etChannelDesc)
+            root.addView(descWrap)
+        }
+
         val createBtn = TextView(activity).apply {
             text = "Create $titleLabel"
             textSize = 15f
@@ -1161,9 +1269,10 @@ object MainSheetsHelper {
                     OzaraUiUtils.showToast(activity, "Please enter a name")
                     return@setOnClickListener
                 }
+                val desc = etChannelDesc?.text?.toString().orEmpty().trim()
                 sheet.dismiss()
                 activity.lifecycleScope.launch {
-                    val created = OzaraRepository.createThread(activity, raw, kind)
+                    val created = OzaraRepository.createThread(activity, raw, kind, description = desc)
                     OzaraMotion.openActivityIos(
                         activity,
                         Intent(activity, ChatActivity::class.java).apply {
@@ -1178,6 +1287,259 @@ object MainSheetsHelper {
         configureExpandedSheet(sheet, root)
         sheet.show()
         input.requestFocus()
+    }
+
+    fun showNewBroadcastSheet(activity: AppCompatActivity) {
+        val sheet = BottomSheetDialog(activity, R.style.OzaraBottomSheetDialogTheme)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(activity, 18), dp(activity, 12), dp(activity, 18), dp(activity, 20))
+        }
+        addDragHandle(activity, root)
+
+        val headerRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(activity, 2), 0, 0, dp(activity, 12))
+        }
+        val titleCol = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(TextView(activity).apply {
+            text = "New Broadcast"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+        })
+        val tvSelectedSub = TextView(activity).apply {
+            text = "Select recipients (0 selected)"
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+            setPadding(0, dp(activity, 2), 0, 0)
+        }
+        titleCol.addView(tvSelectedSub)
+        headerRow.addView(titleCol)
+        headerRow.addView(ImageButton(activity).apply {
+            val sz = dp(activity, 48)
+            layoutParams = LinearLayout.LayoutParams(sz, sz)
+            setImageResource(R.drawable.ic_close_24)
+            setColorFilter(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+            background = ContextCompat.getDrawable(activity, R.drawable.bg_ripple_blue)
+            contentDescription = "Close"
+            setOnClickListener { sheet.dismiss() }
+        })
+        root.addView(headerRow)
+
+        val msgInputWrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(activity, 52)
+            setBackgroundResource(R.drawable.bg_input_bar_28)
+            setPadding(dp(activity, 16), dp(activity, 4), dp(activity, 16), dp(activity, 4))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(activity, 12) }
+        }
+        val etBroadcastMsg = EditText(activity).apply {
+            hint = "Write broadcast message..."
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+            setHintTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+            textSize = 14f
+            maxLines = 3
+            background = null
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { minHeight = dp(activity, 44) }
+        }
+        msgInputWrap.addView(etBroadcastMsg)
+        root.addView(msgInputWrap)
+
+        val maxListHeight = (activity.resources.displayMetrics.heightPixels * 0.36f).toInt()
+            .coerceAtLeast(dp(activity, 200))
+        val listScroll = ScrollView(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                maxListHeight
+            ).apply { bottomMargin = dp(activity, 12) }
+        }
+        val listContainer = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        listScroll.addView(listContainer)
+        root.addView(listScroll)
+
+        data class RecipientTarget(
+            val uid: String,
+            val name: String,
+            val subtitle: String,
+            val avatarUrl: String,
+            val existingChatId: String?,
+            val directoryEntry: OzaraDirectoryEntity?
+        )
+
+        val selectedUids = linkedSetOf<String>()
+        var targets: List<RecipientTarget> = emptyList()
+
+        val btnSend = TextView(activity).apply {
+            text = "Send Broadcast"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minimumHeight = dp(activity, 50)
+            setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+            setBackgroundResource(R.drawable.bg_blue_button_20)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        root.addView(btnSend)
+
+        fun updateSelectionHeader() {
+            tvSelectedSub.text = "Select recipients (${selectedUids.size} selected)"
+            btnSend.text = if (selectedUids.isEmpty()) "Send Broadcast" else "Send Broadcast to ${selectedUids.size}"
+        }
+
+        activity.lifecycleScope.launch {
+            val myUid = AccountManager.getActiveUid(activity).orEmpty()
+            val directThreads = OzaraRepository.observeChats(activity).first()
+                .filter { !it.isGroup && !it.isChannel && !it.isCommunity && !it.isBot && !it.isSavedMessages && it.peerUid.isNotBlank() && it.peerUid != myUid }
+            val dirEntries = OzaraRepository.searchDirectoryByNameOrNumber(activity, "")
+                .filter { it.uid != myUid }
+
+            val merged = LinkedHashMap<String, RecipientTarget>()
+            directThreads.forEach { t ->
+                merged[t.peerUid] = RecipientTarget(
+                    uid = t.peerUid,
+                    name = t.peerName,
+                    subtitle = t.peerOzaraNumber.ifBlank { t.peerHandle },
+                    avatarUrl = t.peerAvatarUrl,
+                    existingChatId = t.chatId,
+                    directoryEntry = null
+                )
+            }
+            dirEntries.forEach { d ->
+                if (!merged.containsKey(d.uid)) {
+                    merged[d.uid] = RecipientTarget(
+                        uid = d.uid,
+                        name = d.displayName,
+                        subtitle = d.ozaraNumberFormatted.ifBlank { "@${d.username}" },
+                        avatarUrl = d.avatarUrl,
+                        existingChatId = null,
+                        directoryEntry = d
+                    )
+                }
+            }
+            targets = merged.values.toList()
+            listContainer.removeAllViews()
+
+            if (targets.isEmpty()) {
+                listContainer.addView(TextView(activity).apply {
+                    text = "No contacts yet. Find friends by number or name first."
+                    textSize = 13f
+                    setTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+                    setPadding(dp(activity, 8), dp(activity, 16), dp(activity, 8), dp(activity, 16))
+                })
+            } else {
+                targets.forEach { item ->
+                    val row = LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        minimumHeight = dp(activity, 56)
+                        setBackgroundResource(R.drawable.bg_dark_card_16)
+                        foreground = ContextCompat.getDrawable(activity, R.drawable.bg_ripple_blue)
+                        setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 14), dp(activity, 10))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = dp(activity, 8) }
+                    }
+                    row.addView(buildAvatarCircle(activity, item.name, item.avatarUrl, sizeDp = 40))
+                    val col = LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                            marginStart = dp(activity, 12)
+                            marginEnd = dp(activity, 8)
+                        }
+                    }
+                    col.addView(TextView(activity).apply {
+                        text = item.name
+                        textSize = 14f
+                        setTypeface(null, Typeface.BOLD)
+                        setTextColor(ContextCompat.getColor(activity, R.color.ozara_white))
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    })
+                    if (item.subtitle.isNotBlank()) {
+                        col.addView(TextView(activity).apply {
+                            text = item.subtitle
+                            textSize = 12f
+                            setTextColor(ContextCompat.getColor(activity, R.color.ozara_text_grey))
+                            maxLines = 1
+                            ellipsize = TextUtils.TruncateAt.END
+                        })
+                    }
+                    row.addView(col)
+
+                    val checkIcon = ImageView(activity).apply {
+                        val sz = dp(activity, 24)
+                        layoutParams = LinearLayout.LayoutParams(sz, sz)
+                        setImageResource(R.drawable.ic_check_24)
+                        setColorFilter(Color.parseColor("#3A3F4A"))
+                        contentDescription = "Select ${item.name}"
+                    }
+                    row.addView(checkIcon)
+
+                    row.setOnClickListener {
+                        if (selectedUids.contains(item.uid)) {
+                            selectedUids.remove(item.uid)
+                            checkIcon.setColorFilter(Color.parseColor("#3A3F4A"))
+                        } else {
+                            selectedUids.add(item.uid)
+                            checkIcon.setColorFilter(Color.parseColor("#34C759"))
+                        }
+                        updateSelectionHeader()
+                    }
+                    listContainer.addView(row)
+                }
+            }
+        }
+
+        btnSend.setOnClickListener {
+            val text = etBroadcastMsg.text?.toString().orEmpty().trim()
+            if (selectedUids.isEmpty()) {
+                OzaraUiUtils.showToast(activity, "Select at least 1 contact")
+                return@setOnClickListener
+            }
+            if (text.isBlank()) {
+                OzaraUiUtils.showToast(activity, "Write a message to broadcast")
+                return@setOnClickListener
+            }
+            btnSend.isEnabled = false
+            btnSend.text = "Sending..."
+            activity.lifecycleScope.launch {
+                var sentCount = 0
+                val chosen = targets.filter { selectedUids.contains(it.uid) }
+                chosen.forEach { target ->
+                    val cid = target.existingChatId ?: target.directoryEntry?.let {
+                        OzaraRepository.startOrGetDirectChat(activity, it).chatId
+                    }
+                    if (!cid.isNullOrBlank()) {
+                        val res = OzaraRepository.sendChatMessage(activity, cid, text, messageType = "TEXT")
+                        if (res != null) sentCount++
+                    }
+                }
+                sheet.dismiss()
+                OzaraUiUtils.showToast(
+                    activity,
+                    if (sentCount > 0) "Broadcast sent to $sentCount contact(s)" else "Could not deliver broadcast"
+                )
+            }
+        }
+
+        configureExpandedSheet(sheet, root)
+        sheet.show()
     }
 
     fun showAccountSwitcherSheet(activity: AppCompatActivity) {

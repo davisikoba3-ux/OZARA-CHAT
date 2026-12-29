@@ -132,9 +132,6 @@ class MainActivity : AppCompatActivity() {
         observeUnreadChatsBadge()
         observeBackgroundRecordingBanner()
 
-        binding.fabOzaAi.applyOzaraTapAnim(tooltipLabel = "Oza AI") {
-            OzaraMotion.openActivityIos(this, Intent(this, AiAssistantActivity::class.java))
-        }
         binding.fabNewChat.applyOzaraTapAnim(tooltipLabel = getString(R.string.new_chat)) {
             showNewChatBottomSheet()
         }
@@ -258,22 +255,18 @@ class MainActivity : AppCompatActivity() {
             val fragment = when (item.itemId) {
                 R.id.nav_calls -> {
                     binding.fabNewChat.visibility = View.GONE
-                    binding.fabOzaAi.visibility = View.GONE
                     CallsFragment()
                 }
                 R.id.nav_updates -> {
                     binding.fabNewChat.visibility = View.GONE
-                    binding.fabOzaAi.visibility = View.GONE
                     UpdatesFragment()
                 }
                 R.id.nav_tools -> {
                     binding.fabNewChat.visibility = View.GONE
-                    binding.fabOzaAi.visibility = View.GONE
                     ToolsFragment()
                 }
                 else -> {
                     binding.fabNewChat.visibility = View.VISIBLE
-                    binding.fabOzaAi.visibility = View.VISIBLE
                     ChatsFragment()
                 }
             }

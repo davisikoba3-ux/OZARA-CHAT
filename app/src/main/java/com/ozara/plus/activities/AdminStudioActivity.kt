@@ -80,14 +80,35 @@ class AdminStudioActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val isAdmin = OzaraCountryControl.verifyIsAdmin(this@AdminStudioActivity)
             if (!isAdmin) {
-                denyAccessAndClose()
+                showEmailVerificationRequiredDialog()
                 return@launch
             }
             binding.tvAdminHeaderSub.text = "Logged in as ${currentUser.email}"
             setupControls()
             LiveTvCatalog.loadLocal(this@AdminStudioActivity)
+            val localSnap = AdminCloudRepository.loadLocalSnapshot(this@AdminStudioActivity)
+            applySnapshot(localSnap, isLoading = true)
             loadDashboardData()
         }
+    }
+
+    private fun showEmailVerificationRequiredDialog() {
+        if (isFinishing || isDestroyed) return
+        val user = runCatching { Firebase.auth.currentUser }.getOrNull()
+        AlertDialog.Builder(this, R.style.OzaraAlertDialogTheme)
+            .setTitle("Verify Admin Email")
+            .setMessage(
+                "Please verify ${user?.email ?: "your admin email"} before opening Admin Dashboard. " +
+                    "Check your inbox or sign in with Google."
+            )
+            .setPositiveButton("Resend Link") { _, _ ->
+                user?.sendEmailVerification()
+                OzaraUiUtils.showToast(this, "Verification email sent")
+                finish()
+            }
+            .setNegativeButton("Close") { _, _ -> finish() }
+            .setCancelable(false)
+            .show()
     }
 
     private fun denyAccessAndClose() {
@@ -109,7 +130,7 @@ class AdminStudioActivity : AppCompatActivity() {
             loadDashboardData()
         }
         binding.btnAdminQuickCountry.setOnClickListener {
-            openSection(AdminSection.BROADCAST_PUSH)
+            openSection(AdminSection.ALL_COUNTRIES)
         }
         binding.btnAdminExportJson.setOnClickListener {
             exportJsonLauncher.launch("ozara_admin_backup_${System.currentTimeMillis()}.json")
@@ -120,29 +141,49 @@ class AdminStudioActivity : AppCompatActivity() {
     }
 
     private fun loadDashboardData() {
+        binding.pbAdminSync.visibility = View.VISIBLE
         lifecycleScope.launch {
-            val snap = AdminCloudRepository.loadSnapshot(this@AdminStudioActivity)
-            latestSnapshot = snap
-
-            binding.tvStatTotalUsers.text = snap.users.size.toString()
-            binding.tvStatLiveTvs.text = LiveTvCatalog.activeChannelsFlow.value.size.toString()
-            binding.tvStatBannedUsers.text = snap.users.count { it.isBanned || it.isSuspended }.toString()
-            binding.tvStatTotalStatuses.text = snap.statuses.size.toString()
-
-            AdminPanelRenderers.renderMenuRows(
-                activity = this@AdminStudioActivity,
-                container = binding.adminMenuListCard,
-                snapshot = snap
-            ) { section ->
-                openSection(section)
+            val snap = runCatching {
+                AdminCloudRepository.loadSnapshot(this@AdminStudioActivity)
+            }.getOrElse { err ->
+                AdminCloudRepository.loadLocalSnapshot(this@AdminStudioActivity).copy(
+                    cloudSynced = false,
+                    syncNote = "Cloud error: ${err.localizedMessage ?: "unreachable"} (showing local data)"
+                )
             }
+            binding.pbAdminSync.visibility = View.GONE
+            applySnapshot(snap, isLoading = false)
+        }
+    }
 
-            val currentSection = activeSection
-            if (currentSection == null) {
-                showHomeDashboard()
-            } else {
-                renderSectionDetail(currentSection, snap)
-            }
+    private fun applySnapshot(snap: AdminDashboardSnapshot, isLoading: Boolean) {
+        latestSnapshot = snap
+        binding.pbAdminSync.visibility = if (isLoading) View.VISIBLE else View.GONE
+        if (snap.syncNote.isNotBlank() && !isLoading) {
+            binding.tvAdminSyncStatus.text = snap.syncNote
+            binding.tvAdminSyncStatus.visibility = View.VISIBLE
+        } else {
+            binding.tvAdminSyncStatus.visibility = View.GONE
+        }
+
+        binding.tvStatTotalUsers.text = snap.users.size.toString()
+        binding.tvStatLiveTvs.text = LiveTvCatalog.activeChannelsFlow.value.size.toString()
+        binding.tvStatBannedUsers.text = snap.users.count { it.isBanned || it.isSuspended }.toString()
+        binding.tvStatTotalStatuses.text = snap.statuses.size.toString()
+
+        AdminPanelRenderers.renderMenuRows(
+            activity = this@AdminStudioActivity,
+            container = binding.adminMenuListCard,
+            snapshot = snap
+        ) { section ->
+            openSection(section)
+        }
+
+        val currentSection = activeSection
+        if (currentSection == null) {
+            showHomeDashboard()
+        } else {
+            renderSectionDetail(currentSection, snap)
         }
     }
 
@@ -173,6 +214,9 @@ class AdminStudioActivity : AppCompatActivity() {
                 this, binding.adminDetailContainer, snapshot, lifecycleScope, refreshAction
             )
             AdminSection.ALL_USERS -> AdminPanelRenderers.renderAllUsersPanel(
+                this, binding.adminDetailContainer, snapshot, lifecycleScope, refreshAction
+            )
+            AdminSection.ALL_COUNTRIES -> AdminContentPanels.renderAllCountriesPanel(
                 this, binding.adminDetailContainer, snapshot, lifecycleScope, refreshAction
             )
             AdminSection.SUSPEND_BAN -> AdminPanelRenderers.renderSuspendBanPanel(

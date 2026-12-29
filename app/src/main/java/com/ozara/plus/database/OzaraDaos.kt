@@ -53,6 +53,9 @@ interface ChatDao {
     @Query("UPDATE chat_threads SET unreadCount = 0 WHERE chatId = :chatId")
     suspend fun clearUnread(chatId: String)
 
+    @Query("UPDATE chat_threads SET unreadCount = :count WHERE chatId = :chatId")
+    suspend fun setUnreadCount(chatId: String, count: Int)
+
     @Query("UPDATE chat_threads SET isArchived = :archived WHERE chatId = :chatId")
     suspend fun setArchived(chatId: String, archived: Boolean)
 

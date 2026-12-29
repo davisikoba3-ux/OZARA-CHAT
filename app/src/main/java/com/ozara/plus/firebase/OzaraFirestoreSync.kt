@@ -35,9 +35,20 @@ object OzaraFirestoreSync {
     private var callsReg: ListenerRegistration? = null
     private var tvCatalogReg: ListenerRegistration? = null
     private var countryControlReg: ListenerRegistration? = null
+    private var liveBroadcastsReg: ListenerRegistration? = null
+    private var announcementsReg: ListenerRegistration? = null
     private var messagesReg: ListenerRegistration? = null
     private var activeMessagesChatId: String = ""
     private val seenCallIds = Collections.synchronizedSet(mutableSetOf<String>())
+    private val seenStatusNotifIds = Collections.synchronizedSet(mutableSetOf<String>())
+    private val seenLiveNotifIds = Collections.synchronizedSet(mutableSetOf<String>())
+    private val seenAnnouncementNotifIds = Collections.synchronizedSet(mutableSetOf<String>())
+    @Volatile
+    private var statusesBaselineDone = false
+    @Volatile
+    private var liveBaselineDone = false
+    @Volatile
+    private var announcementsBaselineDone = false
 
     @Synchronized
     fun start(context: Context) {
@@ -140,6 +151,42 @@ object OzaraFirestoreSync {
                     runCatching { OzaraCountryControl.refreshForCountry(appCtx, iso) }
                 }
             }
+
+        liveBroadcastsReg = fs.collection("liveBroadcasts")
+            .whereEqualTo("status", "LIVE")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) return@addSnapshotListener
+                val baseline = liveBaselineDone
+                for (doc in snap.documents) {
+                    val roomId = doc.id
+                    if (!seenLiveNotifIds.add(roomId)) continue
+                    if (!baseline) continue
+                    val hostId = doc.getString("hostId").orEmpty()
+                    if (hostId == uid) continue
+                    val hostName = doc.getString("hostName").orEmpty().ifBlank { "Member" }
+                    val title = doc.getString("title").orEmpty().ifBlank { "Live Stream" }
+                    OzaraNotificationManager.showLiveStreamNotification(appCtx, roomId, hostName, title)
+                }
+                liveBaselineDone = true
+            }
+
+        announcementsReg = fs.collection("announcements")
+            .whereEqualTo("active", true)
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) return@addSnapshotListener
+                val baseline = announcementsBaselineDone
+                for (doc in snap.documents) {
+                    val annId = doc.id
+                    if (!seenAnnouncementNotifIds.add(annId)) continue
+                    if (!baseline) continue
+                    val title = doc.getString("title").orEmpty().ifBlank { "OZARA+ Update" }
+                    val body = doc.getString("message").orEmpty()
+                        .ifBlank { doc.getString("body").orEmpty() }
+                        .ifBlank { "New announcement available" }
+                    OzaraNotificationManager.showUpdateNotification(appCtx, title, body)
+                }
+                announcementsBaselineDone = true
+            }
     }
 
     suspend fun refreshTvCatalog(context: Context) {
@@ -196,16 +243,26 @@ object OzaraFirestoreSync {
         callsReg?.remove()
         tvCatalogReg?.remove()
         countryControlReg?.remove()
+        liveBroadcastsReg?.remove()
+        announcementsReg?.remove()
         messagesReg?.remove()
         chatsReg = null
         statusesReg = null
         callsReg = null
         tvCatalogReg = null
         countryControlReg = null
+        liveBroadcastsReg = null
+        announcementsReg = null
         messagesReg = null
         activeMessagesChatId = ""
         activeUid = ""
         seenCallIds.clear()
+        seenStatusNotifIds.clear()
+        seenLiveNotifIds.clear()
+        seenAnnouncementNotifIds.clear()
+        statusesBaselineDone = false
+        liveBaselineDone = false
+        announcementsBaselineDone = false
     }
 
     private suspend fun syncChatsSnapshot(
@@ -594,7 +651,22 @@ object OzaraFirestoreSync {
                 expiresAtMs = expiresAtMs
             )
             statusDao.upsert(entity)
+            if (seenStatusNotifIds.add(id) && statusesBaselineDone && entity.userId != myUid) {
+                val preview = entity.caption.ifBlank {
+                    when (entity.mediaType) {
+                        "VIDEO" -> "Shared a new video status"
+                        "IMAGE" -> "Shared a new photo status"
+                        else -> "Posted a new status update"
+                    }
+                }
+                OzaraNotificationManager.showUpdateNotification(
+                    context = context,
+                    title = "New Status • ${entity.username}",
+                    body = preview
+                )
+            }
         }
+        statusesBaselineDone = true
 
         val currentLocal = statusDao.getAllActiveSync(now)
         for (local in currentLocal) {

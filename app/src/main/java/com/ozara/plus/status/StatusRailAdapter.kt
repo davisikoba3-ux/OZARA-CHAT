@@ -16,8 +16,10 @@ data class StatusRailItem(
     val id: String,
     val label: String,
     val avatarUrl: String,
+    val previewMediaPath: String = "",
     val count: Int,
     val isMyStatus: Boolean,
+    val isOwnEntry: Boolean = false,
     val hasUnviewed: Boolean,
     val segmentUnseenFlags: List<Boolean>,
     val firstStatusId: String,
@@ -34,52 +36,60 @@ class StatusRailAdapter(
 
     private var items: List<StatusRailItem> = emptyList()
     private val animatedKeys = mutableSetOf<String>()
-    private val springInterp = OvershootInterpolator(1.35f)
+    private val springInterp = OvershootInterpolator(1.28f)
 
     fun submitData(
         myAvatar: String,
         myStatuses: List<StatusEntity>,
         friendStatuses: List<StatusEntity>
     ) {
-        val grouped = friendStatuses
-            .groupBy { it.userId }
-            .map { (uid, list) ->
-                val chrono = list.sortedBy { it.createdAtMs }
-                val newest = chrono.last()
-                val firstUnseen = chrono.firstOrNull { !it.isViewed } ?: chrono.first()
-                val flags = chrono.map { !it.isViewed }
-                StatusRailItem(
-                    id = uid,
-                    label = newest.username.substringBefore(" ").take(10),
-                    avatarUrl = newest.userAvatarUrl,
-                    count = chrono.size,
-                    isMyStatus = false,
-                    hasUnviewed = flags.any { it },
-                    segmentUnseenFlags = flags,
-                    firstStatusId = firstUnseen.id,
-                    latestTimestampMs = newest.createdAtMs,
-                    latestCaption = newest.caption.ifBlank { newest.overlayText }
-                )
-            }
-            .sortedWith(
-                compareByDescending<StatusRailItem> { it.hasUnviewed }
-                    .thenByDescending { it.latestTimestampMs }
-            )
-
-        val myChrono = myStatuses.sortedBy { it.createdAtMs }
+        val myChrono = myStatuses.sortedByDescending { it.createdAtMs }
         val myItem = StatusRailItem(
-            id = "my_status",
-            label = "My Status",
+            id = "my_status_add",
+            label = "Add Status",
             avatarUrl = myAvatar,
+            previewMediaPath = "",
             count = myChrono.size,
             isMyStatus = true,
+            isOwnEntry = true,
             hasUnviewed = false,
             segmentUnseenFlags = List(myChrono.size.coerceAtLeast(1)) { false },
             firstStatusId = myChrono.firstOrNull()?.id.orEmpty(),
-            latestTimestampMs = myChrono.lastOrNull()?.createdAtMs ?: 0L,
-            latestCaption = myChrono.lastOrNull()?.caption.orEmpty()
+            latestTimestampMs = myChrono.firstOrNull()?.createdAtMs ?: 0L,
+            latestCaption = myChrono.firstOrNull()?.caption.orEmpty()
         )
-        items = listOf(myItem) + grouped
+
+        // Show ALL active statuses individually at once in the horizontal left-scrolling rail
+        val allStatuses = (myStatuses + friendStatuses)
+            .sortedWith(
+                compareBy<StatusEntity> { it.isViewed }
+                    .thenByDescending { it.createdAtMs }
+            )
+            .map { st ->
+                val isOwn = myStatuses.any { it.id == st.id }
+                val baseLabel = if (isOwn) {
+                    "You"
+                } else {
+                    st.username.substringBefore(" ").ifBlank { "Status" }.take(10)
+                }
+                val snippet = st.caption.ifBlank { st.overlayText }
+                StatusRailItem(
+                    id = "status_${st.id}",
+                    label = baseLabel,
+                    avatarUrl = st.userAvatarUrl,
+                    previewMediaPath = if (st.mediaType == "IMAGE" || st.mediaType == "VIDEO") st.mediaLocalPath else "",
+                    count = 1,
+                    isMyStatus = false,
+                    isOwnEntry = isOwn,
+                    hasUnviewed = !st.isViewed && !isOwn,
+                    segmentUnseenFlags = listOf(!st.isViewed),
+                    firstStatusId = st.id,
+                    latestTimestampMs = st.createdAtMs,
+                    latestCaption = snippet
+                )
+            }
+
+        items = listOf(myItem) + allStatuses
         notifyDataSetChanged()
     }
 
@@ -101,37 +111,38 @@ class StatusRailAdapter(
             b.tvRailName.setTextColor(
                 ContextCompat.getColor(
                     ctx,
-                    if (item.hasUnviewed || item.isMyStatus) R.color.ozara_white else R.color.ozara_text_grey
+                    if (item.hasUnviewed || item.isMyStatus || item.isOwnEntry) R.color.ozara_white else R.color.ozara_text_grey
                 )
             )
 
             b.statusRingView.setSegments(
                 unseenFlags = item.segmentUnseenFlags,
-                isMyOwnNoGlow = item.isMyStatus
+                isMyOwnNoGlow = item.isMyStatus || item.isOwnEntry
             )
             b.tvRailPlusBadge.visibility = if (item.isMyStatus) View.VISIBLE else View.GONE
 
+            val thumbOrAvatar = item.previewMediaPath.ifBlank { item.avatarUrl }
             OzaraUiUtils.bindAvatar(
                 b.ivRailAvatar,
                 b.tvRailInitial,
-                if (item.isMyStatus) "Me" else item.label,
-                item.avatarUrl
+                if (item.isMyStatus) "+" else item.label,
+                thumbOrAvatar
             )
 
-            // Staggered Right -> Left entrance animation on first bind (+40ms per item)
+            // Smooth Right -> Left staggered entrance animation
             if (animatedKeys.add(item.id)) {
                 val dp = ctx.resources.displayMetrics.density
                 b.root.alpha = 0f
-                b.root.translationX = 20f * dp
-                b.root.scaleX = 0.8f
-                b.root.scaleY = 0.8f
+                b.root.translationX = 28f * dp
+                b.root.scaleX = 0.84f
+                b.root.scaleY = 0.84f
                 b.root.animate()
                     .alpha(1f)
                     .translationX(0f)
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setStartDelay((position * 40L).coerceAtMost(280L))
-                    .setDuration(250L)
+                    .setStartDelay((position * 35L).coerceAtMost(280L))
+                    .setDuration(260L)
                     .setInterpolator(springInterp)
                     .start()
             } else {
@@ -146,8 +157,8 @@ class StatusRailAdapter(
                 b.statusRingView.pulseRing()
                 view.animate().cancel()
                 view.animate()
-                    .scaleX(0.85f)
-                    .scaleY(0.85f)
+                    .scaleX(0.86f)
+                    .scaleY(0.86f)
                     .setDuration(75L)
                     .withEndAction {
                         view.animate()

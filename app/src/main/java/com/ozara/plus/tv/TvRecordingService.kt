@@ -40,7 +40,7 @@ class TvRecordingService : Service() {
                 if (saved != null && OzaraNotificationManager.hasNotificationPermission(this)) {
                     val doneNotif = NotificationCompat.Builder(this, OzaraNotificationManager.CHANNEL_RECORDING)
                         .setSmallIcon(R.drawable.ic_notif_ozara)
-                        .setColor(ContextCompat.getColor(this, R.color.ozara_blue_primary))
+                        .setColor(ContextCompat.getColor(this, R.color.ozara_notif_red))
                         .setContentTitle("Recording Saved")
                         .setContentText("${saved.name} (${TvStreamRecorder.formatBytes(saved.length())})")
                         .setAutoCancel(true)
@@ -124,7 +124,7 @@ class TvRecordingService : Service() {
 
         return NotificationCompat.Builder(this, OzaraNotificationManager.CHANNEL_RECORDING)
             .setSmallIcon(R.drawable.ic_notif_ozara)
-            .setColor(ContextCompat.getColor(this, R.color.ozara_error_red))
+            .setColor(ContextCompat.getColor(this, R.color.ozara_notif_red))
             .setContentTitle("Recording $channelName")
             .setContentText(content)
             .setOngoing(true)

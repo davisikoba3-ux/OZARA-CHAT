@@ -476,6 +476,63 @@ service cloud.firestore {
       }
     }
 
+    match /liveBroadcasts/{roomId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       incoming().hostId == request.auth.uid &&
+                       incoming().status in ['LIVE', 'ENDED'] &&
+                       isValidString(incoming().title, 1, 140) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       incoming().hostId == existing().hostId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         existing().hostId == request.auth.uid ||
+                         isAdmin() ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['viewerCount', 'likesCount', 'updatedAt'])
+                       );
+      allow delete: if isAdmin() || (isSignedIn() && existing().hostId == request.auth.uid);
+
+      match /viewers/{viewerUid} {
+        allow get, list: if isSignedIn();
+        allow create, update: if isSignedIn() && (
+          viewerUid == request.auth.uid ||
+          get(/databases/$(database)/documents/liveBroadcasts/$(roomId)).data.hostId == request.auth.uid
+        );
+        allow delete: if isSignedIn() && (
+          viewerUid == request.auth.uid ||
+          get(/databases/$(database)/documents/liveBroadcasts/$(roomId)).data.hostId == request.auth.uid ||
+          isAdmin()
+        );
+
+        match /candidates/{candId} {
+          allow get, list: if isSignedIn() && (
+            viewerUid == request.auth.uid ||
+            get(/databases/$(database)/documents/liveBroadcasts/$(roomId)).data.hostId == request.auth.uid ||
+            isAdmin()
+          );
+          allow create: if isSignedIn() &&
+                           incoming().senderId == request.auth.uid &&
+                           (viewerUid == request.auth.uid ||
+                            get(/databases/$(database)/documents/liveBroadcasts/$(roomId)).data.hostId == request.auth.uid);
+          allow update, delete: if isAdmin();
+        }
+      }
+
+      match /comments/{commentId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() &&
+                         incoming().senderId == request.auth.uid &&
+                         isValidString(incoming().text, 1, 500) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time;
+        allow delete: if isAdmin() || (isSignedIn() && existing().senderId == request.auth.uid);
+      }
+    }
+
     match /ozara_shop_products/{productId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() &&

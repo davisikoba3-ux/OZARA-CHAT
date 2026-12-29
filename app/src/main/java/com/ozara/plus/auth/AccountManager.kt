@@ -243,6 +243,27 @@ object AccountManager {
             Result.success(acc)
         }
 
+    fun hasInternetConnection(context: Context): Boolean {
+        return runCatching {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+                ?: return false
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }.getOrDefault(true)
+    }
+
+    fun mapGoogleSignInError(statusCode: Int, fallback: String? = null): String = when (statusCode) {
+        7 -> "Network error (7): Your phone couldn't reach Google Sign-In servers. Check your Wi-Fi or mobile data, turn off any VPN or DNS blocker, or use Continue with Email."
+        10 -> "Google Sign-In configuration error (10): Check the app signing SHA-1 in Firebase Console, or use Continue with Email."
+        12500 -> "Google Play Services sign-in failed (12500). Please update Google Play Services or use Continue with Email."
+        12501 -> "Google Sign-In cancelled."
+        12502 -> "Sign-in is already in progress. Please wait a moment and try again."
+        16 -> "Google Sign-In API unavailable on this device. Please use Continue with Email."
+        else -> fallback?.takeIf { it.isNotBlank() }
+            ?: "Google Sign-In failed (code $statusCode). Please try again or use Continue with Email."
+    }
+
     suspend fun signInWithCredentialManager(
         context: Context,
         silentOnly: Boolean = false
@@ -254,6 +275,11 @@ object AccountManager {
         }.getOrDefault("")
         if (clientId.isBlank() || clientId.startsWith("YOUR_")) {
             return Result.failure(IllegalStateException("Google Web Client ID not configured in google-services.json"))
+        }
+        if (!hasInternetConnection(activity)) {
+            return Result.failure(
+                IllegalStateException(mapGoogleSignInError(7))
+            )
         }
         return try {
             val cm = CredentialManager.create(activity)
@@ -290,8 +316,15 @@ object AccountManager {
             Result.failure(e)
         } catch (e: NoCredentialException) {
             Result.failure(e)
+        } catch (e: com.google.firebase.FirebaseNetworkException) {
+            Result.failure(IllegalStateException(mapGoogleSignInError(7)))
         } catch (e: Exception) {
-            Result.failure(e)
+            val msg = e.localizedMessage.orEmpty()
+            if (msg.contains("network", ignoreCase = true) || msg.contains("7:")) {
+                Result.failure(IllegalStateException(mapGoogleSignInError(7)))
+            } else {
+                Result.failure(e)
+            }
         }
     }
 
@@ -317,7 +350,7 @@ object AccountManager {
         val idToken = googleAccount.idToken?.trim().orEmpty()
         if (idToken.isBlank()) {
             return@withContext Result.failure(
-                IllegalStateException("Google ID token missing. Check SHA-1 in Firebase Console.")
+                IllegalStateException("Google ID token missing. Check SHA-1 in Firebase Console or use Continue with Email.")
             )
         }
         try {
@@ -329,8 +362,10 @@ object AccountManager {
             hydrateAndSaveAuthenticatedUser(context, firebaseUser)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: com.google.firebase.FirebaseNetworkException) {
+            Result.failure(IllegalStateException(mapGoogleSignInError(7)))
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(IllegalStateException(mapAuthError(e)))
         }
     }
 
@@ -405,16 +440,37 @@ object AccountManager {
 
     private fun mapAuthError(e: Exception): String {
         val msg = e.localizedMessage.orEmpty()
+        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode.orEmpty()
         return when {
-            msg.contains("email address is already in use", ignoreCase = true) ->
-                "This email already has an account. Switch to Sign In."
-            msg.contains("password is invalid", ignoreCase = true) ||
+            e is com.google.firebase.auth.FirebaseAuthUserCollisionException ||
+                code == "ERROR_EMAIL_ALREADY_IN_USE" ||
+                msg.contains("email address is already in use", ignoreCase = true) ->
+                "This email already has an account (or was used with Google Sign-In). Switch to Sign In or tap Continue with Google."
+            code == "ERROR_OPERATION_NOT_ALLOWED" ||
+                msg.contains("operation is not allowed", ignoreCase = true) ||
+                msg.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) ->
+                "Email/Password sign-in is disabled in Firebase Console. Enable it under Authentication → Sign-in method."
+            code == "ERROR_WEAK_PASSWORD" ||
+                msg.contains("weak password", ignoreCase = true) ->
+                "Password is too weak. Use at least 6 characters with letters and numbers."
+            code == "ERROR_INVALID_EMAIL" ||
+                msg.contains("badly formatted", ignoreCase = true) ->
+                "Enter a valid email address."
+            code == "ERROR_TOO_MANY_REQUESTS" ||
+                msg.contains("too many requests", ignoreCase = true) ->
+                "Too many attempts. Please wait a few minutes and try again."
+            code == "ERROR_WRONG_PASSWORD" ||
+                code == "ERROR_INVALID_CREDENTIAL" ||
+                msg.contains("password is invalid", ignoreCase = true) ||
                 msg.contains("invalid_login_credentials", ignoreCase = true) ||
+                msg.contains("credential is incorrect", ignoreCase = true) ||
                 msg.contains("incorrect", ignoreCase = true) ->
-                "Incorrect email or password."
-            msg.contains("no user record", ignoreCase = true) ->
+                "Incorrect email or password. If you originally signed up with Google, tap Continue with Google or reset your password."
+            code == "ERROR_USER_NOT_FOUND" ||
+                msg.contains("no user record", ignoreCase = true) ->
                 "No account found for this email. Switch to Create Account."
-            msg.contains("network", ignoreCase = true) ->
+            e is com.google.firebase.FirebaseNetworkException ||
+                msg.contains("network", ignoreCase = true) ->
                 "Network error. Check your internet connection."
             msg.isNotBlank() -> msg
             else -> "Authentication failed"
@@ -1045,6 +1101,7 @@ object AccountManager {
             .clear()
             .apply()
         _activeUidFlow.value = null
+        runCatching { Firebase.auth.signOut() }
         CoroutineScope(NonCancellable + Dispatchers.IO).launch {
             if (!uid.isNullOrBlank()) {
                 runCatching {
@@ -1061,7 +1118,6 @@ object AccountManager {
                 CredentialManager.create(appCtx).clearCredentialState(ClearCredentialStateRequest())
             }
             runCatching { buildGoogleSignInClient(appCtx).signOut() }
-            runCatching { Firebase.auth.signOut() }
         }
     }
 }

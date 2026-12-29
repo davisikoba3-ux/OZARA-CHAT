@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/ozara_black">
 
-    <!-- Center hero logo lockup -->
+    <!-- Clean X-style monochrome centered brand mark -->
     <LinearLayout
         android:id="@+id/splashCenterGroup"
         android:layout_width="wrap_content"
@@ -21,21 +21,22 @@
 
         <FrameLayout
             android:id="@+id/splashLogoWrap"
-            android:layout_width="180dp"
-            android:layout_height="180dp">
+            android:layout_width="136dp"
+            android:layout_height="136dp">
 
             <View
                 android:id="@+id/splashGlow"
-                android:layout_width="180dp"
-                android:layout_height="180dp"
+                android:layout_width="136dp"
+                android:layout_height="136dp"
                 android:layout_gravity="center"
                 android:alpha="0.0"
+                android:visibility="invisible"
                 android:background="@drawable/bg_splash_glow" />
 
             <ImageView
                 android:id="@+id/imgSplashLogo"
-                android:layout_width="108dp"
-                android:layout_height="108dp"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
                 android:layout_gravity="center"
                 android:contentDescription="@string/app_name"
                 android:src="@drawable/ic_ozara_o_plus_logo" />
@@ -47,30 +48,30 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="@font/roboto"
-            android:letterSpacing="0.18"
+            android:letterSpacing="0.16"
             android:text="@string/app_name"
             android:textColor="@color/ozara_white"
-            android:textSize="@dimen/_28sp"
+            android:textSize="@dimen/_24sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvSplashTagline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_8dp"
+            android:layout_marginTop="@dimen/_6dp"
             android:fontFamily="@font/roboto"
-            android:letterSpacing="0.04"
-            android:text="@string/splash_tagline"
-            android:textColor="@color/ozara_text_grey"
+            android:letterSpacing="0.06"
+            android:text="Private · Fast · Live"
+            android:textColor="@color/ozara_x_muted"
             android:textSize="@dimen/_12sp" />
     </LinearLayout>
 
-    <!-- Subtle loading pulse dots -->
+    <!-- Kept subtle monochrome for crisp minimal launch -->
     <LinearLayout
         android:id="@+id/splashPulseRow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/_24dp"
+        android:layout_marginBottom="@dimen/_20dp"
         android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintBottom_toTopOf="@id/splashFooterGroup"
@@ -79,32 +80,29 @@
 
         <View
             android:id="@+id/splashDot1"
-            android:layout_width="6dp"
-            android:layout_height="6dp"
+            android:layout_width="4dp"
+            android:layout_height="4dp"
             android:layout_marginEnd="6dp"
-            android:alpha="0.45"
-            android:background="@drawable/bg_circle_blue"
-            android:backgroundTint="@color/ozara_purple_accent" />
+            android:alpha="0.35"
+            android:background="@drawable/bg_dot_white_8" />
 
         <View
             android:id="@+id/splashDot2"
-            android:layout_width="6dp"
-            android:layout_height="6dp"
+            android:layout_width="4dp"
+            android:layout_height="4dp"
             android:layout_marginEnd="6dp"
-            android:alpha="0.7"
-            android:background="@drawable/bg_circle_blue"
-            android:backgroundTint="@color/ozara_blue_primary" />
+            android:alpha="0.65"
+            android:background="@drawable/bg_dot_white_8" />
 
         <View
             android:id="@+id/splashDot3"
-            android:layout_width="6dp"
-            android:layout_height="6dp"
-            android:alpha="0.45"
-            android:background="@drawable/bg_circle_blue"
-            android:backgroundTint="@color/ozara_cyan_accent" />
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:alpha="0.35"
+            android:background="@drawable/bg_dot_white_8" />
     </LinearLayout>
 
-    <!-- Discreet footer -->
+    <!-- Minimal monochrome footer -->
     <LinearLayout
         android:id="@+id/splashFooterGroup"
         android:layout_width="wrap_content"
@@ -121,10 +119,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/roboto"
-            android:letterSpacing="0.08"
-            android:text="@string/splash_footer"
-            android:textColor="@color/ozara_white_60"
-            android:textSize="@dimen/_11sp" />
+            android:letterSpacing="0.14"
+            android:text="OZARA+"
+            android:textColor="@color/ozara_x_muted"
+            android:textSize="@dimen/_11sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvSplashVersion"
@@ -132,7 +131,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="@font/roboto"
-            android:textColor="@color/ozara_text_grey"
+            android:textColor="@color/ozara_x_muted"
             android:textSize="@dimen/_10sp" />
     </LinearLayout>
 

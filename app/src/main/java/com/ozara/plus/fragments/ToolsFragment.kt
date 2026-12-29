@@ -85,12 +85,9 @@ class ToolsFragment : Fragment() {
             }
         }
 
-        // 10 Clean WhatsApp-style Tool Rows
+        // Clean WhatsApp-style Tool Rows
         binding.rowToolStickers.setOnClickListener {
             com.ozara.plus.utils.OzaraMotion.openActivityIos(requireActivity(), Intent(requireContext(), StickerMakerActivity::class.java))
-        }
-        binding.rowToolAiAssistant.setOnClickListener {
-            com.ozara.plus.utils.OzaraMotion.openActivityIos(requireActivity(), Intent(requireContext(), com.ozara.plus.activities.AiAssistantActivity::class.java))
         }
         binding.rowToolAvatar.setOnClickListener {
             com.ozara.plus.utils.OzaraMotion.openActivityIos(requireActivity(), Intent(requireContext(), ProfileActivity::class.java))
@@ -133,7 +130,6 @@ class ToolsFragment : Fragment() {
         val q = query.trim().lowercase()
         val entries: List<Triple<View, View?, String>> = listOf(
             Triple(binding.rowToolStickers, binding.divToolStickers, "stickers express fun packs"),
-            Triple(binding.rowToolAiAssistant, binding.divToolAiAssistant, "oza ai meta style chat images"),
             Triple(binding.rowToolAvatar, binding.divToolAvatar, "avatar personal 3d profile"),
             Triple(binding.rowToolLiveTv, binding.divToolLiveTv, "live tv watch channels hd"),
             Triple(binding.rowToolBrowser, binding.divToolBrowser, "browser fast private web"),

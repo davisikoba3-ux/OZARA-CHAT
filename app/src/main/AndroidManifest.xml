@@ -18,6 +18,13 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".OliOtyaApplication"
         android:allowBackup="true"
@@ -74,6 +81,16 @@
         <activity
             android:name="com.ozara.plus.activities.CallActivity"
             android:exported="false"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.OzaraBlackBlue" />
+
+        <activity
+            android:name="com.ozara.plus.activities.LiveBroadcastActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.OzaraBlackBlue" />
 
         <activity
@@ -94,12 +111,6 @@
 
         <activity
             android:name="com.ozara.plus.activities.AdminStudioActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.OzaraBlackBlue" />
-
-        <activity
-            android:name="com.ozara.plus.activities.AiAssistantActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.OzaraBlackBlue" />
@@ -156,10 +167,10 @@
             android:resource="@drawable/ic_notif_ozara" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/ozara_black" />
+            android:resource="@color/ozara_notif_red" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="ozara_chats" />
+            android:value="ozara_chats_v2" />
 
         <service
             android:name="com.ozara.plus.notifications.OzaraFirebaseMessagingService"

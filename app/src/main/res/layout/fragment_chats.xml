@@ -24,6 +24,144 @@
         android:layout_height="@dimen/_1dp"
         android:background="@color/ozara_divider" />
 
+    <!-- WhatsApp-style Chat Filter Pills (48dp touch wrappers around 32dp sleek pills) -->
+    <HorizontalScrollView
+        android:id="@+id/chatFilterScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ozara_black"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/chipWrapChatsAll"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/chipChatsAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tv_chip_selected"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="All"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/chipWrapChatsUnread"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/chipChatsUnread"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tv_chip_unselected"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Unread"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/chipWrapChatsFavorites"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/chipChatsFavorites"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tv_chip_unselected"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Favorites"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/chipWrapChatsGroups"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/chipChatsGroups"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tv_chip_unselected"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Groups"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/chipWrapChatsArchived"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/chipChatsArchived"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tv_chip_unselected"
+                    android:fontFamily="@font/roboto"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Archived"
+                    android:textColor="@color/ozara_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

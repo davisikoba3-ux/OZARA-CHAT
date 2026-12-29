@@ -27,7 +27,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FieldValue
-import com.ozara.plus.ai.OzaAiRepository
 import com.ozara.plus.database.ChatThreadEntity
 import com.ozara.plus.database.OzaraDatabase
 import com.ozara.plus.database.StatusEntity
@@ -52,7 +51,6 @@ class StatusViewerActivity : AppCompatActivity() {
     private var progressJob: Job? = null
     private var isPaused: Boolean = false
     private var isMuted: Boolean = false
-    private var showingTranslation: Boolean = false
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -157,41 +155,7 @@ class StatusViewerActivity : AppCompatActivity() {
             OzaraUiUtils.showToast(this, if (isMuted) "Muted" else "Sound on")
         }
 
-        binding.tvViewerTranslate.setOnClickListener {
-            val st = currentStatus ?: return@setOnClickListener
-            val original = st.caption.ifBlank { st.overlayText }
-            if (original.isBlank()) return@setOnClickListener
-            showingTranslation = !showingTranslation
-            if (showingTranslation) {
-                binding.tvViewerTranslate.text = "Translating..."
-                val targetLang = resolveTargetLanguageName()
-                lifecycleScope.launch {
-                    val translated = OzaAiRepository.translateText(original, targetLang)
-                    if (translated != null) {
-                        if (st.mediaType == "TEXT") {
-                            binding.tvTextStatusCenter.text = translated
-                        } else {
-                            binding.tvViewerCaption.text = translated
-                        }
-                        binding.tvViewerTranslate.text = "Show Original"
-                    } else {
-                        showingTranslation = false
-                        binding.tvViewerTranslate.text = getString(R.string.see_translation)
-                        OzaraUiUtils.showToast(
-                            this@StatusViewerActivity,
-                            "Translation unavailable offline"
-                        )
-                    }
-                }
-            } else {
-                if (st.mediaType == "TEXT") {
-                    binding.tvTextStatusCenter.text = st.caption
-                } else {
-                    binding.tvViewerCaption.text = st.caption
-                }
-                binding.tvViewerTranslate.text = getString(R.string.see_translation)
-            }
-        }
+        binding.tvViewerTranslate.visibility = View.GONE
 
         binding.btnViewerMore.setOnClickListener { anchor ->
             val st = currentStatus ?: return@setOnClickListener
@@ -292,7 +256,6 @@ class StatusViewerActivity : AppCompatActivity() {
     private fun showIndex(idx: Int, slideDir: Int) {
         val st = userStatuses.getOrNull(idx) ?: return
         currentStatus = st
-        showingTranslation = false
         lifecycleScope.launch {
             OzaraDatabase.getInstance(this@StatusViewerActivity).statusDao().markViewed(st.id)
             val myUid = runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
@@ -453,9 +416,7 @@ class StatusViewerActivity : AppCompatActivity() {
             }
         }
 
-        val hasTranslatableText = st.caption.isNotBlank() || st.overlayText.isNotBlank()
-        binding.tvViewerTranslate.visibility = if (hasTranslatableText) View.VISIBLE else View.GONE
-        binding.tvViewerTranslate.text = getString(R.string.see_translation)
+        binding.tvViewerTranslate.visibility = View.GONE
 
         // Top 2dp White Progress Bars (1 per status in sequence)
         binding.progressSegmentsRow.removeAllViews()
@@ -508,20 +469,6 @@ class StatusViewerActivity : AppCompatActivity() {
                 }
             }
             nextStatus()
-        }
-    }
-
-    private fun resolveTargetLanguageName(): String {
-        val sysLang = Locale.getDefault().language.lowercase(Locale.ROOT)
-        return when (sysLang) {
-            "lg" -> "Luganda"
-            "sw" -> "Swahili"
-            "fr" -> "French"
-            "ar" -> "Arabic"
-            "es" -> "Spanish"
-            "de" -> "German"
-            "pt" -> "Portuguese"
-            else -> "English"
         }
     }
 

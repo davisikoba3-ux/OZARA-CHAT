@@ -181,21 +181,6 @@
             app:menu="@menu/menu_bottom_nav" />
     </LinearLayout>
 
-    <!-- Oza AI Meta-style Glowing Ring Button -->
-    <ImageButton
-        android:id="@+id/fabOzaAi"
-        android:layout_width="@dimen/_48dp"
-        android:layout_height="@dimen/_48dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="@dimen/_16dp"
-        android:layout_marginBottom="132dp"
-        android:background="@drawable/bg_oza_ai_ring"
-        android:contentDescription="Open Oza AI"
-        android:elevation="@dimen/_6dp"
-        android:padding="@dimen/_10dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_oza_ai_orb" />
-
     <!-- FAB 48x48dp Gradient (#2A68FF → #7B2DFF) Radius 12dp, 16dp above nav -->
     <ImageButton
         android:id="@+id/fabNewChat"

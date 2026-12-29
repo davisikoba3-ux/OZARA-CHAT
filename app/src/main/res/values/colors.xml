@@ -6,6 +6,11 @@
     <color name="ozara_white">#FFFFFFFF</color>
     <color name="ozara_white_60">#B3FFFFFF</color>
     <color name="ozara_text_grey">#FF8A8A93</color>
+    <color name="ozara_x_surface">#FF0D0F12</color>
+    <color name="ozara_x_border">#FF2F3336</color>
+    <color name="ozara_x_outline_stroke">#FF536471</color>
+    <color name="ozara_x_muted">#FF71767B</color>
+    <color name="ozara_x_blue">#FF1D9BF0</color>
 
     <color name="ozara_blue_primary">#FF2A68FF</color>
     <color name="ozara_purple_accent">#FF7B2DFF</color>
@@ -24,6 +29,8 @@
     <color name="ozara_seen_ring">#FF3A3F4A</color>
 
     <color name="ozara_error_red">#FFFF3B4E</color>
+    <color name="ozara_notif_red">#FFD32F2F</color>
+    <color name="ozara_notif_red_dark">#FFB71C1C</color>
     <color name="ozara_call_green">#FF34C759</color>
     <color name="ozara_switch_off_grey">#FF555555</color>
     <color name="ozara_tick_grey">#FF8A8A93</color>

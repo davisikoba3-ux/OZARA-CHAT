@@ -96,6 +96,26 @@
         android:layout_height="1dp"
         android:background="#FFE5E7EB" />
 
+    <ProgressBar
+        android:id="@+id/pbAdminSync"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:indeterminate="true"
+        android:indeterminateTint="#FF25D366"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvAdminSyncStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFEF3C7"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:textColor="#FF92400E"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
     <ScrollView
         android:id="@+id/adminScrollView"
         android:layout_width="match_parent"

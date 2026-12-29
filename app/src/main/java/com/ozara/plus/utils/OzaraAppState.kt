@@ -34,6 +34,9 @@ object OzaraAppState : Application.ActivityLifecycleCallbacks {
     var isCallActive: Boolean = false
 
     @Volatile
+    var currentLiveRoomId: String? = null
+
+    @Volatile
     var lastBackgroundedAtMs: Long = 0L
         private set
 

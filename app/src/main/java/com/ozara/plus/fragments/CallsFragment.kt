@@ -1,5 +1,8 @@
 package com.ozara.plus.fragments
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -17,11 +20,14 @@ import com.example.databinding.FragmentCallsBinding
 import com.ozara.plus.activities.CallActivity
 import com.ozara.plus.activities.MainSearchViewModel
 import com.ozara.plus.adapters.CallLogAdapter
+import com.ozara.plus.database.OzaraDatabase
 import com.ozara.plus.utils.OzaraRepository
+import com.ozara.plus.utils.OzaraUiUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class CallsFragment : Fragment() {
 
@@ -76,6 +82,14 @@ class CallsFragment : Fragment() {
 
         binding.fabNewCall.setOnClickListener {
             showNewCallContactPicker()
+        }
+
+        binding.rowCreateCallLink.setOnClickListener {
+            showCreateCallLinkDialog()
+        }
+
+        binding.btnClearCalls.setOnClickListener {
+            confirmClearCallLog()
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -134,6 +148,48 @@ class CallsFragment : Fragment() {
                 .setNegativeButton("Cancel", null)
                 .show()
         }
+    }
+
+    private fun showCreateCallLinkDialog() {
+        val code = UUID.randomUUID().toString().replace("-", "").take(10)
+        val link = "https://ozara.app/call/$code"
+        AlertDialog.Builder(requireContext(), R.style.OzaraAlertDialogTheme)
+            .setTitle("Call Link Created")
+            .setMessage("Anyone on OZARA+ can use this link to join your call:\n\n$link")
+            .setPositiveButton("Share Link") { _, _ ->
+                startActivity(
+                    Intent.createChooser(
+                        Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "Join my OZARA+ call: $link")
+                        },
+                        "Share call link"
+                    )
+                )
+            }
+            .setNeutralButton("Copy") { _, _ ->
+                val cm = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("OZARA+ Call Link", link))
+                OzaraUiUtils.showToast(requireContext(), "Call link copied")
+            }
+            .setNegativeButton("Join Now") { _, _ ->
+                launchCall("call_link_$code", "Call Link Room", "VIDEO")
+            }
+            .show()
+    }
+
+    private fun confirmClearCallLog() {
+        AlertDialog.Builder(requireContext(), R.style.OzaraAlertDialogTheme)
+            .setTitle("Clear call log?")
+            .setMessage("Remove all call history entries from this device?")
+            .setPositiveButton("Clear") { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    OzaraDatabase.getInstance(requireContext()).callDao().clearAll()
+                    OzaraUiUtils.showToast(requireContext(), "Call log cleared")
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun launchCall(peerUid: String, peerName: String, type: String) {

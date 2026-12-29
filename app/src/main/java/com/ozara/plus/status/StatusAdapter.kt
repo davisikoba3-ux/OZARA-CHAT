@@ -21,11 +21,16 @@ class StatusAdapter(
             b.tvStatusUser.text = item.username
             OzaraUiUtils.bindBlueTick(b.ivStatusVerified, item.isVerified)
             val musicSuffix = if (item.songTitle.isNotBlank()) " • 🎵 ${item.songTitle}" else ""
-            b.tvStatusTime.text = "${OzaraFormatters.formatDateChip(item.createdAtMs)}, ${OzaraFormatters.formatTime(item.createdAtMs)}$musicSuffix"
+            val typeTag = when (item.mediaType) {
+                "VIDEO" -> "Video • "
+                "IMAGE" -> "Photo • "
+                else -> ""
+            }
+            b.tvStatusTime.text = "$typeTag${OzaraFormatters.formatDateChip(item.createdAtMs)}, ${OzaraFormatters.formatTime(item.createdAtMs)}$musicSuffix"
             b.statusRing.setBackgroundResource(
                 if (item.isViewed) R.drawable.bg_status_ring_light_grey else R.drawable.bg_status_ring_green_3dp
             )
-            b.tvPendingTag.visibility = if (item.pendingSync) View.VISIBLE else View.GONE
+            b.tvPendingTag.visibility = View.GONE
 
             val preview = item.mediaLocalPath.ifBlank { item.userAvatarUrl }
             OzaraUiUtils.bindAvatar(b.imgStatusThumb, b.tvStatusInitial, item.username, preview)

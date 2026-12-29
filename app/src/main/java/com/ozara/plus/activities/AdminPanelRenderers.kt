@@ -32,6 +32,7 @@ enum class AdminSection(
 ) {
     BLUETICK("BlueTick Verification", "Grant or remove blue checkmark ✓", R.drawable.ic_bluetick_verified_16),
     ALL_USERS("All Users", "Search directory and inspect profiles", R.drawable.ic_person_24),
+    ALL_COUNTRIES("All Countries & Access", "Manage 195+ countries: users, access & notices", R.drawable.ic_shield_24),
     SUSPEND_BAN("Suspend & Ban", "Pause posting or block users & groups", R.drawable.ic_shield_24),
     CHANNELS("Add & Manage Channels", "Create official channels & BlueTick ✓", R.drawable.ic_megaphone_24),
     GROUPS("Groups & Channels", "Manage groups, titles, and moderation", R.drawable.ic_group_24),
@@ -198,6 +199,7 @@ internal object AdminPanelRenderers {
             val dynamicSub = when (section) {
                 AdminSection.BLUETICK -> "${snapshot.users.count { it.isVerified }} verified users"
                 AdminSection.ALL_USERS -> "${snapshot.users.size} registered accounts"
+                AdminSection.ALL_COUNTRIES -> "${com.ozara.plus.utils.OzaraNumberManager.allCountries.size} countries • ${snapshot.countryModes.count { it.value != com.ozara.plus.firebase.CountryAccessMode.ALLOW }} restricted"
                 AdminSection.SUSPEND_BAN -> "${snapshot.users.count { it.isBanned || it.isSuspended }} restricted accounts"
                 AdminSection.CHANNELS -> "${snapshot.groups.count { it.chatType.equals("CHANNEL", ignoreCase = true) }} channels • Create & verify"
                 AdminSection.GROUPS -> "${snapshot.groups.size} groups & channels"

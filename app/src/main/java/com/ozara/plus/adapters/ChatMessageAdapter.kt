@@ -259,10 +259,24 @@ class ChatMessageAdapter(
                         b.imgSticker.visibility = View.VISIBLE
                         OzaraUiUtils.bindMediaImage(b.imgSticker, msg.mediaLocalPath)
                     }
-                    "FILE" -> {
+                    "APK", "FILE" -> {
                         b.docCard.visibility = View.VISIBLE
-                        b.tvDocName.text = msg.text.ifBlank { "Document.pdf" }
-                        b.tvDocSize.text = msg.extraJson.ifBlank { "Up to 2GB • Ready" }
+                        val isApk = msg.messageType == "APK" || msg.text.endsWith(".apk", ignoreCase = true)
+                        b.tvDocName.text = msg.text.ifBlank { if (isApk) "App.apk" else "Document" }
+                        b.tvDocSize.text = msg.extraJson.ifBlank {
+                            if (isApk) "Android App • Tap to share or save" else "File • Tap to share or save"
+                        }
+                        if (isApk) {
+                            b.imgDocIcon.setImageResource(R.drawable.ic_tools_24)
+                            b.imgDocIcon.setColorFilter(Color.parseColor("#34C759"))
+                        } else {
+                            b.imgDocIcon.setImageResource(R.drawable.ic_folder_24)
+                            b.imgDocIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.ozara_blue_primary))
+                        }
+                        b.docCard.setOnClickListener {
+                            if (selectedIds.isNotEmpty()) onTapMessage?.invoke(msg)
+                            else onTapMedia?.invoke(msg) ?: onTapMessage?.invoke(msg)
+                        }
                     }
                     "AUDIO" -> {
                         b.voiceCard.visibility = View.VISIBLE
